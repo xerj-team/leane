@@ -150,6 +150,17 @@
     if (l === "json" || l === "jsonl" || l === "json5") return highlightJson(text);
     if (l === "xml" || l === "html" || l === "svg") return highlightXml(text);
     if (l === "yaml" || l === "yml") return highlightYaml(text);
+    if (l === "csv" || l === "tsv") {
+      var sep = l === "tsv" ? "\t" : ",";
+      return String(text || "").split("\n").map(function (ln, rowIdx) {
+        if (!ln) return "";
+        var cells = ln.split(sep);
+        return cells.map(function (c, ci) {
+          var cls = rowIdx === 0 ? "tk-jkey" : (ci === 0 ? "tk-loc" : (/^-?\d+(\.\d+)?$/.test(c.trim()) ? "tk-jnum" : "tk-jstr"));
+          return '<span class="' + cls + '">' + escHtml(c) + "</span>";
+        }).join('<span class="tk-jpunc">' + (sep === "\t" ? "\t" : ",") + "</span>");
+      }).join("\n");
+    }
     var src = String(text || ""), out = "", i = 0;
     var re = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)|(\/\/[^\n]*|#[^\n]*)|\b(import|from|export|const|let|var|async|await|function|return|def|class|fn|use|pub|mut|impl|struct|func|package|if|else|for|while|in|assert|type|interface|true|false|null|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/g;
     var m;
