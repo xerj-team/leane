@@ -1,7 +1,7 @@
 {
-  "name": "LEANE: Extended Lean AI Data & Proof Standard",
-  "short_name": "LEANE",
-  "description": "First data format and proof language built natively for AI: semantic meaning, machine-checked witnesses, and up to 14.8x token compression.",
+  "name": "LeanE: Extended Lean AI Data Format",
+  "short_name": "LeanE",
+  "description": "AI data format extending Lean 4 scoping: semantic context, explicit witnesses (by test, by ast) with flagged sorry gaps, and up to 14.8x fewer tokens.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f9fbfd",

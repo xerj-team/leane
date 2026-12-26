@@ -142,7 +142,7 @@ const rows = [
   summarize("Code API", "YAML", codeYaml, codeBaseB, codeBaseT),
   summarize("Code API", "XML", codeXml, codeBaseB, codeBaseT),
   summarize("Code API", "Markdown", codeMarkdown, codeBaseB, codeBaseT),
-  summarize("Code API", "LEANE v1.0", codeLeane, codeBaseB, codeBaseT),
+  summarize("Code API", "LeanE v1.1", codeLeane, codeBaseB, codeBaseT),
   summarize("SQL Rows (12)", "Pretty JSON", sqlPrettyJson, sqlBaseB, sqlBaseT),
   summarize("SQL Rows (12)", "Compact JSON", sqlCompactJson, sqlBaseB, sqlBaseT),
   summarize("SQL Rows (12)", "TOON", sqlToon, sqlBaseB, sqlBaseT),

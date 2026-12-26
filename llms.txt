@@ -1,9 +1,9 @@
-# LEANE (https://leane.xerj.org)
-> LEANE (Extended Lean) is the first AI data format and proof language: combining Lean 4 blockless syntax, namespace scoping, line-1 dataset summaries, and `by <witness>` / `sorry` proof accountability for 14.8x wire token savings, 6.8x SQL table compression, and 0.0% BPE drift.
+# LeanE (https://leane.xerj.org)
+> LeanE (Extended Lean) is a line-based AI data format combining Lean 4 blockless scoping, namespace hoisting, line-1 dataset summaries, and explicit `by <witness>` / `sorry` annotations for 14.8x fewer polyglot search wire tokens, 6.8x fewer SQL table tokens, and 0.0% BPE drift.
 
 ## Pages
-- [Overview & 5 Interactive Use Cases](https://leane.xerj.org/): Extended LEAN data protocol positioning, 5 clickable use-case cards on top (`14.8x` code search, `2.6x` MCP/tool calls, `6.8x` SQL tables, `4.1x` prompts/agents, `4/4` verified audits), and Lean 4 additions
-- [Benchmarks & Token Studies](https://leane.xerj.org/benchmarks): Format Showdown (JSON, TOON, TSON, CSV, TSV, YAML, XML, Markdown vs LEANE), XERJ rc107 (`-93.3%`), rflx v4.7.0 Arena (`-75.6%`)
+- [Overview & 5 Interactive Use Cases](https://leane.xerj.org/): Extended Lean data format overview, 5 clickable use-case cards (`2.0x` 4-hit search, `2.6x` MCP/tool calls, `6.8x` SQL tables, `4.1x` prompts/agents, `4/4` audit catches), and Lean 4 additions
+- [Benchmarks & Token Studies](https://leane.xerj.org/benchmarks): Format Showdown (JSON, TOON, TSON, CSV, TSV, YAML, XML, Markdown vs LeanE v1.1), XERJ rc107 (`-93.3%`), rflx v4.7.0 Arena (`-75.6%`)
 - [Interactive Converter & Slicer](https://leane.xerj.org/playground): JSON, CSV, TSV, JSONL, YAML, XML, OpenAI Schema, Tool Calls, Deterministic Human Text (`toText`), Decode + 15%-100% truncation simulator
 - [Cross-Platform SDKs & Converters](https://leane.xerj.org/sdks): Zero-dep `leane` packages for JS/TS, Python, Rust, Go & CLI
 - [MCP, Tool Calls & API Examples](https://leane.xerj.org/examples): MCP server + Cursor/Claude config, OpenAI/Anthropic adapters, FastAPI negotiation, Lean contracts

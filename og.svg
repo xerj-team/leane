@@ -3,12 +3,12 @@
   <rect x="0" y="0" width="1200" height="4" fill="#3b94ff"/>
 
   <!-- Top XERJ bar -->
-  <text x="56" y="64" font-family="'IBM Plex Sans', 'Liberation Sans', sans-serif" font-weight="600" font-size="15" fill="#90a4ae" letter-spacing="3">XERJ  ·  LEANE v1.0  ·  EXTENDED LEAN DATA PROTOCOL</text>
+  <text x="56" y="64" font-family="'IBM Plex Sans', 'Liberation Sans', sans-serif" font-weight="600" font-size="15" fill="#90a4ae" letter-spacing="3">XERJ  ·  LEANE v1.1  ·  EXTENDED LEAN DATA PROTOCOL</text>
   <text x="1144" y="64" text-anchor="end" font-family="'Liberation Mono', monospace" font-size="15" fill="#90a4ae">leane.xerj.org</text>
   <line x1="56" y1="84" x2="1144" y2="84" stroke="#333333" stroke-width="1"/>
 
   <!-- Editorial Headline (matching brand.html typography-first, Lean blue accent) -->
-  <text x="56" y="168" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="60" fill="#eeeeee" letter-spacing="-0.8">MEET LEANE: <tspan fill="#3b94ff">14.8x</tspan> LESS AI TOKENS.</text>
+  <text x="56" y="168" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="60" fill="#eeeeee" letter-spacing="-0.8">MEET LEANE: <tspan fill="#3b94ff">14.8x</tspan> FEWER AI TOKENS.</text>
   <text x="56" y="216" font-family="'Lato', 'Liberation Sans', sans-serif" font-size="23" fill="#90a4ae">Extended Lean as an API &amp; data protocol: meaning, execution, 0.0% BPE escape drift.</text>
 
   <!-- 1px Hairline Comparison Panes (Law 00 & 01: No rounded flashy cards) -->

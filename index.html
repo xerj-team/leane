@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meet LeanE: Extended Lean as API &amp; Data Protocol to Save up to 14.8x Tokens</title>
-<meta name="description" content="Meet LeanE (Extended Lean), an API and data protocol built natively for AI: cutting tokens up to 14.8x with semantic context, line-1 summaries, machine-checked witnesses, and 0.0% BPE escape drift.">
+<title>Meet LeanE: Extended Lean as API &amp; Data Protocol (Up to 14.8x Fewer Tokens)</title>
+<meta name="description" content="LeanE (Extended Lean) is a line-based text data format for AI: semantic context, line-1 summaries, explicit witnesses (by test, by ast) with flagged sorry gaps, up to 14.8x fewer tokens, and 0.0% BPE escape drift.">
 <meta name="theme-color" content="#f9fbfd">
 <link rel="canonical" href="https://leane.xerj.org/">
-<link rel="alternate" type="text/markdown" href="/index.md" title="LEANE Specification (Markdown)">
+<link rel="alternate" type="text/markdown" href="/index.md" title="LeanE Specification (Markdown)">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent Index (llms.txt)">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -16,8 +16,8 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XERJ · LEANE">
-<meta property="og:title" content="Meet LeanE: Extended Lean as API &amp; Data Protocol (Up to 14.8x Less Tokens)">
-<meta property="og:description" content="Meet LeanE: Extended Lean as an API and data protocol for AI with module meaning, line-1 summaries, machine-checked witnesses, 0.0% BPE escape drift, and up to 14.8x token savings.">
+<meta property="og:title" content="Meet LeanE: Extended Lean as API &amp; Data Protocol (Up to 14.8x Fewer Tokens)">
+<meta property="og:description" content="Line-based AI data format with module context, line-1 summaries, explicit by/sorry witness annotations, 0.0% BPE escape drift, and up to 14.8x fewer tokens.">
 <meta property="og:url" content="https://leane.xerj.org/">
 <meta property="og:image" content="https://leane.xerj.org/og.png">
 <meta property="og:image:width" content="1200">
@@ -26,8 +26,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="1200">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Meet LeanE: Extended Lean as API &amp; Data Protocol (Up to 14.8x Tokens)">
-<meta name="twitter:description" content="14.8x wire tokens · 6.8x SQL tables · 0.0% BPE escape drift · machine-checked by/sorry proofs · JS, Python, Rust &amp; Go SDKs.">
+<meta name="twitter:title" content="Meet LeanE: Extended Lean as API &amp; Data Protocol (Up to 14.8x Fewer Tokens)">
+<meta name="twitter:description" content="14.8x fewer wire tokens · 6.8x fewer SQL table tokens · 0.0% BPE escape drift · explicit by/sorry witness annotations · JS, Python, Rust &amp; Go SDKs.">
 <meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,18 +62,23 @@
   <section>
     <h1 class="hero"><span class="accent">MEET LEANE.</span> EXTENDED LEAN AS API/DATA PROTOCOL<br>TO SAVE UP TO <span class="accent">14.8<span class="unit-x">x</span></span> TOKENS FOR AI.</h1>
     <p class="lead">
-      <strong>LeanE</strong> extends familiar Lean 4 scoping and proof syntax into a universal wire format for APIs, MCP tools, SQL tables, and prompts, eliminating serialization bloat without losing structure or verification. It adds module context (<code>ctx</code>), path and partition hoisting (<code>in</code>), top dataset summaries with modal defaults (<code>sum</code>, <code>cols</code>), unescaped payloads behind one space, and <code>by</code> / <code>sorry</code> proof gates: cutting search wires <strong>14.8x</strong> (13,350 to 901), SQL tables <strong>6.8x</strong> (68 vs 465), tool schemas <strong>2.6x</strong> (83 vs 213), and agent tokens <strong>4.1x</strong> at <strong>0.0%</strong> BPE escape drift.
+      <strong>LeanE</strong> is a line-based text format for data that AI models read and write: API responses, MCP tool calls, SQL tables, and prompts. It keeps JSON structure with far fewer tokens using Lean 4 scoping (<code>ctx</code>, <code>in</code>), dataset summaries (<code>sum</code>, <code>cols</code>), unescaped payloads, and explicit <code>by</code> / <code>sorry</code> witness annotations, cutting 10-query polyglot search wires <strong>14.8x</strong> (13,350 to 901 tokens), SQL tables <strong>6.8x</strong> (68 vs 465), tool schemas <strong>2.6x</strong> (83 vs 213), and multi-file agent runs <strong>4.1x</strong> at <strong>0.0%</strong> BPE escape drift.
     </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/playground">Try the playground</a>
+      <a class="btn" href="/sdks">Install the SDK</a>
+      <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
 
-    <div class="uc-cards" role="tablist" aria-label="LEANE Top 5 Use Cases">
+    <div class="uc-cards" role="tablist" aria-label="LeanE Top 5 Use Cases">
       <button class="uc-card active" type="button" role="tab" aria-selected="true" aria-controls="ucStage" data-uc="search">
         <div class="uc-card-top">
           <span class="uc-num">01</span>
-          <span class="uc-tag">o200k wire</span>
+          <span class="uc-tag">4-hit sample</span>
         </div>
-        <div class="uc-card-val">14.8<span class="unit-x">x</span></div>
+        <div class="uc-card-val">2.0<span class="unit-x">x</span></div>
         <div class="uc-card-title">JSON API &amp; Code Search</div>
-        <div class="uc-card-sub">13,350 &rarr; 901 tok (-93.3%) &middot; 0.0% BPE drift</div>
+        <div class="uc-card-sub">395 &rarr; 196 estTok (-50.4%) &middot; 0.0% BPE drift</div>
       </button>
       <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="mcp">
         <div class="uc-card-top">
@@ -82,7 +87,7 @@
         </div>
         <div class="uc-card-val">2.6<span class="unit-x">x</span></div>
         <div class="uc-card-title">MCP &amp; AI Tool Calls</div>
-        <div class="uc-card-sub">83 vs 213 tok (-61.0%) &middot; no zero-hits</div>
+        <div class="uc-card-sub">83 vs 213 tok (-61.0%) &middot; explicit &ldquo;no results&rdquo;</div>
       </button>
       <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="tables">
         <div class="uc-card-top">
@@ -109,13 +114,13 @@
         </div>
         <div class="uc-card-val">4/4</div>
         <div class="uc-card-title">Verified Agent Audits</div>
-        <div class="uc-card-sub">sorry catches vs 0/4 &middot; -21.6% wire</div>
+        <div class="uc-card-sub">caught 4/4 unproven claims vs 0/4 &middot; -21.6% wire</div>
       </button>
     </div>
 
     <div class="uc-stage" id="ucStage" role="tabpanel">
       <div class="uc-stage-bar">
-        <span class="uc-stage-name" id="ucDetailTitle">01 &middot; JSON API &amp; Code Search</span>
+        <span class="uc-stage-name" id="ucDetailTitle">01 &middot; JSON API &amp; Code Search (4 hits)</span>
         <span class="uc-stage-desc" id="ucDetailDesc">Hoists paths via <code>in dir/</code> and emits verbatim code lines behind one space; survives arbitrary mid-stream cuts.</span>
       </div>
       <div class="diff-grid">
@@ -124,31 +129,31 @@
             <strong class="bad-lbl" id="ucBadTitle">JSON API Payload</strong>
             <span id="ucBadMetric">1,376 B &middot; 395 estTok &middot; 0/4 on 75% cut</span>
           </div>
-          <pre><code id="ucBadCode" class="language-json"></code></pre>
+          <pre class="wrap-mobile"><code id="ucBadCode" class="language-json"></code></pre>
         </div>
         <div class="code-card" id="ucGoodCard">
           <div class="code-hdr">
-            <strong class="ok-lbl" id="ucGoodTitle">LEANE (text/vnd.leane)</strong>
+            <strong class="ok-lbl" id="ucGoodTitle">LeanE (text/vnd.leane)</strong>
             <span>
               <span id="ucGoodMetric" style="margin-right: 10px;">817 B &middot; 196 estTok (-50.4%) &middot; 3/4 intact</span>
               <button class="copy-btn" data-copy-target="ucGoodCard" type="button">Copy</button>
             </span>
           </div>
-          <pre><code id="ucGoodCode" class="language-leane"></code></pre>
+          <pre class="wrap-mobile"><code id="ucGoodCode" class="language-leane"></code></pre>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2. SEE WHAT WAS ADDED TO LEAN v0.1 -->
+  <!-- 2. WHAT LEANE ADDS ON TOP OF LEAN 4 -->
   <section>
     <div class="lean-lineage">
       <a class="lean-logo-link" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
         <img src="/lean-logo.svg" alt="Lean™ official logo" class="lean-logo-mark" width="84" height="32">
       </a>
-      <span class="lean-lineage-note">Built on <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean 4</a> scoping, typed signatures, and <code>by</code> / <code>sorry</code> proof witnesses. Independent AI data protocol by XERJ.</span>
+      <span class="lean-lineage-note">Built on <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean 4</a> scoping, typed signatures, and <code>by</code> / <code>sorry</code> proof witnesses. Independent AI data protocol by XERJ (v1.1).</span>
     </div>
-    <h2 class="scene">SEE WHAT WAS ADDED TO LEAN <span class="accent unit-x">v0.1</span></h2>
+    <h2 class="scene">WHAT LEANE ADDS ON TOP OF <span class="accent">LEAN 4</span></h2>
 
     <div class="diff-grid">
       <div class="code-card" id="addSearch">
@@ -157,9 +162,9 @@
           <div class="code-hdr-sub">Code, Search &amp; RAG Wire</div>
         </div>
         <div class="code-note">
-          <strong><code>ctx dir/ : role</code></strong> states module meaning once; <strong><code>in dir/</code></strong> hoists repeating paths; <strong><code>ok file:lines : kind #score</code></strong> + leading space emits raw code verbatim (0.0% BPE drift); <strong><code>no</code></strong> makes zero hits explicit; <strong><code>weak</code></strong> quarters &lt;50% tail hits.
+          <strong><code>ctx dir/ : role</code></strong> states module meaning once; <strong><code>in dir/</code></strong> hoists repeating paths; <strong><code>ok file:lines : kind #score</code></strong> + leading space emits raw code verbatim (0.0% BPE drift); <strong><code>no</code></strong> makes zero hits explicit; <strong><code>weak</code></strong> marks low-scoring tail hits (below 50% of the top score).
         </div>
-        <pre><code class="language-leane"># ctx binds module meaning once; in hoists repeating paths
+        <pre class="wrap-mobile"><code class="language-leane"># ctx binds module meaning once; in hoists repeating paths
 ctx src/auth/ : JWT EdDSA verification and session revocation
 in src/auth/
 
@@ -182,7 +187,7 @@ weak tail hits &lt;50% top score | fix: refine scope to src/auth/</code></pre>
         <div class="code-note">
           <strong><code>sum</code></strong> puts row counts, category counts, and numeric bounds on line 1; <strong><code>cols c1\tc2=default</code></strong> omits modal cell values so anomalies stand out; <strong><code>in col=val</code></strong> hoists repeating partition keys once per group (6.8x fewer tokens than JSON).
         </div>
-        <pre><code class="language-leane"># line 1 summary gives totals, distributions, and numeric bounds
+        <pre class="wrap-mobile"><code class="language-leane"># line 1 summary gives totals, distributions, and numeric bounds
 sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465
 
 # cols defines modal defaults so matching cells stay empty
@@ -204,7 +209,7 @@ in region=eu-central-1
         <div class="code-note">
           <strong><code>mode schema | mcp | tool_call</code></strong> declares envelope framing; <strong><code>ok tool.arg : type required | ...</code></strong> flattens nested JSON Schema trees onto 1 line per argument (2.6x fewer tokens); <strong><code>ok tool.fn : call</code></strong> emits flat 1 line invocations.
         </div>
-        <pre><code class="language-leane"># flat tool schema (1 parameter per line, zero JSON boilerplate)
+        <pre class="wrap-mobile"><code class="language-leane"># flat tool schema (1 parameter per line, zero JSON boilerplate)
 mode schema | code_search
 ctx code_search/ : Search workspace symbols and source files
 ok code_search.query : string required | Symbol or regex
@@ -224,7 +229,7 @@ mode mcp | 2 hits</code></pre>
         <div class="code-note">
           <strong><code> 42\tcode</code></strong> anchors exact column 1 line numbers; <strong><code>pitfall</code></strong> pins guardrails directly in context; <strong><code>req</code></strong> / <strong><code>inv</code></strong> / <strong><code>flow</code></strong> bind claims to Lean <strong><code>by test:...</code></strong> / <strong><code>by ast</code></strong> witnesses or flag <strong><code>sorry</code></strong>; <strong><code>#</code></strong> starts ignorable wire comments.
         </div>
-        <pre><code class="language-leane"># execution mode, line anchored code ( 42\t), and safety pitfalls
+        <pre class="wrap-mobile"><code class="language-leane"># execution mode, line anchored code ( 42\t), and safety pitfalls
 mode batch | edit once, compile once, verify invariants
 ok src/auth/jwt.rs:42-43
  42	pub fn verify_jwt(tok: &amp;str, key: &amp;DecodingKey) -&gt; Result&lt;Claims&gt; {
@@ -300,14 +305,14 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
 (function () {
   var CASES = {
     search: {
-      detailTitle: "01 · JSON API & Code Search",
+      detailTitle: "01 · JSON API & Code Search (4 hits)",
       detailHtml: "Hoists shared paths via <code>in dir/</code> and emits verbatim code lines behind one space (0.0% BPE escape drift); survives arbitrary mid-stream cuts.",
       badTitle: "JSON API (4 hits: 1,376 B / 395 estTok)",
       badMetric: "4 escapes (\\n) · 0/4 at 75% cut",
       badLang: "language-json",
       badCode: '{\n  "query": "verify_jwt",\n  "hits": [\n    {\n      "path": "src/auth/jwt.rs",\n      "lines": [42, 43, 44],\n      "score": 0.94,\n      "body": "pub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims> {\\n    let val = Validation::new(Algorithm::EdDSA);\\n    decode::<Claims>(tok, key, &val).map(|d| d.claims)\\n}"\n    },\n    {\n      "path": "src/auth/middleware.rs",\n      "lines": [88, 89],\n      "score": 0.88,\n      "body": "let claims = verify_jwt(bearer, &state.jwt_key)?;\\nif state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }"\n    }\n  ]\n}',
-      goodTitle: "LEANE Wire (817 B / 196 estTok)",
-      goodMetric: "2.0x less (-50.4%) · 3/4 at 75% cut",
+      goodTitle: "LeanE Wire (817 B / 196 estTok)",
+      goodMetric: "2.0x fewer tokens (-50.4%) · 3/4 at 75% cut",
       goodCode: 'ctx src/auth/ : JWT EdDSA verification & revocation blocklist\nin src/auth/\nok jwt.rs:42,43,44 : fn #0.94\n pub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims> {\n     let val = Validation::new(Algorithm::EdDSA);\n     decode::<Claims>(tok, key, &val).map(|d| d.claims)\n }\nok middleware.rs:88,89 : fn #0.88\n let claims = verify_jwt(bearer, &state.jwt_key)?;\n if state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }'
     },
     mcp: {
@@ -317,41 +322,41 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
       badMetric: "Nested JSON boilerplate",
       badLang: "language-json",
       badCode: '{\n  "name": "code_search",\n  "parameters": {\n    "type": "object",\n    "required": ["query", "scope"],\n    "properties": {\n      "query": { "type": "string", "description": "Symbol or regex" },\n      "scope": { "type": "string", "enum": ["code", "tests", "all"], "default": "code" },\n      "limit": { "type": "integer", "default": 8 }\n    }\n  }\n}',
-      goodTitle: "LEANE Schema (516 B / 83 estTok)",
-      goodMetric: "2.6x less (-61.0%) · explicit no",
+      goodTitle: "LeanE Schema (516 B / 83 estTok)",
+      goodMetric: "2.6x fewer tokens (-61.0%) · explicit no",
       goodCode: 'mode schema | code_search\nctx code_search/ : Search workspace symbols and files\nok code_search.query : string required | Symbol or regex\nok code_search.scope : string required | enum=code|tests|all default="code"\nok code_search.limit : integer optional | default=8\nok tool.code_search : call | call_id=call_9f2a query=verify_jwt scope=code\nno "missing_symbol" : zero-hits'
     },
     tables: {
       detailTitle: "03 · SQL Tables & CSV/TSV Feeds",
-      detailHtml: "Summary header (<code>sum</code>) + modal defaults (<code>status=healthy</code>) + partition hoisting (<code>in region=...</code>) beat JSON 6.8x and TOON by 49.3%.",
-      badTitle: "JSON / TOON (12 rows: 1,392 B / 468 B)",
-      badMetric: "465 JSON · 134 TOON · 88 TSV",
-      badLang: "language-json",
-      badCode: '// JSON (1,392 B) repeats column keys x12; TOON (468 B) still repeats values:\nrows[12]{id,region,status,p99_ms,rps}:\n  svc_1,us-east-1,healthy,14,1200\n  svc_2,us-east-1,healthy,17,1315\n  ...\n  svc_10,eu-central-1,degraded,41,2235',
-      goodTitle: "LEANE Tabular (355 B / 68 estTok)",
-      goodMetric: "-85.4% vs JSON · -49% vs TOON",
-      goodCode: 'sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465\ncols id\tstatus=healthy\tp99_ms\trps\nin region=us-east-1\n svc_1\t\t14\t1200\n svc_2\t\t17\t1315\nin region=eu-central-1\n svc_10\tdegraded\t41\t2235'
+      detailHtml: "Summary header (<code>sum</code>) + modal defaults (<code>status=healthy</code>) + partition hoisting (<code>in region=...</code>) beat Pretty JSON 6.8x and TOON by 49.3%.",
+      badTitle: "TOON Table (12 rows: 468 B / 134 estTok)",
+      badMetric: "Pretty JSON: 1,392 B / 465 tok · TSV: 88 tok",
+      badLang: "language-yaml",
+      badCode: 'rows[12]{id,region,status,p99_ms,rps}:\n  svc_1,us-east-1,healthy,14,1200\n  svc_2,us-east-1,healthy,17,1315\n  svc_3,us-east-1,healthy,20,1430\n  svc_4,us-east-1,healthy,23,1545\n  svc_5,us-east-1,healthy,26,1660\n  svc_6,us-east-1,healthy,29,1775\n  svc_7,eu-central-1,healthy,32,1890\n  svc_8,eu-central-1,healthy,35,2005\n  svc_9,eu-central-1,healthy,38,2120\n  svc_10,eu-central-1,degraded,41,2235\n  svc_11,eu-central-1,healthy,44,2350\n  svc_12,eu-central-1,healthy,47,2465',
+      goodTitle: "LeanE Tabular (355 B / 68 estTok)",
+      goodMetric: "-49.3% vs TOON · -85.4% vs Pretty JSON",
+      goodCode: 'sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465\ncols id\tstatus=healthy\tp99_ms\trps\nin region=us-east-1\n svc_1\t\t14\t1200\n svc_2\t\t17\t1315\n svc_3\t\t20\t1430\n svc_4\t\t23\t1545\n svc_5\t\t26\t1660\n svc_6\t\t29\t1775\nin region=eu-central-1\n svc_7\t\t32\t1890\n svc_8\t\t35\t2005\n svc_9\t\t38\t2120\n svc_10\tdegraded\t41\t2235\n svc_11\t\t44\t2350\n svc_12\t\t47\t2465'
     },
     prompts: {
       detailTitle: "04 · Prompt Contracts & Coding Agents",
-      detailHtml: "Column-1 line anchors (<code> 42\\tcode</code>), <code>mode</code> framing, and explicit <code>pitfall</code> warnings replace XML tags (-28.6%) and cut E2E agent spend 4.1x.",
+      detailHtml: "Column-1 line anchors (<code> 42\\tcode</code>), <code>mode</code> framing, and explicit <code>pitfall</code> warnings replace XML tags (-28.6%) and cut end-to-end agent tokens 4.1x.",
       badTitle: "XML Prompt (876 B / 213 estTok)",
       badMetric: "No line anchors · verbose tags",
       badLang: "language-xml",
       badCode: '<prompt>\n  <mode>batch: edit once and verify</mode>\n  <file path="src/auth/jwt.rs" start="42">\npub fn verify_jwt(tok: &amp;str) -&gt; Result&lt;Claims&gt;\n  </file>\n  <pitfall>Never re-enable HS256 fallback</pitfall>\n  <task>Check jti blocklist before returning Claims</task>\n</prompt>',
-      goodTitle: "LEANE Prompt (730 B / 152 estTok)",
-      goodMetric: "-28.6% vs XML · 4.1x E2E",
+      goodTitle: "LeanE Prompt (730 B / 152 estTok)",
+      goodMetric: "-28.6% vs XML · 4.1x fewer E2E tokens",
       goodCode: 'mode batch | edit once, compile once, verify invariants\nctx src/auth/ : JWT EdDSA verification & revocation blocklist\nok src/auth/jwt.rs:42-44\n 42\tpub fn verify_jwt(tok: &str) -> Result<Claims> {\n 43\t    let val = Validation::new(Algorithm::EdDSA);\npitfall Never re-enable Algorithm::HS256 fallback\nreq task : Enforce jti blocklist check | by test:jwt_revocation'
     },
     audits: {
       detailTitle: "05 · Verified Agent Audits",
-      detailHtml: "Machine-linted requirements (<code>req</code>, <code>inv</code>, <code>flow</code>) bind claims to real witnesses (<code>by test:...</code>, <code>by ast</code>) or flag unproven <code>sorry</code> gaps.",
+      detailHtml: "Requirement annotations (<code>req</code>, <code>inv</code>, <code>flow</code>) bind claims to explicit witnesses (<code>by test:...</code>, <code>by ast</code>) or flag unproven <code>sorry</code> gaps.",
       badTitle: "Unverified Free-Text Claim",
       badMetric: "0/4 sorry catches · unchecked",
       badLang: "language-json",
       badCode: '{\n  "status": "verified",\n  "notes": [\n    "JWT verification checks EdDSA signature",\n    "Refresh rotation assumed working"\n  ]\n}',
-      goodTitle: "LEANE Witness Audit",
-      goodMetric: "4/4 sorry catches · lintable",
+      goodTitle: "LeanE Witness Audit",
+      goodMetric: "4/4 unproven catches · lintable",
       goodCode: 'req jwt_valid : check jti blocklist before Claims | by test:jwt_revocation\ninv alg_eddsa : Validation::new uses Algorithm::EdDSA | by ast\nflow refresh_rotation : check_exp -> rotate_token | sorry'
     }
   };

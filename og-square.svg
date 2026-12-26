@@ -2,12 +2,12 @@
   <rect width="1200" height="1200" fill="#181818"/>
   <rect x="0" y="0" width="1200" height="5" fill="#3b94ff"/>
 
-  <text x="80" y="102" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="22" fill="#90a4ae" letter-spacing="3.5">XERJ  ·  LEANE v1.0  ·  EXTENDED LEAN</text>
+  <text x="80" y="102" font-family="'IBM Plex Sans', sans-serif" font-weight="600" font-size="22" fill="#90a4ae" letter-spacing="3.5">XERJ  ·  LEANE v1.1  ·  EXTENDED LEAN</text>
   <line x1="80" y1="130" x2="1120" y2="130" stroke="#333333" stroke-width="1"/>
 
   <text x="80" y="256" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="84" fill="#eeeeee">EXTENDED LEAN.</text>
-  <text x="80" y="346" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="84" fill="#eeeeee"><tspan fill="#3b94ff">14.8x</tspan> LESS TOKENS.</text>
-  <text x="80" y="408" font-family="'Lato', sans-serif" font-size="26" fill="#90a4ae">Extended LEAN data protocol: meaning, execution, 0.0% drift.</text>
+  <text x="80" y="346" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="84" fill="#eeeeee"><tspan fill="#3b94ff">14.8x</tspan> FEWER TOKENS.</text>
+  <text x="80" y="408" font-family="'Lato', sans-serif" font-size="26" fill="#90a4ae">Extended Lean data protocol: meaning, execution, 0.0% drift.</text>
 
   <g transform="translate(80, 470)">
     <rect x="0" y="0" width="1040" height="186" fill="#1e1e1e" stroke="#333333" stroke-width="1"/>

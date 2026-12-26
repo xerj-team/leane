@@ -19,14 +19,32 @@
 /sdk/js/src/*.mjs
   Content-Type: application/javascript; charset=utf-8
 
+/sdk/js/src/*.d.ts
+  Content-Type: text/plain; charset=utf-8
+
 /sdk/js/bin/*.mjs
   Content-Type: application/javascript; charset=utf-8
+
+/sdk/rs/src/*.rs
+  Content-Type: text/plain; charset=utf-8
+
+/sdk/py/leane/*.py
+  Content-Type: text/plain; charset=utf-8
+
+/sdk/go/*.go
+  Content-Type: text/plain; charset=utf-8
 
 /examples/*.mjs
   Content-Type: application/javascript; charset=utf-8
 
+/examples/*.py
+  Content-Type: text/plain; charset=utf-8
+
 /examples/*.md
   Content-Type: text/markdown; charset=utf-8
+
+/dist/SHA256SUMS
+  Content-Type: text/plain; charset=utf-8
 
 /dist/*.tar.gz
   Content-Type: application/gzip

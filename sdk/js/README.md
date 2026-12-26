@@ -3,13 +3,15 @@
 Zero-dependency JavaScript/TypeScript implementation of **LeanE** (*Extended Lean*) for **AI API Protocols, Tool Calls, SQL/CSV Tables & Prompts** across Node >=18, Deno, Bun, browsers, and Edge Workers.
 
 ```bash
-npm install @xerj/leane
+npm install https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz
 ```
 
-Or run the CLI directly with `npx`:
+*(Package name `@xerj/leane`)*
+
+Or inspect CLI commands with:
 
 ```bash
-cat api_response.json | npx -p @xerj/leane leane json2leane -
+cat api_response.json | node node_modules/@xerj/leane/bin/leane.mjs json2leane -
 ```
 
 * Protocol & streaming parser: `encode`, `encodeTable` (`sum` + `cols` + `in col=val`), `decode`, `parseStream`

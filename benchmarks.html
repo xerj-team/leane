@@ -6,6 +6,18 @@
 <title>Benchmarks | LeanE Infographics, Sortable Data &amp; Self-Run Scripts</title>
 <meta name="description" content="Benchmark infographics, sortable results tables, CLI self-benchmark script, and AI agent prompt for LeanE vs JSON, TOON, CSV, TSV, YAML, XML, and Markdown.">
 <link rel="canonical" href="https://leane.xerj.org/benchmarks">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XERJ · LEANE">
+<meta property="og:title" content="Benchmarks | LeanE Infographics, Sortable Data &amp; Self-Run Scripts">
+<meta property="og:description" content="Benchmark infographics, sortable results tables, CLI self-benchmark script, and AI agent prompt for LeanE vs JSON, TOON, CSV, TSV, YAML, XML, and Markdown.">
+<meta property="og:url" content="https://leane.xerj.org/benchmarks">
+<meta property="og:image" content="https://leane.xerj.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Benchmarks | LeanE Infographics, Sortable Data &amp; Self-Run Scripts">
+<meta name="twitter:description" content="Benchmark infographics, sortable results tables, CLI self-benchmark script, and AI agent prompt for LeanE vs JSON, TOON, CSV, TSV, YAML, XML, and Markdown.">
+<meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
@@ -76,14 +88,17 @@
           <button class="copy-btn" data-copy-target="cSelfCli" type="button">Copy CLI Script</button>
         </div>
         <pre><code class="language-bash">mkdir -p /tmp/leane-bench/sdk &amp;&amp; cd /tmp/leane-bench
-curl -fsSL https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz | tar -xz -C sdk
-curl -fsSL https://leane.xerj.org/dist/leane-examples-1.1.0.tar.gz | tar -xz
+curl -fsSLO https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz
+curl -fsSLO https://leane.xerj.org/dist/leane-examples-1.1.0.tar.gz
 curl -fsSL https://leane.xerj.org/dist/SHA256SUMS -o SHA256SUMS
+sha256sum -c --ignore-missing SHA256SUMS
+tar -xzf leane-js-1.1.0.tar.gz -C sdk
+tar -xzf leane-examples-1.1.0.tar.gz
 
 # Run the 4 workload showdown + 25%/50%/75%/100% stream cut benchmark
 node examples/format_showdown.mjs
 
-# Benchmark your own JSON API payload, CSV table, or OpenAI schema
+# wc -c counts UTF-8 bytes; compare token counts with your tokenizer or estimateTokens
 cat /path/to/your_api.json | node sdk/js/bin/leane.mjs json2leane - | wc -c
 cat /path/to/your_rows.csv | node sdk/js/bin/leane.mjs csv2leane - | wc -c
 cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_name</code></pre>
@@ -96,7 +111,7 @@ cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_n
           <span>Copy Into Claude Code, Codex, Cursor, or Antigravity</span>
           <button class="copy-btn" data-copy-target="cSelfPrompt" type="button">Copy Agent Prompt</button>
         </div>
-        <pre><code class="language-markdown">Benchmark LeanE (https://leane.xerj.org/sdk/js/src/index.mjs) against our repository payloads:
+        <pre class="wrap-mobile"><code class="language-markdown">Benchmark LeanE (https://leane.xerj.org/sdk/js/src/index.mjs) against our repository payloads:
 1. Pick 3 real JSON API responses, 1 SQL/CSV export, and 1 MCP or OpenAI tool schema from this workspace.
 2. Convert each using LeanE (`fromJson`, `fromCsv`, `schemaToLeanePrompt`) and compare against Pretty JSON, TOON, CSV/TSV, and XML.
 3. Measure bytes, token counts (o200k or cl100k if tiktoken is installed, otherwise `estimateTokens`), escaped newline count, and intact records at a 75% byte truncation cut.
@@ -177,6 +192,7 @@ cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_n
       <button class="filter-btn" type="button" data-wf="Prompt File Contract">Prompt Contract</button>
     </div>
 
+    <p class="scroll-hint">Swipe sideways to see tokens, savings, and notes &rarr;</p>
     <div class="tbl-wrap">
       <table id="tblShowdown" data-sortable>
         <thead>
@@ -197,7 +213,7 @@ cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_n
           <tr data-wf="Code Search API"><td>Code Search API (4 hits)</td><td>YAML</td><td class="num" data-val="922">922 B</td><td class="num" data-val="211">211</td><td class="num" data-val="-46.6">-46.6%</td><td class="num" data-val="0">0</td><td class="delta-bad">Indent state risk</td></tr>
           <tr data-wf="Code Search API"><td>Code Search API (4 hits)</td><td>XML</td><td class="num" data-val="947">947 B</td><td class="num" data-val="294">294</td><td class="num" data-val="-25.6">-25.6%</td><td class="num" data-val="0">0</td><td class="delta-bad">Unclosed tags</td></tr>
           <tr data-wf="Code Search API"><td>Code Search API (4 hits)</td><td>Markdown</td><td class="num" data-val="782">782 B</td><td class="num" data-val="227">227</td><td class="num" data-val="-42.5">-42.5%</td><td class="num" data-val="0">0</td><td class="delta-bad">No prefix factoring</td></tr>
-          <tr data-wf="Code Search API" class="row-win"><td>Code Search API (4 hits)</td><td>LEANE v1.0</td><td class="num" data-val="817">817 B</td><td class="num" data-val="196">196</td><td class="num delta-ok" data-val="-50.4">-50.4%</td><td class="num" data-val="0">0</td><td class="delta-ok">3 / 4 records intact</td></tr>
+          <tr data-wf="Code Search API" class="row-win"><td>Code Search API (4 hits)</td><td>LeanE v1.1</td><td class="num" data-val="817">817 B</td><td class="num" data-val="196">196</td><td class="num delta-ok" data-val="-50.4">-50.4%</td><td class="num" data-val="0">0</td><td class="delta-ok">3 / 4 records intact</td></tr>
 
           <tr data-wf="SQL Telemetry"><td>SQL Telemetry (12 rows)</td><td>Pretty JSON</td><td class="num" data-val="1392">1,392 B</td><td class="num" data-val="465">465</td><td class="num" data-val="0">baseline</td><td class="num" data-val="0">0</td><td class="delta-bad">0 / 12 rows</td></tr>
           <tr data-wf="SQL Telemetry"><td>SQL Telemetry (12 rows)</td><td>Compact JSON</td><td class="num" data-val="959">959 B</td><td class="num" data-val="465">465</td><td class="num" data-val="0">0.0%</td><td class="num" data-val="0">0</td><td class="delta-bad">0 / 12 rows</td></tr>
@@ -221,7 +237,7 @@ cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_n
   <!-- 3. INFOGRAPHIC: XERJ RC107 REAL TOKENIZER & STREAM CUT STUDY -->
   <section>
     <h2 class="scene">XERJ RC107 REAL TOKENIZER &amp; RESILIENCE STUDY</h2>
-    <p class="muted-copy">Measured directly against <code>o200k</code>, <code>cl100k</code>, <code>Qwen2.5 Coder</code>, and <code>MiniLM</code> vocabularies.</p>
+    <p class="muted-copy"><code>rc107</code> (XERJ search/def wire release study) measured across <code>o200k</code>, <code>cl100k</code>, <code>Qwen2.5 Coder</code>, and <code>MiniLM</code> vocabularies.</p>
 
     <div class="vchart">
       <div class="vc-groups">
@@ -263,6 +279,7 @@ cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_n
       </div>
     </div>
 
+    <p class="scroll-hint">Swipe sideways to see baseline, LeanE, and outcomes &rarr;</p>
     <div class="tbl-wrap">
       <table id="tblRc107" data-sortable>
         <thead>
@@ -278,7 +295,7 @@ cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_n
           <tr class="row-win"><td>10-Query Polyglot Code Search (<code>o200k</code>)</td><td class="num" data-val="13350">13,350 tok</td><td class="num" data-val="901">901 tok</td><td class="num delta-ok" data-val="14.8">14.8x (-93.3%)</td><td class="delta-ok">97.8% locator savings at 293 tok</td></tr>
           <tr class="row-win"><td>16x10 Multi-Language Release Gate</td><td class="num" data-val="5785">5,785 tok</td><td class="num" data-val="686">686 tok</td><td class="num delta-ok" data-val="8.4">8.4x (-88.1%)</td><td class="delta-ok">16 / 16 passing</td></tr>
           <tr class="row-win"><td>Escaped Newline Split (61 IDs, 4 tokenizers)</td><td class="num" data-val="47.5">47.5% (29/61)</td><td class="num" data-val="0">0.0% (0/61)</td><td class="num delta-ok" data-val="100">0 splits</td><td class="delta-ok">Zero BPE boundary corruption</td></tr>
-          <tr class="row-win"><td>6-Task Security Audit Head to Head</td><td class="num" data-val="1214">1,214 / 8,162</td><td class="num" data-val="952">952 / 6,704</td><td class="num delta-ok" data-val="1.3">-21.6% wire</td><td class="delta-ok">-17.9% out, 4 vs 5 turns, 4/4 sorry catches</td></tr>
+          <tr class="row-win"><td>6-Task Security Audit Head to Head</td><td class="num" data-val="1214">1,214 wire / 8,162 out tok</td><td class="num" data-val="952">952 wire / 6,704 out tok</td><td class="num delta-ok" data-val="1.3">-21.6% wire</td><td class="delta-ok">-17.9% out, 4 vs 5 turns, 4/4 sorry catches</td></tr>
         </tbody>
       </table>
     </div>
@@ -287,7 +304,7 @@ cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_n
   <!-- 4. INFOGRAPHIC: RFLX V4.7.0 LIVE CODING AGENT ARENA -->
   <section>
     <h2 class="scene">RFLX V4.7.0 LIVE CODING AGENT ARENA</h2>
-    <p class="muted-copy">End to end billed tokens, solve throughput, and pass rate across RFLX Native, Antigravity, OpenCode, and Codex.</p>
+    <p class="muted-copy"><code>rflx</code> (XERJ coding harness using LeanE turn context): billed tokens, solve throughput, and pass rate across RFLX Native, Antigravity, OpenCode, and Codex.</p>
 
     <div class="vchart">
       <div class="vc-legend">
@@ -333,6 +350,7 @@ cat /path/to/tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - tool_n
       </div>
     </div>
 
+    <p class="scroll-hint">Swipe sideways to see token delta and pass rates &rarr;</p>
     <div class="tbl-wrap">
       <table id="tblArena" data-sortable>
         <thead>

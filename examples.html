@@ -3,9 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MCP, Tool Calls &amp; API Examples | LEANE</title>
-<meta name="description" content="Runnable examples of LEANE for MCP servers and clients (Cursor, Claude Desktop), OpenAI/Anthropic tool calls, FastAPI content negotiation, and Lean audit prompts.">
+<title>MCP, Tool Calls &amp; API Examples | LeanE</title>
+<meta name="description" content="Runnable examples of LeanE for MCP servers and clients (Cursor, Claude Desktop), OpenAI/Anthropic tool calls, FastAPI content negotiation, and Lean audit prompts.">
 <link rel="canonical" href="https://leane.xerj.org/examples">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XERJ · LEANE">
+<meta property="og:title" content="MCP, Tool Calls &amp; API Examples | LeanE">
+<meta property="og:description" content="Runnable examples of LeanE for MCP servers and clients (Cursor, Claude Desktop), OpenAI/Anthropic tool calls, FastAPI content negotiation, and Lean audit prompts.">
+<meta property="og:url" content="https://leane.xerj.org/examples">
+<meta property="og:image" content="https://leane.xerj.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MCP, Tool Calls &amp; API Examples | LeanE">
+<meta name="twitter:description" content="Runnable examples of LeanE for MCP servers and clients (Cursor, Claude Desktop), OpenAI/Anthropic tool calls, FastAPI content negotiation, and Lean audit prompts.">
+<meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
@@ -36,7 +48,7 @@
   <section>
     <h1 class="page-title">MCP, TOOL CALLS &amp; <span class="accent">API EXAMPLES</span></h1>
     <p class="muted-copy">
-      Select an integration layer to inspect highlighted examples or download <a href="/dist/leane-examples-1.1.0.tar.gz"><code>leane-examples-1.1.0.tar.gz</code></a>.
+      Select an integration layer to inspect highlighted examples or download the <a href="/dist/leane-examples-1.1.0.tar.gz">examples bundle (<code style="white-space: nowrap;">leane-examples-1.1.0.tar.gz</code>)</a>.
     </p>
 
     <div class="tab-bar" role="tablist" aria-label="Example Switcher">
@@ -123,7 +135,7 @@ return mcpTextResult(matches, {
           <pre><code class="language-js">import {
   schemaToLeanePrompt, toolCallToLeane,
   openaiToolResult, anthropicToolResult,
-} from "leane";
+} from "@xerj/leane";
 
 const schemaPrompt = schemaToLeanePrompt(TOOL_SCHEMA, "code_search");
 const callFrame = toolCallToLeane({

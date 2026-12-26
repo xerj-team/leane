@@ -4,8 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playground | Live LeanE Editor, Linter &amp; Stream Truncation Simulator</title>
-<meta name="description" content="Interactive LeanE playground with live syntax highlighted editor, line level error diagnostics, and real time byte truncation recovery vs JSON and XML.">
+<meta name="description" content="Interactive LeanE playground with live syntax highlighted editor, line level error diagnostics, deterministic human text preview, and real time byte truncation recovery vs JSON and XML.">
 <link rel="canonical" href="https://leane.xerj.org/playground">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XERJ · LEANE">
+<meta property="og:title" content="Playground | Live LeanE Editor, Linter &amp; Stream Truncation Simulator">
+<meta property="og:description" content="Interactive LeanE playground with live syntax highlighted editor, line level error diagnostics, deterministic human text preview, and real time byte truncation recovery vs JSON and XML.">
+<meta property="og:url" content="https://leane.xerj.org/playground">
+<meta property="og:image" content="https://leane.xerj.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Playground | Live LeanE Editor, Linter &amp; Stream Truncation Simulator">
+<meta name="twitter:description" content="Interactive LeanE playground with live syntax highlighted editor, line level error diagnostics, deterministic human text preview, and real time byte truncation recovery vs JSON and XML.">
+<meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
@@ -39,6 +51,7 @@
       Edit live syntax highlighted inputs on the left, inspect errors and compiled output on the right, and drag the stream truncation slider to compare real record recovery against JSON or XML.
     </p>
 
+    <p class="scroll-hint">Swipe modes sideways &rarr;</p>
     <div class="pg-toolbar">
       <div class="tab-bar" role="tablist" aria-label="Converter Mode">
         <button class="tab-btn active" type="button" data-pg-mode="json">JSON &rarr; LEANE</button>
@@ -606,6 +619,22 @@ function renderPlayground() {
     lastValidLeane = isRawLeaneMode ? src : res.outText;
     lastBaseWire = res.baseWire || PRESETS.json;
     lastBaseLang = res.baseLang || "json";
+  } else if (hasErr) {
+    document.getElementById("truncDeltaBadge").textContent = "Input has errors";
+    document.getElementById("truncDeltaBadge").className = "delta-bad";
+    document.getElementById("truncOutcomeStat").textContent = "Fix input errors to simulate stream cuts";
+    document.getElementById("truncOutcomeStat").className = "delta-bad";
+    document.getElementById("truncBaseStat").textContent = "Wait";
+    document.getElementById("truncLeaneStat").textContent = "Wait";
+    document.getElementById("truncJsonStatus").textContent = "Paused";
+    document.getElementById("truncJsonStatus").className = "delta-bad";
+    document.getElementById("truncLeaneStatus").textContent = "Paused";
+    document.getElementById("truncLeaneStatus").className = "delta-bad";
+    document.getElementById("truncJsonMeter").style.width = "0%";
+    document.getElementById("truncLeaneMeter").style.width = "0%";
+    document.getElementById("truncJsonMaterial").innerHTML = "";
+    document.getElementById("truncLeaneMaterial").innerHTML = "";
+    return;
   }
   renderTruncation(lastBaseWire, lastBaseLang, lastValidLeane);
 }

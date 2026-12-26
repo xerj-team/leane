@@ -261,6 +261,10 @@
     });
 
     highlightAllBlocks(document);
+    document.querySelectorAll(".nav-stars").forEach(function (a) {
+      var sp = a.querySelector("[data-gh-stars]");
+      if (sp && (parseInt(sp.textContent, 10) || 0) === 0) a.classList.add("is-zero");
+    });
     initGitHubStars();
   }
 
@@ -276,9 +280,20 @@
       if (typeof n !== "number" || !isFinite(n) || n < 0) return;
       var count = Math.floor(n);
       els.forEach(function (el) {
-        el.textContent = fmt(count);
         var a = el.closest("a");
-        if (a) a.setAttribute("aria-label", "LeanE on GitHub (" + count.toLocaleString("en-US") + " stars)");
+        if (count === 0) {
+          el.textContent = "0";
+          if (a) {
+            a.classList.add("is-zero");
+            a.setAttribute("aria-label", "LeanE on GitHub");
+          }
+          return;
+        }
+        el.textContent = fmt(count);
+        if (a) {
+          a.classList.remove("is-zero");
+          a.setAttribute("aria-label", "LeanE on GitHub (" + count.toLocaleString("en-US") + " stars)");
+        }
       });
     }
     try {

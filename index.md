@@ -1,13 +1,13 @@
 ---
-title: Meet LeanE: Extended Lean as API & Data Protocol to Save up to 14.8x Tokens
-description: Meet LeanE (Extended Lean), an API and data protocol built natively for AI: semantic context, line-1 summaries, machine-checked by/sorry witnesses, up to 14.8x token savings, and 0.0% BPE escape drift.
+title: Meet LeanE: Extended Lean as API & Data Protocol (Up to 14.8x Fewer Tokens)
+description: LeanE (Extended Lean) is a line-based text data format for AI with semantic context, line-1 summaries, explicit by/sorry witness annotations, up to 14.8x fewer tokens, and 0.0% BPE escape drift.
 canonical: https://leane.xerj.org/
 updated: 2026-12-26
 ---
 
 # Meet LeanE (`text/vnd.leane`): Extended Lean as API & Data Protocol for AI
 
-**LeanE** (**Extended Lean**) extends familiar Lean 4 scoping and proof syntax into a universal wire format for APIs, MCP tools, SQL tables, and prompts, eliminating serialization bloat without losing structure or verification. It adds module context (`ctx`), path and partition hoisting (`in`), top dataset summaries with modal defaults (`sum`, `cols`), unescaped payloads behind one space, and `by` / `sorry` proof gates: cutting search wires **14.8x** (`13,350 -> 901`), SQL tables **6.8x** (`68 vs 465`), tool schemas **2.6x** (`83 vs 213`), and coding agent tokens **4.1x** (`+152.7%` solves/min) at **0.0%** BPE escape drift.
+**LeanE** (**Extended Lean**) is a line-based text format for data that AI models read and write: API responses, MCP tool calls, SQL tables, and prompts. It keeps JSON structure with far fewer tokens using Lean 4 scoping (`ctx`, `in`), dataset summaries (`sum`, `cols`), unescaped payloads behind one space, and explicit `by` / `sorry` witness annotations, cutting 10-query polyglot search wires **14.8x** (`13,350 -> 901`), SQL tables **6.8x** (`68 vs 465`), tool schemas **2.6x** (`83 vs 213`), and coding agent tokens **4.1x** (`+152.7%` solves/min) at **0.0%** BPE escape drift.
 
 ## Dedicated Pages
 - Overview & 5 Interactive Use Cases: `https://leane.xerj.org/`
@@ -17,12 +17,12 @@ updated: 2026-12-26
 - Runnable MCP, Tool Calls & HTTP Examples: `https://leane.xerj.org/examples`
 - Formal Line Grammar & Witness Spec: `https://leane.xerj.org/spec`
 
-## What LEANE Adds to Lean 4 (Data Transfer Extensions)
-LEANE is a data transfer format (not a standalone programming language) built from Lean 4's blockless syntax, `namespace` scoping, typed signatures, and `by <witness>` / `sorry` proof gates, extended for every AI payload type:
-- **Code, Search & RAG (`ctx`, `in`, `ok`, `no`, `weak`)**: `ctx dir/ : role` states module semantics once; `in dir/` hoists repeating paths; `ok file:lines : kind #score` keeps lines unescaped behind one space (`0.0%` BPE escape drift); `no` makes zero hits explicit; `weak` quarters `<50%` noise tails.
+## What LeanE Adds on Top of Lean 4
+LeanE is a data transfer format (not a standalone programming language) built from Lean 4 scoping, typed signatures, and `by <witness>` / `sorry` annotations, extended for AI payloads:
+- **Code, Search & RAG (`ctx`, `in`, `ok`, `no`, `weak`)**: `ctx dir/ : role` states module semantics once; `in dir/` hoists repeating paths; `ok file:lines : kind #score` keeps lines unescaped behind one space (`0.0%` BPE escape drift); `no` makes zero hits explicit; `weak` marks low-scoring tail hits (below 50% of the top score).
 - **SQL, CSV & Telemetry Tables (`sum`, `cols=default`, `in col=val`)**: Line-1 `sum` declares row counts, category counts, and numeric bounds; `cols` hoists modal defaults (`status=healthy`) so matching cells stay empty; `in col=val` hoists repeating partition keys (**6.8x** fewer tokens than JSON, `-49.3%` vs TOON, `-47.3%` vs CSV, `-22.7%` vs TSV).
 - **MCP Schemas & Tool Calls (`mode`, flat `ok tool.arg`)**: Replaces nested JSON Schema trees (`-61.0%` tokens) with 1-line-per-parameter `ok` specs and flat `tool` call frames.
-- **Prompts & Formal Audits (` 42\t`, `pitfall`, `req`/`inv`/`flow` + `by`/`sorry`)**: Adds execution `mode` directives, column-1 line anchors (` 42\t`), `pitfall` guardrails (`-28.6%` vs XML), and machine-checked `by test:...` / `by ast` / `sorry` gates (`4/4` catches vs `0/4`).
+- **Prompts & Explicit Audits (` 42\t`, `pitfall`, `req`/`inv`/`flow` + `by`/`sorry`)**: Adds execution `mode` directives, column-1 line anchors (` 42\t`), `pitfall` guardrails (`-28.6%` vs XML), and lintable `by test:...` / `by ast` / `sorry` annotations (`4/4` unproven catches vs `0/4`).
 
 ## Format Showdown Summary (`node examples/format_showdown.mjs`)
 - **Code Search API (4 hits)**: Pretty JSON `1,376 B / 395 estTok` -> LEANE `817 B (-40.6%) / 196 estTok (-50.4%)`, `0` escapes vs `4`, `3/4` vs `0/4` intact at 75% cut.
@@ -36,5 +36,5 @@ LEANE is a data transfer format (not a standalone programming language) built fr
 
 ## SDKs & Bundles (`/dist/`)
 - Repository: `https://github.com/xerj-team/leane`
-- PyPI (`pip install leane`), crates.io (`cargo add leane`), Go (`github.com/xerj-team/leane/sdk/go`), JS (`@xerj/leane`), plus deterministic `toText` (`leane2text`) human explainer
+- PyPI (`pip install leane`), crates.io (`cargo add leane`), Go (`go get github.com/xerj-team/leane/sdk/go@v1.1.0`), JS (`npm install https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz`), plus deterministic `toText` (`leane2text`) human explainer
 - Tarballs + `SHA256SUMS`: `/dist/leane-{js,py,rs,go,examples}-1.1.0.tar.gz`

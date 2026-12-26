@@ -3,9 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SDKs, CLI &amp; Converters | LEANE</title>
-<meta name="description" content="Zero-dependency LEANE SDKs for JavaScript/TypeScript, Python, Rust, Go, and CLI. Unscoped leane packages, multi-format converters, and download archives.">
+<title>SDKs, CLI &amp; Converters | LeanE</title>
+<meta name="description" content="Zero-dependency LeanE SDKs for JavaScript/TypeScript, Python, Rust, Go, and CLI. Bidirectional converters, deterministic toText human explainer, and download archives.">
 <link rel="canonical" href="https://leane.xerj.org/sdks">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XERJ · LEANE">
+<meta property="og:title" content="SDKs, CLI &amp; Converters | LeanE">
+<meta property="og:description" content="Zero-dependency LeanE SDKs for JavaScript/TypeScript, Python, Rust, Go, and CLI. Bidirectional converters, deterministic toText human explainer, and download archives.">
+<meta property="og:url" content="https://leane.xerj.org/sdks">
+<meta property="og:image" content="https://leane.xerj.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SDKs, CLI &amp; Converters | LeanE">
+<meta name="twitter:description" content="Zero-dependency LeanE SDKs for JavaScript/TypeScript, Python, Rust, Go, and CLI. Bidirectional converters, deterministic toText human explainer, and download archives.">
+<meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
@@ -36,49 +48,49 @@
   <section>
     <h1 class="page-title">CROSS-PLATFORM <span class="accent">SDKS &amp; CONVERTERS</span></h1>
     <p class="muted-copy">
-      All SDKs implement the same line grammar under <code>leane</code> with bidirectional JSON, JSONL, CSV, YAML, XML, and OpenAI/Anthropic/MCP tool conversions.
+      All SDKs implement the same LeanE line grammar, with bidirectional converters for JSON, JSONL, CSV, YAML, XML, OpenAI/Anthropic/MCP tool calls, and deterministic <code>toText</code> human expansion.
     </p>
 
-    <div class="tbl-wrap">
+    <div class="tbl-wrap sdk-stack">
       <table>
         <thead>
           <tr>
             <th>Language / Package</th>
             <th>Runtimes &amp; Platforms</th>
             <th>Converters &amp; Adapters</th>
-            <th>Bundle &amp; Source</th>
+            <th>Install &amp; Source</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>JS / TS (<code>@xerj/leane</code>)</strong></td>
-            <td>Node &ge;18, Deno, Bun, Chrome/Safari/Firefox, Cloudflare Workers</td>
-            <td><code>encode</code>, <code>decode</code>, <code>toText</code>, <code>parseStream</code>, JSON/CSV/YAML/XML/Schema/ToolCall, MCP, HTTP</td>
-            <td><a href="/dist/leane-js-1.1.0.tar.gz"><code>leane-js-1.1.0.tar.gz</code></a> &middot; <a href="/sdk/js/src/index.mjs">source</a> &middot; <a href="/sdk/js/src/index.d.ts">d.ts</a></td>
+            <td data-label="Language / Package"><strong>JS / TS (<code>@xerj/leane</code>)</strong></td>
+            <td data-label="Runtimes">Node &ge;18, Deno, Bun, Chrome/Safari/Firefox, Cloudflare Workers</td>
+            <td data-label="Converters"><code>encode</code>, <code>decode</code>, <code>toText</code>, <code>parseStream</code>, JSON/CSV/YAML/XML/Schema/ToolCall, MCP, HTTP</td>
+            <td data-label="Install"><code>npm install https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz</code> &middot; <a href="/dist/leane-js-1.1.0.tar.gz"><code>leane-js-1.1.0.tar.gz</code></a> &middot; <a href="/sdk/js/src/index.mjs">source</a> &middot; <a href="/sdk/js/src/index.d.ts">d.ts</a></td>
           </tr>
           <tr>
-            <td><strong>Python (<code>leane</code> &ge;3.10)</strong></td>
-            <td>Linux, macOS, Windows, FastAPI, Starlette, Flask, Django</td>
-            <td><code>encode</code>, <code>decode</code>, <code>to_text</code>, <code>iter_parse</code>, JSON/CSV/YAML/XML/Schema/ToolCall, ASGI, CLI</td>
-            <td><code>pip install leane</code> (<a href="https://pypi.org/project/leane/" target="_blank" rel="noopener">PyPI</a>) &middot; <a href="/dist/leane-py-1.1.0.tar.gz"><code>leane-py-1.1.0.tar.gz</code></a> &middot; <a href="/sdk/py/leane/codec.py">source</a></td>
+            <td data-label="Language / Package"><strong>Python (<code>leane</code> &ge;3.10)</strong></td>
+            <td data-label="Runtimes">Linux, macOS, Windows, FastAPI, Starlette, Flask, Django</td>
+            <td data-label="Converters"><code>encode</code>, <code>decode</code>, <code>to_text</code>, <code>iter_parse</code>, JSON/CSV/YAML/XML/Schema/ToolCall, ASGI, CLI</td>
+            <td data-label="Install"><code>pip install leane</code> (<a href="https://pypi.org/project/leane/" target="_blank" rel="noopener">PyPI</a>) &middot; <a href="/dist/leane-py-1.1.0.tar.gz"><code>leane-py-1.1.0.tar.gz</code></a> &middot; <a href="/sdk/py/leane/codec.py">source</a></td>
           </tr>
           <tr>
-            <td><strong>Rust (<code>leane</code> crate)</strong></td>
-            <td>Linux, macOS, Windows, WASM (empty <code>[dependencies]</code>)</td>
-            <td><code>encode</code>, <code>decode</code>, <code>to_text</code>, <code>from_csv</code>, <code>prefers_leane</code> HTTP parser, prompt contract</td>
-            <td><code>cargo add leane</code> (<a href="https://crates.io/crates/leane" target="_blank" rel="noopener">crates.io</a>) &middot; <a href="/dist/leane-rs-1.1.0.tar.gz"><code>leane-rs-1.1.0.tar.gz</code></a> &middot; <a href="/sdk/rs/src/lib.rs">source</a></td>
+            <td data-label="Language / Package"><strong>Rust (<code>leane</code> crate)</strong></td>
+            <td data-label="Runtimes">Linux, macOS, Windows, WASM (empty <code>[dependencies]</code>)</td>
+            <td data-label="Converters"><code>encode</code>, <code>decode</code>, <code>to_text</code>, <code>from_csv</code>, <code>prefers_leane</code> HTTP parser, prompt contract</td>
+            <td data-label="Install"><code>cargo add leane</code> (<a href="https://crates.io/crates/leane" target="_blank" rel="noopener">crates.io</a>) &middot; <a href="/dist/leane-rs-1.1.0.tar.gz"><code>leane-rs-1.1.0.tar.gz</code></a> &middot; <a href="/sdk/rs/src/lib.rs">source</a></td>
           </tr>
           <tr>
-            <td><strong>Go (<code>xerj-team/leane/sdk/go</code>)</strong></td>
-            <td>Go 1.21+ stdlib on Linux, macOS, Windows, Alpine containers</td>
-            <td><code>Encode</code>, <code>DecodeReader</code>, <code>ToText</code>, <code>FromCSV</code>, <code>NegotiateHTTP</code></td>
-            <td><!--email_off--><code>go get github.com/xerj-team/leane/sdk/go<span>@</span>v1.1.0</code><!--/email_off--> (<a href="https://pkg.go.dev/github.com/xerj-team/leane/sdk/go" target="_blank" rel="noopener">pkg.go.dev</a>) &middot; <a href="/dist/leane-go-1.1.0.tar.gz"><code>leane-go-1.1.0.tar.gz</code></a> &middot; <a href="/sdk/go/leane.go">source</a></td>
+            <td data-label="Language / Package"><strong>Go (<code>xerj-team/leane/sdk/go</code>)</strong></td>
+            <td data-label="Runtimes">Go 1.21+ stdlib on Linux, macOS, Windows, Alpine containers</td>
+            <td data-label="Converters"><code>Encode</code>, <code>DecodeReader</code>, <code>ToText</code>, <code>FromCSV</code>, <code>NegotiateHTTP</code></td>
+            <td data-label="Install"><!--email_off--><code>go get github.com/xerj-team/leane/sdk/go<span>@</span>v1.1.0</code><!--/email_off--> (<a href="https://pkg.go.dev/github.com/xerj-team/leane/sdk/go" target="_blank" rel="noopener">pkg.go.dev</a>) &middot; <a href="/dist/leane-go-1.1.0.tar.gz"><code>leane-go-1.1.0.tar.gz</code></a> &middot; <a href="/sdk/go/leane.go">source</a></td>
           </tr>
           <tr>
-            <td><strong>Examples &amp; Checksums</strong></td>
-            <td>All platforms</td>
-            <td>MCP server/client, OpenAI/Anthropic tools, FastAPI server, Format Showdown, <code>SHA256SUMS</code></td>
-            <td><a href="/dist/leane-examples-1.1.0.tar.gz"><code>leane-examples-1.1.0.tar.gz</code></a> &middot; <a href="/dist/SHA256SUMS"><code>SHA256SUMS</code></a></td>
+            <td data-label="Language / Package"><strong>Examples &amp; Checksums</strong></td>
+            <td data-label="Runtimes">All platforms</td>
+            <td data-label="Converters">MCP server/client, OpenAI/Anthropic tools, FastAPI server, Format Showdown, <code>SHA256SUMS</code></td>
+            <td data-label="Install"><a href="/dist/leane-examples-1.1.0.tar.gz"><code>leane-examples-1.1.0.tar.gz</code></a> &middot; <a href="/dist/SHA256SUMS"><code>SHA256SUMS</code></a></td>
           </tr>
         </tbody>
       </table>
@@ -103,18 +115,20 @@
 
   <section>
     <h2 class="scene">UNIFIED CONVERTER MATRIX</h2>
+    <p class="scroll-hint">Swipe matrix sideways for Python &amp; CLI equivalents &rarr;</p>
     <div class="tbl-wrap">
       <table>
         <thead>
           <tr>
             <th>Conversion / Adapter</th>
-            <th>JS (<code>leane</code>)</th>
+            <th>JS (<code>@xerj/leane</code>)</th>
             <th>Python (<code>leane</code>)</th>
             <th>CLI Command</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>JSON API &harr; LEANE</td><td><code>fromJson</code> / <code>toJson</code></td><td><code>from_json</code> / <code>to_json</code></td><td><code>json2leane</code> / <code>leane2json</code></td></tr>
+          <tr><td>JSON API &harr; LeanE</td><td><code>fromJson</code> / <code>toJson</code></td><td><code>from_json</code> / <code>to_json</code></td><td><code>json2leane</code> / <code>leane2json</code></td></tr>
+          <tr><td>LeanE &rarr; Human Text</td><td><code>toText</code></td><td><code>to_text</code></td><td><code>leane2text</code></td></tr>
           <tr><td>NDJSON / JSONL &rarr; LEANE</td><td><code>fromJsonl</code></td><td><code>from_jsonl</code></td><td><code>jsonl2leane</code></td></tr>
           <tr><td>CSV / SQL Table &rarr; LEANE</td><td><code>fromCsv</code></td><td><code>from_csv</code></td><td><code>csv2leane</code></td></tr>
           <tr><td>TSV Table &rarr; LEANE</td><td><code>fromTsv</code></td><td><code>from_tsv</code></td><td><code>tsv2leane</code></td></tr>
@@ -159,7 +173,7 @@
     js: {
       title: "JavaScript / TypeScript / Edge Workers: @xerj/leane",
       lang: "language-js",
-      code: 'import {\n  encode, decode, toText, fromJson, fromCsv, fromXmlSimple,\n  schemaToLeanePrompt, mcpTextResult,\n} from "@xerj/leane";\n\nconst wire = fromJson(apiPayload);\nconst humanSummary = toText(wire); // deterministic plain English (0 LLM cost)\nconst xmlWire = fromXmlSimple("<search><hit path=\\"src/a.rs\\" lines=\\"10\\"><body>fn ok() {}</body></hit></search>");\nconst schemaPrompt = schemaToLeanePrompt(openAiToolSchema, "code_search");\nconst mcpReply = mcpTextResult([{ loc: "src/auth/jwt.rs", lines: [42], kind: "fn", score: 0.94, text: "pub fn verify_jwt() {}" }]);'
+      code: '// npm install https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz\nimport {\n  encode, decode, toText, fromJson, fromCsv, fromXmlSimple,\n  schemaToLeanePrompt, mcpTextResult,\n} from "@xerj/leane";\n\nconst wire = fromJson(apiPayload);\nconst humanSummary = toText(wire); // deterministic plain English (0 LLM cost)\nconst xmlWire = fromXmlSimple("<search><hit path=\\"src/a.rs\\" lines=\\"10\\"><body>fn ok() {}</body></hit></search>");\nconst schemaPrompt = schemaToLeanePrompt(openAiToolSchema, "code_search");\nconst mcpReply = mcpTextResult([{ loc: "src/auth/jwt.rs", lines: [42], kind: "fn", score: 0.94, text: "pub fn verify_jwt() {}" }]);'
     },
     py: {
       title: "Python 3.10+ / FastAPI / Starlette: leane",

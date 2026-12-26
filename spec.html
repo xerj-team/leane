@@ -3,9 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Formal Wire &amp; Witness Spec | LEANE v1.1</title>
-<meta name="description" content="LEANE v1.0 specification: line frames, directory hoisting, raw unescaped passage syntax, Lean witness checking, and HTTP Accept: text/vnd.leane.">
+<title>Formal Wire &amp; Witness Spec | LeanE v1.1</title>
+<meta name="description" content="LeanE v1.1 specification: line frames, directory hoisting, raw unescaped passage syntax, explicit witness annotations, and HTTP Accept: text/vnd.leane.">
 <link rel="canonical" href="https://leane.xerj.org/spec">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XERJ · LEANE">
+<meta property="og:title" content="Formal Wire &amp; Witness Spec | LeanE v1.1">
+<meta property="og:description" content="LeanE v1.1 specification: line frames, directory hoisting, raw unescaped passage syntax, explicit witness annotations, and HTTP Accept: text/vnd.leane.">
+<meta property="og:url" content="https://leane.xerj.org/spec">
+<meta property="og:image" content="https://leane.xerj.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Formal Wire &amp; Witness Spec | LeanE v1.1">
+<meta name="twitter:description" content="LeanE v1.1 specification: line frames, directory hoisting, raw unescaped passage syntax, explicit witness annotations, and HTTP Accept: text/vnd.leane.">
+<meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
@@ -36,15 +48,15 @@
   <section>
     <h1 class="page-title">WIRE, TABULAR &amp; <span class="accent">WITNESS SPEC</span></h1>
     <p class="muted-copy">
-      Line-oriented grammar (~120 lines to implement) extending formal Lean notation: zero string escaping inside code payloads, tabular schema/partition hoisting, `#` comment lines, and mandatory witness checks.
+      Line-oriented grammar (~120 lines to implement) extending formal Lean notation: zero string escaping inside code payloads, tabular schema/partition hoisting, `#` comment lines, and optional witness annotations; unproven claims are marked <code>sorry</code>.
     </p>
 
     <div class="code-card" id="cSpecGrammar">
       <div class="code-hdr">
-        <span>LEANE v1.1 Canonical Frames</span>
+        <span>LeanE v1.1 Canonical Frames</span>
         <button class="copy-btn" data-copy-target="cSpecGrammar" type="button">Copy Spec</button>
       </div>
-      <pre><code class="language-leane"># Comments starting with # at column 1 are ignored by decoders and linters
+      <pre class="wrap-mobile"><code class="language-leane"># Comments starting with # at column 1 are ignored by decoders and linters
 # 1. Namespace &amp; Directory Hoisting
 ctx src/auth/ : JWT EdDSA signature validation &amp; token blocklist
 in src/auth/
@@ -79,12 +91,12 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
 
     <div class="grid-2" style="margin-top: 28px;">
       <div class="spec-col">
-        <h3>Lean 4 &rarr; LEANE Lineage</h3>
+        <h3>Lean 4 &rarr; LeanE Lineage</h3>
         <p>Rooted in <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean 4</a>: <code>in</code> mirrors <code>namespace</code>/<code>open</code> scoping, <code>ok loc : kind</code> mirrors typed declarations, and <code>req</code>/<code>inv</code>/<code>flow</code> carry explicit tactic/test witnesses (<code>by ast</code>, <code>by schema</code>, <code>by manual</code>, <code>by test:&lt;name&gt;</code>, <code>by proof:&lt;id&gt;</code>, or <code>sorry</code>).</p>
       </div>
       <div class="spec-col">
-        <h3>When to Use LEANE vs Keep JSON</h3>
-        <p>Use LEANE whenever an LLM consumes, edits, streams, or verifies code, search hits, MCP tool responses, tabular CSV/SQL rows, tool schemas, or prompt contracts. Convert wire frames deterministically into human readable explanations via <code>toText</code> (<code>leane2text</code> CLI) with zero LLM tokens.</p>
+        <h3>When to Use LeanE vs Keep JSON / Binary</h3>
+        <p>LeanE is a text format for data that goes into an LLM&rsquo;s context: API responses, search hits, MCP tool calls, SQL/CSV tables, schemas, or prompt contracts, with deterministic <code>toText</code> (<code>leane2text</code> CLI) human expansion at zero LLM cost. For binary storage, analytics files, or RPC between services where no model reads the payload, Parquet or Protobuf remain a good fit.</p>
       </div>
     </div>
   </section>

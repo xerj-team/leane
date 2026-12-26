@@ -12,14 +12,21 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    const res = await env.ASSETS.fetch(request);
-    const out = new Response(res.body, res);
+    const p = url.pathname;
+    if (p === "/favicon.ico") {
+      return Response.redirect(new URL("/favicon.svg", url.origin).toString(), 302);
+    }
+    if (p === "/manifest.json") {
+      return Response.redirect(new URL("/manifest.webmanifest", url.origin).toString(), 301);
+    }
+
+    let res = await env.ASSETS.fetch(request);
+    const out = new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers });
     out.headers.set("Access-Control-Allow-Origin", "*");
     out.headers.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
     out.headers.set("X-Content-Type-Options", "nosniff");
     out.headers.set("Vary", "Accept");
 
-    const p = url.pathname;
     if (p === "/" || p === "/index.html") {
       out.headers.set(
         "Link",
@@ -27,7 +34,7 @@ export default {
       );
     } else if (p === "/index.md" || p.endsWith(".md")) {
       out.headers.set("Content-Type", "text/markdown; charset=utf-8");
-    } else if (p === "/llms.txt") {
+    } else if (p === "/llms.txt" || p === "/dist/SHA256SUMS" || p.endsWith(".d.ts") || p.endsWith(".rs") || p.endsWith(".py") || p.endsWith(".go")) {
       out.headers.set("Content-Type", "text/plain; charset=utf-8");
     } else if (p === "/manifest.webmanifest") {
       out.headers.set("Content-Type", "application/manifest+json; charset=utf-8");
