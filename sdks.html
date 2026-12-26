@@ -60,7 +60,7 @@
             <td><strong>Python (<code>leane</code> &ge;3.10)</strong></td>
             <td>Linux, macOS, Windows, FastAPI, Starlette, Flask, Django</td>
             <td><code>encode</code>, <code>decode</code>, <code>iter_parse</code>, JSON/JSONL/CSV/YAML/XML/Schema/ToolCall, ASGI, CLI</td>
-            <td><a href="/dist/leane-py-1.0.0.tar.gz"><code>leane-py-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/py/leane/codec.py">source</a></td>
+            <td><code>pip install leane</code> (<a href="https://pypi.org/project/leane/" target="_blank" rel="noopener">PyPI</a>) &middot; <a href="/dist/leane-py-1.0.0.tar.gz"><code>leane-py-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/py/leane/codec.py">source</a></td>
           </tr>
           <tr>
             <td><strong>Rust (<code>leane</code> crate)</strong></td>
@@ -164,7 +164,7 @@
     py: {
       title: "Python 3.10+ / FastAPI / Starlette: leane",
       lang: "language-py",
-      code: 'from leane import (\n    LeaneRecord, encode, decode, from_xml_simple,\n    schema_to_prompt, tool_call_to_leane, anthropic_tool_result,\n    starlette_or_json_response,\n)\n\nbody, media_type, headers = starlette_or_json_response(\n    [LeaneRecord(loc="src/auth/jwt.rs", lines=[42], kind="fn", score=0.94, text="pub fn verify_jwt() {}")],\n    accept_header=request.headers.get("accept"),\n    ctx={"src/auth/": "JWT EdDSA verification"},\n)'
+      code: '# pip install leane\nfrom leane import (\n    LeaneRecord, encode, decode, from_xml_simple,\n    schema_to_prompt, tool_call_to_leane, anthropic_tool_result,\n    starlette_or_json_response,\n)\n\nbody, media_type, headers = starlette_or_json_response(\n    [LeaneRecord(loc="src/auth/jwt.rs", lines=[42], kind="fn", score=0.94, text="pub fn verify_jwt() {}")],\n    accept_header=request.headers.get("accept"),\n    ctx={"src/auth/": "JWT EdDSA verification"},\n)'
     },
     rs: {
       title: "Rust Crate (Zero Dependencies): leane",
@@ -179,7 +179,7 @@
     cli: {
       title: "Cross-Platform CLI & Archives",
       lang: "language-bash",
-      code: 'curl -sSLO https://leane.xerj.org/dist/leane-js-1.0.0.tar.gz\ncurl -sSLO https://leane.xerj.org/dist/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\n\ncat api_response.json | node sdk/js/bin/leane.mjs json2leane -\ncat metrics.csv | PYTHONPATH=sdk/py python3 -m leane csv2leane -\ncat tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - code_search'
+      code: 'pip install leane\ncat metrics.csv | leane csv2leane -\n\ncurl -sSLO https://leane.xerj.org/dist/leane-js-1.0.0.tar.gz\ncurl -sSLO https://leane.xerj.org/dist/SHA256SUMS\nsha256sum -c --ignore-missing SHA256SUMS\n\ncat api_response.json | node sdk/js/bin/leane.mjs json2leane -\ncat tool_schema.json | node sdk/js/bin/leane.mjs schema2prompt - code_search'
     }
   };
 
