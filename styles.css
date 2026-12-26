@@ -244,11 +244,11 @@ html:not([data-theme="night"]) h1 .accent {
 }
 
 .lead {
-  font-size: 18px;
-  line-height: 1.58;
+  font-size: 17.5px;
+  line-height: 1.56;
   color: var(--z-ink);
-  max-width: var(--measure);
-  margin: 0 0 16px;
+  max-width: 88ch;
+  margin: 0 0 18px;
 }
 .muted-copy {
   color: var(--z-mute);

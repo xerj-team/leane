@@ -7,7 +7,7 @@ updated: 2026-12-26
 
 # Meet LeanE (`text/vnd.leane`): Extended Lean as API & Data Protocol for AI
 
-**LEANE** (**Extended Lean**) is the first data format and proof language built natively for AI. Concise, executable, and semantically grounded, it combines Lean 4's blockless syntax, `namespace` scoping, line-1 dataset summaries, and machine-checked `by <witness>` / `sorry` proof obligations on an unescaped wire: cutting polyglot search tokens **14.8x** (`13,350 -> 901`), SQL tables **6.8x** (`68 vs 465`), tool schemas **2.6x** (`83 vs 213`), and coding-agent tokens **4.1x** (`+152.7%` solves/min) with **0.0%** BPE escape splits.
+**LeanE** (**Extended Lean**) extends familiar Lean 4 scoping and proof syntax into a universal wire format for APIs, MCP tools, SQL tables, and prompts, eliminating serialization bloat without losing structure or verification. It adds module context (`ctx`), path and partition hoisting (`in`), top dataset summaries with modal defaults (`sum`, `cols`), unescaped payloads behind one space, and `by` / `sorry` proof gates: cutting search wires **14.8x** (`13,350 -> 901`), SQL tables **6.8x** (`68 vs 465`), tool schemas **2.6x** (`83 vs 213`), and coding agent tokens **4.1x** (`+152.7%` solves/min) at **0.0%** BPE escape drift.
 
 ## Dedicated Pages
 - Overview & 5 Interactive Use Cases: `https://leane.xerj.org/`
