@@ -72,7 +72,7 @@
             <td><strong>Go (<code>xerj-team/leane/sdk/go</code>)</strong></td>
             <td>Go 1.21+ stdlib on Linux, macOS, Windows, Alpine containers</td>
             <td><code>Encode</code>, <code>DecodeReader</code> streaming reader, <code>FromCSV</code>, <code>NegotiateHTTP</code></td>
-            <td><code>go get github.com/xerj-team/leane/sdk/go@v1.0.0</code> (<a href="https://pkg.go.dev/github.com/xerj-team/leane/sdk/go" target="_blank" rel="noopener">pkg.go.dev</a>) &middot; <a href="/dist/leane-go-1.0.0.tar.gz"><code>leane-go-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/go/leane.go">source</a></td>
+            <td><!--email_off--><code>go get github.com/xerj-team/leane/sdk/go<span>@</span>v1.0.0</code><!--/email_off--> (<a href="https://pkg.go.dev/github.com/xerj-team/leane/sdk/go" target="_blank" rel="noopener">pkg.go.dev</a>) &middot; <a href="/dist/leane-go-1.0.0.tar.gz"><code>leane-go-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/go/leane.go">source</a></td>
           </tr>
           <tr>
             <td><strong>Examples &amp; Checksums</strong></td>
@@ -174,7 +174,7 @@
     go: {
       title: "Go Stdlib Module: github.com/xerj-team/leane/sdk/go",
       lang: "language-go",
-      code: '// go get github.com/xerj-team/leane/sdk/go@v1.0.0\npackage main\n\nimport (\n\t"net/http"\n\t"github.com/xerj-team/leane/sdk/go"\n)\n\nfunc searchHandler(w http.ResponseWriter, r *http.Request) {\n\tif leane.NegotiateHTTP(r.Header.Get("Accept"), r.URL.Query().Get("format")) == "leane" {\n\t\twire := leane.Encode([]leane.Record{{\n\t\t\tLoc: "src/auth/jwt.rs", Lines: []int{42}, Kind: "fn", Score: 0.94, HasScore: true,\n\t\t\tText: "pub fn verify_jwt() {}",\n\t\t}}, "verify_jwt", "zero-hits", "api", nil)\n\t\tw.Header().Set("Content-Type", "text/vnd.leane; charset=utf-8")\n\t\tw.Write([]byte(wire))\n\t}\n}'
+      code: '// go get github.com/xerj-team/leane/sdk/go\x40v1.0.0\npackage main\n\nimport (\n\t"net/http"\n\t"github.com/xerj-team/leane/sdk/go"\n)\n\nfunc searchHandler(w http.ResponseWriter, r *http.Request) {\n\tif leane.NegotiateHTTP(r.Header.Get("Accept"), r.URL.Query().Get("format")) == "leane" {\n\t\twire := leane.Encode([]leane.Record{{\n\t\t\tLoc: "src/auth/jwt.rs", Lines: []int{42}, Kind: "fn", Score: 0.94, HasScore: true,\n\t\t\tText: "pub fn verify_jwt() {}",\n\t\t}}, "verify_jwt", "zero-hits", "api", nil)\n\t\tw.Header().Set("Content-Type", "text/vnd.leane; charset=utf-8")\n\t\tw.Write([]byte(wire))\n\t}\n}'
     },
     cli: {
       title: "Cross-Platform CLI & Archives",
