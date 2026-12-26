@@ -1,8 +1,8 @@
 # LEANE (https://leane.xerj.org)
-> LEANE (Lean Extended) adapts Lean 4's blockless syntax, namespace scoping, and `by <witness>` / `sorry` proof accountability into a plain-line AI data protocol (`text/vnd.leane`), tool-calling envelope, tabular stream, and prompt format.
+> LEANE (Extended Lean) is the first AI data format and proof language: combining Lean 4 blockless syntax, namespace scoping, line-1 dataset summaries, and `by <witness>` / `sorry` proof accountability for 14.8x wire token savings, 6.8x SQL table compression, and 0.0% BPE drift.
 
 ## Pages
-- [Overview & Top 5 Use Cases](https://leane.xerj.org/): Plain explanation, Top 5 use cases, Lean -> LEANE feature breakdown
+- [Overview & 5 Interactive Use Cases](https://leane.xerj.org/): Extended LEAN data protocol positioning, 5 clickable use-case cards on top (`14.8x` code search, `2.6x` MCP/tool calls, `6.8x` SQL tables, `4.1x` prompts/agents, `4/4` verified audits), and Lean 4 additions
 - [Benchmarks & Token Studies](https://leane.xerj.org/benchmarks): Format Showdown (JSON, TOON, TSON, CSV, TSV, YAML, XML, Markdown vs LEANE), XERJ rc107 (`-93.3%`), rflx v4.7.0 Arena (`-75.6%`)
 - [Interactive Converter & Slicer](https://leane.xerj.org/playground): JSON, CSV, TSV, JSONL, YAML, XML, OpenAI Schema, Tool Calls, Decode + 15%-100% truncation simulator
 - [Cross-Platform SDKs & Converters](https://leane.xerj.org/sdks): Zero-dep `leane` packages for JS/TS, Python, Rust, Go & CLI

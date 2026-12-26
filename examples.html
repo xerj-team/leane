@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MCP, Tool Calls &amp; API Examples — LEANE</title>
+<title>MCP, Tool Calls &amp; API Examples | LEANE</title>
 <meta name="description" content="Runnable examples of LEANE for MCP servers and clients (Cursor, Claude Desktop), OpenAI/Anthropic tool calls, FastAPI content negotiation, and Lean audit prompts.">
 <link rel="canonical" href="https://leane.xerj.org/examples">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -24,6 +24,7 @@
   </span>
   <span class="spacer"></span>
   <span class="nav-right">
+    <a class="nav-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)"><img src="/lean-logo.svg" alt="Lean™" class="lean-logo-nav" width="54" height="20"></a>
     <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     <span class="theme-switch" aria-label="Theme">
       <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
@@ -33,7 +34,6 @@
 
 <main>
   <section>
-    <p class="kicker">RUNNABLE INTEGRATIONS <span class="dash">&middot;</span> MCP · OPENAI · ANTHROPIC · FASTAPI</p>
     <h1 class="page-title">MCP, TOOL CALLS &amp; <span class="accent">API EXAMPLES</span></h1>
     <p class="muted-copy">
       Select an integration layer to inspect highlighted examples or download <a href="/dist/leane-examples-1.0.0.tar.gz"><code>leane-examples-1.0.0.tar.gz</code></a>.
@@ -197,13 +197,20 @@ flow revocations : token_jti -&gt; pg_blocklist -&gt; Err(AuthErr::Revoked) | so
 
 <footer>
   <div class="foot-in">
-    <div><strong>XERJ &middot; LEANE</strong> &mdash; MCP, Tool Calls &amp; API Examples &middot; Apache-2.0</div>
+    <div class="foot-brand">
+      <span><strong>XERJ &middot; LEANE</strong> &middot; MCP, Tool Calls &amp; API Examples &middot; Apache-2.0</span>
+      <a class="foot-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
+        <span>Built on</span>
+        <img src="/lean-logo.svg" alt="Lean™" class="lean-logo-sm" width="54" height="20">
+      </a>
+    </div>
     <div class="foot-links">
       <a href="/">Overview</a>
       <a href="/benchmarks">Benchmarks</a>
       <a href="/playground">Workbench</a>
       <a href="/sdks">SDKs</a>
       <a href="/spec">Spec</a>
+      <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean</a>
       <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>

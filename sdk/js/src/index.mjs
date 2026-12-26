@@ -1,5 +1,5 @@
 /**
- * leane v1.0.0 — Zero-dependency LEANE v1.0 encoder, streaming parser,
+ * leane v1.0.0: Zero-dependency LEANE v1.0 encoder, streaming parser,
  * HTTP/MCP adapters, and multi-format converters (JSON, JSONL, CSV, YAML, OpenAPI Schema -> Prompt).
  * License: Apache-2.0
  */

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Formal Wire &amp; Witness Spec — LEANE v1.0</title>
+<title>Formal Wire &amp; Witness Spec | LEANE v1.1</title>
 <meta name="description" content="LEANE v1.0 specification: line frames, directory hoisting, raw unescaped passage syntax, Lean witness checking, and HTTP Accept: text/vnd.leane.">
 <link rel="canonical" href="https://leane.xerj.org/spec">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -24,6 +24,7 @@
   </span>
   <span class="spacer"></span>
   <span class="nav-right">
+    <a class="nav-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)"><img src="/lean-logo.svg" alt="Lean™" class="lean-logo-nav" width="54" height="20"></a>
     <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     <span class="theme-switch" aria-label="Theme">
       <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
@@ -33,7 +34,6 @@
 
 <main>
   <section>
-    <p class="kicker">SPECIFICATION V1.1 <span class="dash">&middot;</span> TEXT/VND.LEANE</p>
     <h1 class="page-title">WIRE, TABULAR &amp; <span class="accent">WITNESS SPEC</span></h1>
     <p class="muted-copy">
       Line-oriented grammar (~120 lines to implement) extending formal Lean notation: zero string escaping inside code payloads, tabular schema/partition hoisting, `#` comment lines, and mandatory witness checks.
@@ -80,7 +80,7 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
     <div class="grid-2" style="margin-top: 28px;">
       <div class="spec-col">
         <h3>Lean 4 &rarr; LEANE Lineage</h3>
-        <p>Rooted in Lean 4: <code>in</code> mirrors <code>namespace</code>/<code>open</code> scoping, <code>ok loc : kind</code> mirrors typed declarations, and <code>req</code>/<code>inv</code>/<code>flow</code> carry explicit tactic/test witnesses (<code>by ast</code>, <code>by schema</code>, <code>by manual</code>, <code>by test:&lt;name&gt;</code>, <code>by proof:&lt;id&gt;</code>, or <code>sorry</code>).</p>
+        <p>Rooted in <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean 4</a>: <code>in</code> mirrors <code>namespace</code>/<code>open</code> scoping, <code>ok loc : kind</code> mirrors typed declarations, and <code>req</code>/<code>inv</code>/<code>flow</code> carry explicit tactic/test witnesses (<code>by ast</code>, <code>by schema</code>, <code>by manual</code>, <code>by test:&lt;name&gt;</code>, <code>by proof:&lt;id&gt;</code>, or <code>sorry</code>).</p>
       </div>
       <div class="spec-col">
         <h3>When to Use LEANE vs Keep JSON</h3>
@@ -90,7 +90,6 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
   </section>
 
   <section>
-    <p class="kicker">TRANSPORT</p>
     <h2 class="scene">HTTP NEGOTIATION</h2>
     <div class="code-card" id="cHttp">
       <div class="code-hdr">
@@ -110,13 +109,20 @@ Vary: Accept</code></pre>
 
 <footer>
   <div class="foot-in">
-    <div><strong>XERJ &middot; LEANE</strong> &mdash; Spec v1.0 &middot; Apache-2.0</div>
+    <div class="foot-brand">
+      <span><strong>XERJ &middot; LEANE</strong> &middot; Spec v1.1 &middot; Apache-2.0</span>
+      <a class="foot-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
+        <span>Built on</span>
+        <img src="/lean-logo.svg" alt="Lean™" class="lean-logo-sm" width="54" height="20">
+      </a>
+    </div>
     <div class="foot-links">
       <a href="/">Overview</a>
       <a href="/benchmarks">Benchmarks</a>
       <a href="/playground">Workbench</a>
       <a href="/sdks">SDKs</a>
       <a href="/examples">Examples</a>
+      <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean</a>
       <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>

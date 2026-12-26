@@ -1,28 +1,28 @@
 ---
-title: LEANE — Lean Extended Format for AI Protocols, Tool Calls, Tables & Prompts
-description: Plain-line Lean Extended notation replacing JSON across AI APIs, MCP tool calls, SQL tables (-85.4%), tool schemas (-61%), and witness-checked prompts.
+title: LEANE — Extended LEAN Data Protocol to Save up to 14.8x Tokens for AI
+description: Extended LEAN as a data protocol and proof language for AI: semantic context, line-1 summaries, machine-checked by/sorry witnesses, up to 14.8x token savings, and 0.0% BPE escape drift.
 canonical: https://leane.xerj.org/
 updated: 2026-12-26
 ---
 
-# LEANE (`text/vnd.leane`) — Lean Extended for AI
+# LEANE (`text/vnd.leane`) — Extended LEAN as Data Protocol to Save up to 14.8x Tokens for AI
 
-**LEANE** (**Lean Extended**) replaces JSON wherever AI systems exchange source code, search results, tool calls, schemas, or tabular records. Rooted in Lean 4's blockless syntax, `namespace` scoping, and `by <witness>` / `sorry` accountability—structures that frontier LLMs are extensively trained on—every frame sits on a column-1 line without closing braces or escaped `\n` / `\"` sequences.
+**LEANE** (**Extended Lean**) is the first data format and proof language built natively for AI. Concise, executable, and semantically grounded, it combines Lean 4's blockless syntax, `namespace` scoping, line-1 dataset summaries, and machine-checked `by <witness>` / `sorry` proof obligations on an unescaped wire: cutting polyglot search tokens **14.8x** (`13,350 -> 901`), SQL tables **6.8x** (`68 vs 465`), tool schemas **2.6x** (`83 vs 213`), and coding-agent tokens **4.1x** (`+152.7%` solves/min) with **0.0%** BPE escape splits.
 
 ## Dedicated Pages
-- Overview & Top 5 Use Cases: `https://leane.xerj.org/`
+- Overview & 5 Interactive Use Cases: `https://leane.xerj.org/`
 - Benchmarks (Showdown, XERJ rc107, rflx v4.7.0 Arena): `https://leane.xerj.org/benchmarks`
 - Live Converter & 15%-100% Stream Slicer: `https://leane.xerj.org/playground`
 - Cross-Platform SDKs (JS, Python, Rust, Go, CLI): `https://leane.xerj.org/sdks`
 - Runnable MCP, Tool Calls & HTTP Examples: `https://leane.xerj.org/examples`
 - Formal Line Grammar & Witness Spec: `https://leane.xerj.org/spec`
 
-## Why Lean -> LEANE?
-- **From Lean `namespace` -> `ctx` & `in`**: Hoists directory paths (`in src/auth/`) and repeating partition columns (`in region=us-east-1`) once instead of repeating keys on every hit.
-- **From Lean `def : Type` -> `ok` + Leading Space**: Places `ok file:lines : kind #score` ahead of verbatim lines behind one space (`0.0%` BPE escape drift vs `47.5%` on JSON `\n`).
-- **Tabular Extension (`sum` + `cols=default`)**: Adds top aggregate summary (`sum 12 rows | status=healthy:11,degraded:1`) and schema defaults (`cols id\tstatus=healthy\tp99_ms\trps`) leaving default cells blank—beating Pretty JSON (`-85.4%`), TOON (`-49%`), CSV (`-47%`), and raw TSV (`-23%`).
-- **Search Abstention & Budgeting (`no` + `weak`)**: Replaces silent empty `[]` with `no "query" : zero-hits` and auto-quarters `<50%` top score passages.
-- **Formal Audits (`req`, `inv`, `flow` + `by <witness>` / `sorry`)**: Enforces real proof/test references (`by test:...`, `by ast`, `by proof:...`) or flags unproven `sorry` gaps.
+## What LEANE Adds to Lean 4 (Data Transfer Extensions)
+LEANE is a data transfer format (not a standalone programming language) built from Lean 4's blockless syntax, `namespace` scoping, typed signatures, and `by <witness>` / `sorry` proof gates, extended for every AI payload type:
+- **Code, Search & RAG (`ctx`, `in`, `ok`, `no`, `weak`)**: `ctx dir/ : role` states module semantics once; `in dir/` hoists repeating paths; `ok file:lines : kind #score` keeps lines unescaped behind one space (`0.0%` BPE escape drift); `no` makes zero hits explicit; `weak` quarters `<50%` noise tails.
+- **SQL, CSV & Telemetry Tables (`sum`, `cols=default`, `in col=val`)**: Line-1 `sum` declares row counts, category counts, and numeric bounds; `cols` hoists modal defaults (`status=healthy`) so matching cells stay empty; `in col=val` hoists repeating partition keys (**6.8x** fewer tokens than JSON, `-49.3%` vs TOON, `-47.3%` vs CSV, `-22.7%` vs TSV).
+- **MCP Schemas & Tool Calls (`mode`, flat `ok tool.arg`)**: Replaces nested JSON Schema trees (`-61.0%` tokens) with 1-line-per-parameter `ok` specs and flat `tool` call frames.
+- **Prompts & Formal Audits (` 42\t`, `pitfall`, `req`/`inv`/`flow` + `by`/`sorry`)**: Adds execution `mode` directives, column-1 line anchors (` 42\t`), `pitfall` guardrails (`-28.6%` vs XML), and machine-checked `by test:...` / `by ast` / `sorry` gates (`4/4` catches vs `0/4`).
 
 ## Format Showdown Summary (`node examples/format_showdown.mjs`)
 - **Code Search API (4 hits)**: Pretty JSON `1,376 B / 395 estTok` -> LEANE `817 B (-40.6%) / 196 estTok (-50.4%)`, `0` escapes vs `4`, `3/4` vs `0/4` intact at 75% cut.

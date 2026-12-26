@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workbench — Convert JSON, CSV, YAML, XML &amp; Tool Calls to LEANE</title>
+<title>Workbench | Convert JSON, CSV, YAML, XML &amp; Tool Calls to LEANE</title>
 <meta name="description" content="Live browser workbench powered by /sdk/js/src/index.mjs: convert JSON, CSV, JSONL, YAML, XML, OpenAI/MCP tool schemas, and tool calls to syntax-highlighted LEANE and test stream truncation.">
 <link rel="canonical" href="https://leane.xerj.org/playground">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -24,6 +24,7 @@
   </span>
   <span class="spacer"></span>
   <span class="nav-right">
+    <a class="nav-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)"><img src="/lean-logo.svg" alt="Lean™" class="lean-logo-nav" width="54" height="20"></a>
     <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     <span class="theme-switch" aria-label="Theme">
       <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
@@ -33,7 +34,6 @@
 
 <main>
   <section>
-    <p class="kicker">BROWSER CONVERTER <span class="dash">&middot;</span> POWERED BY /SDK/JS/SRC/INDEX.MJS</p>
     <h1 class="page-title">CONVERTER &amp; <span class="accent">TRUNCATION SLICER</span></h1>
     <p class="muted-copy">
       Select any input format, edit on the left, and scrub the byte-cut slider below 100% to see <code>JSON.parse()</code> fail while LEANE records stay intact.
@@ -99,13 +99,20 @@
 
 <footer>
   <div class="foot-in">
-    <div><strong>XERJ &middot; LEANE</strong> &mdash; Workbench &middot; Apache-2.0</div>
+    <div class="foot-brand">
+      <span><strong>XERJ &middot; LEANE</strong> &middot; Workbench &middot; Apache-2.0</span>
+      <a class="foot-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
+        <span>Built on</span>
+        <img src="/lean-logo.svg" alt="Lean™" class="lean-logo-sm" width="54" height="20">
+      </a>
+    </div>
     <div class="foot-links">
       <a href="/">Overview</a>
       <a href="/benchmarks">Benchmarks</a>
       <a href="/sdks">SDKs</a>
       <a href="/examples">Examples</a>
       <a href="/spec">Spec</a>
+      <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean</a>
       <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>

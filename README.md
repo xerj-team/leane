@@ -1,13 +1,13 @@
-# LEANE — Extended Formal Lean for AI Data Protocols, Tool Calls & Prompts
+# LEANE: Extended Lean Data & Proof Protocol for AI
 
-[![Website](https://img.shields.io/badge/site-leane.xerj.org-ffc400?style=flat-square)](https://leane.xerj.org/)
+[![Website](https://img.shields.io/badge/site-leane.xerj.org-386ee0?style=flat-square)](https://leane.xerj.org/)
 [![MIME](https://img.shields.io/badge/MIME-text%2Fvnd.leane-14532d?style=flat-square)](https://leane.xerj.org/spec)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](LICENSE)
 
-**LEANE** (*Lean Extended*) takes the clean, brace-free line syntax and explicit proof-witness accountability of formal proof assistants (`req` / `inv` / `flow` + `by ast` / `by test:<name>` / `sorry`) and extends them into a universal, BPE-tokenizer-native data format for **AI API Protocols**, **MCP / Tool Calls**, and **LLM Prompts**.
+**LEANE** (*Extended Lean*) is the first data format and proof language built natively for AI. Concise, executable, and semantically grounded, it combines brace-free Lean 4 line framing, module meaning (`ctx`), line-1 tabular summaries (`sum` + `cols=default`), and explicit proof-witness accountability (`req` / `inv` / `flow` + `by ast` / `by test:<name>` / `sorry`) into one BPE-native wire for **AI API Protocols**, **MCP / Tool Calls**, and **Executable Prompts**.
 
 - **Website & Interactive Playground:** [https://leane.xerj.org/](https://leane.xerj.org/)
-- **Benchmarks:** [https://leane.xerj.org/benchmarks](https://leane.xerj.org/benchmarks) (`-93.3%` polyglot wire `o200k`, `0.0%` BPE escape drift vs `47.5%` on JSON `\n`, `-61.0%` OpenAI tool schemas, `-75.6%` end-to-end coding agent tokens in `rflx v4.7.0`)
+- **Benchmarks:** [https://leane.xerj.org/benchmarks](https://leane.xerj.org/benchmarks) (`14.8x` / `-93.3%` polyglot wire `o200k`, `0.0%` BPE escape drift vs `47.5%` on JSON `\n`, `2.6x` / `-61.0%` OpenAI tool schemas, `6.8x` / `-85.4%` SQL tables, `4.1x` / `-75.6%` end-to-end coding-agent tokens in `rflx v4.7.0`)
 - **Zero-Dependency SDKs:** `sdk/js` (`leane`), `sdk/py` (`leane`), `sdk/rs` (`leane`), `sdk/go` (`github.com/xerj-team/leane/sdk/go`)
 - **Spec & Converters:** `ctx`, `in <dir/>`, `in <col>=<val>`, `sum`, `cols <c>[=default]`, `ok` + verbatim lines, `no`, `weak`, `mode`, `pitfall`, `req`/`inv`/`flow` (`by ...` / `sorry`), `#` comments; converters for JSON, JSONL, CSV, TSV, YAML, XML, OpenAI/MCP Schemas & Tool Calls.
 - **Download Bundles:** `dist/` (`*.tar.gz` + `SHA256SUMS`)
@@ -28,7 +28,7 @@ req task : Enforce jti blocklist check before returning Claims | by test:jwt_rev
 no "verify_ecdsa" : zero-hits
 ```
 
-Tabular / SQL / CSV wire (beats Pretty JSON `-85.4%`, TOON `-49%`, CSV `-47%`, TSV `-23%`):
+Tabular / SQL / CSV wire (6.8x fewer tokens than Pretty JSON at `-85.4%`, `-49.3%` vs TOON, `-47.3%` vs CSV, `-22.7%` vs TSV):
 ```text
 sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465
 cols id	status=healthy	p99_ms	rps

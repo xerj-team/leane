@@ -1,50 +1,50 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#0b0b0d"/>
-  <rect x="0" y="0" width="1200" height="4" fill="#ffc400"/>
+  <rect width="1200" height="630" fill="#181818"/>
+  <rect x="0" y="0" width="1200" height="4" fill="#3b94ff"/>
 
   <!-- Top XERJ bar -->
-  <text x="56" y="64" font-family="'IBM Plex Sans', 'Liberation Sans', sans-serif" font-weight="600" font-size="15" fill="#a8a49d" letter-spacing="3">XERJ  ·  LEANE v1.0  ·  LEAN EXTENDED WIRE &amp; PROMPT FORMAT</text>
-  <text x="1144" y="64" text-anchor="end" font-family="'Liberation Mono', monospace" font-size="15" fill="#a8a49d">leane.xerj.org</text>
-  <line x1="56" y1="84" x2="1144" y2="84" stroke="#2b2a28" stroke-width="1"/>
+  <text x="56" y="64" font-family="'IBM Plex Sans', 'Liberation Sans', sans-serif" font-weight="600" font-size="15" fill="#90a4ae" letter-spacing="3">XERJ  ·  LEANE v1.0  ·  EXTENDED LEAN DATA PROTOCOL</text>
+  <text x="1144" y="64" text-anchor="end" font-family="'Liberation Mono', monospace" font-size="15" fill="#90a4ae">leane.xerj.org</text>
+  <line x1="56" y1="84" x2="1144" y2="84" stroke="#333333" stroke-width="1"/>
 
-  <!-- Editorial Headline (matching brand.html typography-first, understated yellow) -->
-  <text x="56" y="168" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="60" fill="#f4f2ec" letter-spacing="-0.8">CUT AI WIRE TOKENS BY <tspan fill="#ffc400">93.3%</tspan>.</text>
-  <text x="56" y="216" font-family="'Lato', 'Liberation Sans', sans-serif" font-size="23" fill="#a8a49d">Plain-line Lean Extended notation replacing JSON in APIs, tool calls, and prompts.</text>
+  <!-- Editorial Headline (matching brand.html typography-first, Lean blue accent) -->
+  <text x="56" y="168" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="60" fill="#eeeeee" letter-spacing="-0.8">LEANE: <tspan fill="#3b94ff">14.8x</tspan> LESS AI TOKENS.</text>
+  <text x="56" y="216" font-family="'Lato', 'Liberation Sans', sans-serif" font-size="23" fill="#90a4ae">Extended LEAN data protocol: meaning, execution, 0.0% BPE escape drift.</text>
 
   <!-- 1px Hairline Comparison Panes (Law 00 & 01: No rounded flashy cards) -->
   <g transform="translate(56, 260)">
-    <rect x="0" y="0" width="528" height="214" fill="#16161a" stroke="#3a3836" stroke-width="1"/>
-    <line x1="0" y1="38" x2="528" y2="38" stroke="#2b2a28" stroke-width="1"/>
-    <text x="16" y="24" font-family="'Liberation Mono', monospace" font-weight="700" font-size="13" fill="#e2767c">JSON WIRE · 13,350 tok · 47.5% \n SPLIT</text>
-    <text x="16" y="68" font-family="'Liberation Mono', monospace" font-size="14" fill="#a8a49d">{"hits": [{"path": "src/auth/jwt.rs",</text>
-    <text x="16" y="94" font-family="'Liberation Mono', monospace" font-size="14" fill="#a8a49d">  "body": "fn verify() {\n  ok(\"yes\");\n}"</text>
+    <rect x="0" y="0" width="528" height="214" fill="#1e1e1e" stroke="#333333" stroke-width="1"/>
+    <line x1="0" y1="38" x2="528" y2="38" stroke="#333333" stroke-width="1"/>
+    <text x="16" y="24" font-family="'Liberation Mono', monospace" font-weight="700" font-size="13" fill="#f87171">JSON WIRE · 13,350 tok · 47.5% \n SPLIT</text>
+    <text x="16" y="68" font-family="'Liberation Mono', monospace" font-size="14" fill="#90a4ae">{"hits": [{"path": "src/auth/jwt.rs",</text>
+    <text x="16" y="94" font-family="'Liberation Mono', monospace" font-size="14" fill="#90a4ae">  "body": "fn verify() {\n  ok(\"yes\");\n}"</text>
     <text x="16" y="120" font-family="'Liberation Mono', monospace" font-size="14" fill="#78746d">  "score": 0.94}, ...]}</text>
-    <text x="16" y="168" font-family="'IBM Plex Sans', sans-serif" font-size="14" fill="#e2767c">Repeats paths &amp; keys · Escapes newlines · 0/4 on 75% byte cut</text>
+    <text x="16" y="168" font-family="'IBM Plex Sans', sans-serif" font-size="14" fill="#f87171">Repeats paths &amp; keys · Escapes newlines · 0/4 on 75% byte cut</text>
 
-    <rect x="560" y="0" width="528" height="214" fill="#16161a" stroke="#3a3836" stroke-width="1"/>
-    <line x1="560" y1="38" x2="1088" y2="38" stroke="#2b2a28" stroke-width="1"/>
-    <text x="576" y="24" font-family="'Liberation Mono', monospace" font-weight="700" font-size="13" fill="#6ee7b7">LEANE (text/vnd.leane) · 901 tok (-93.3%)</text>
-    <text x="576" y="68" font-family="'Liberation Mono', monospace" font-size="14" fill="#ffc400">in src/auth/</text>
-    <text x="576" y="92" font-family="'Liberation Mono', monospace" font-size="14" fill="#6ee7b7">ok jwt.rs:42 : fn #0.94</text>
-    <text x="576" y="116" font-family="'Liberation Mono', monospace" font-size="14" fill="#f4f2ec"> fn verify() { ok("yes"); }</text>
-    <text x="576" y="142" font-family="'Liberation Mono', monospace" font-size="13" fill="#a5b4fc">req jwt_valid : blocklist checked | by test:jwt</text>
-    <text x="576" y="176" font-family="'IBM Plex Sans', sans-serif" font-size="14" fill="#6ee7b7">0.0% BPE split · Verbatim lines · Stream-safe per line</text>
+    <rect x="560" y="0" width="528" height="214" fill="#1e1e1e" stroke="#333333" stroke-width="1"/>
+    <line x1="560" y1="38" x2="1088" y2="38" stroke="#333333" stroke-width="1"/>
+    <text x="576" y="24" font-family="'Liberation Mono', monospace" font-weight="700" font-size="13" fill="#4ec9b0">LEANE (text/vnd.leane) · 901 tok (-93.3%)</text>
+    <text x="576" y="68" font-family="'Liberation Mono', monospace" font-size="14" fill="#6aadfe">in src/auth/</text>
+    <text x="576" y="92" font-family="'Liberation Mono', monospace" font-size="14" fill="#4ec9b0">ok jwt.rs:42 : fn #0.94</text>
+    <text x="576" y="116" font-family="'Liberation Mono', monospace" font-size="14" fill="#eeeeee"> fn verify() { ok("yes"); }</text>
+    <text x="576" y="142" font-family="'Liberation Mono', monospace" font-size="13" fill="#c586c0">req jwt_valid : blocklist checked | by test:jwt</text>
+    <text x="576" y="176" font-family="'IBM Plex Sans', sans-serif" font-size="14" fill="#4ec9b0">0.0% BPE split · Verbatim lines · Stream-safe per line</text>
   </g>
 
   <!-- Bottom 1px Hairline Data Strip -->
-  <line x1="56" y1="508" x2="1144" y2="508" stroke="#2b2a28" stroke-width="1"/>
-  <text x="56" y="556" font-family="'Lato', sans-serif" font-weight="900" font-size="34" fill="#ffc400">-93.3%</text>
-  <text x="56" y="582" font-family="'Liberation Mono', monospace" font-size="13" fill="#a8a49d">POLYGLOT WIRE (o200k)</text>
+  <line x1="56" y1="508" x2="1144" y2="508" stroke="#333333" stroke-width="1"/>
+  <text x="56" y="556" font-family="'Lato', sans-serif" font-weight="900" font-size="34" fill="#3b94ff">14.8x</text>
+  <text x="56" y="582" font-family="'Liberation Mono', monospace" font-size="13" fill="#90a4ae">WIRE TOKENS (-93.3%)</text>
 
-  <line x1="330" y1="520" x2="330" y2="588" stroke="#2b2a28" stroke-width="1"/>
-  <text x="354" y="556" font-family="'Lato', sans-serif" font-weight="900" font-size="34" fill="#f4f2ec">0.0%</text>
-  <text x="354" y="582" font-family="'Liberation Mono', monospace" font-size="13" fill="#a8a49d">BPE ESCAPE DRIFT</text>
+  <line x1="330" y1="520" x2="330" y2="588" stroke="#333333" stroke-width="1"/>
+  <text x="354" y="556" font-family="'Lato', sans-serif" font-weight="900" font-size="34" fill="#eeeeee">6.8x</text>
+  <text x="354" y="582" font-family="'Liberation Mono', monospace" font-size="13" fill="#90a4ae">SQL TABLES (-85.4%)</text>
 
-  <line x1="600" y1="520" x2="600" y2="588" stroke="#2b2a28" stroke-width="1"/>
-  <text x="624" y="556" font-family="'Lato', sans-serif" font-weight="900" font-size="34" fill="#f4f2ec">-61.0%</text>
-  <text x="624" y="582" font-family="'Liberation Mono', monospace" font-size="13" fill="#a8a49d">TOOL SCHEMA TOKENS</text>
+  <line x1="600" y1="520" x2="600" y2="588" stroke="#333333" stroke-width="1"/>
+  <text x="624" y="556" font-family="'Lato', sans-serif" font-weight="900" font-size="34" fill="#eeeeee">0.0%</text>
+  <text x="624" y="582" font-family="'Liberation Mono', monospace" font-size="13" fill="#90a4ae">BPE ESCAPE DRIFT</text>
 
-  <line x1="870" y1="520" x2="870" y2="588" stroke="#2b2a28" stroke-width="1"/>
-  <text x="894" y="556" font-family="'Lato', sans-serif" font-weight="900" font-size="34" fill="#f4f2ec">-75.6%</text>
-  <text x="894" y="582" font-family="'Liberation Mono', monospace" font-size="13" fill="#a8a49d">E2E AGENT TOKENS</text>
+  <line x1="870" y1="520" x2="870" y2="588" stroke="#333333" stroke-width="1"/>
+  <text x="894" y="556" font-family="'Lato', sans-serif" font-weight="900" font-size="34" fill="#eeeeee">4.1x</text>
+  <text x="894" y="582" font-family="'Liberation Mono', monospace" font-size="13" fill="#90a4ae">E2E AGENT TOKENS</text>
 </svg>

@@ -2,8 +2,8 @@
 
 LEANE formats **both** wires where LLM systems waste tokens and break under truncation:
 
-1. **AI API Protocols & Tool Calls** (`text/vnd.leane`) — REST responses, MCP `tools/call` results, OpenAI `role="tool"` / Anthropic `tool_result` envelopes, RAG retrieval hits, SQL/analytics rows, and streaming telemetry.
-2. **AI Prompts & Formal Contracts** (`prompt-contract/1.0`) — System context, file-grounded RAG snippets, compact tool parameter schemas (replaces verbose JSON Schema blocks), pitfalls, and Lean-style `req`/`inv`/`flow` invariants with explicit witnesses (`by test:...`, `by proof:...`, `sorry`).
+1. **AI API Protocols & Tool Calls** (`text/vnd.leane`): REST responses, MCP `tools/call` results, OpenAI `role="tool"` / Anthropic `tool_result` envelopes, RAG retrieval hits, SQL/analytics rows, and streaming telemetry.
+2. **AI Prompts & Formal Contracts** (`prompt-contract/1.0`): System context, file-grounded RAG snippets, compact tool parameter schemas (replaces verbose JSON Schema blocks), pitfalls, and Lean-style `req`/`inv`/`flow` invariants with explicit witnesses (`by test:...`, `by proof:...`, `sorry`).
 
 ## Files
 

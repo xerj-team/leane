@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Benchmarks — LEANE Format Showdown, BPE Study &amp; rflx v4.7.0 Arena</title>
+<title>Benchmarks | LEANE Format Showdown, BPE Study &amp; rflx v4.7.0 Arena</title>
 <meta name="description" content="Benchmark scores for LEANE: JSON/YAML/XML/Markdown showdown, XERJ rc107 BPE escape study (-93.3%), and rflx v4.7.0 multi-harness Tomography Arena (-75.6% agent tokens).">
 <link rel="canonical" href="https://leane.xerj.org/benchmarks">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -24,6 +24,7 @@
   </span>
   <span class="spacer"></span>
   <span class="nav-right">
+    <a class="nav-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)"><img src="/lean-logo.svg" alt="Lean™" class="lean-logo-nav" width="54" height="20"></a>
     <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     <span class="theme-switch" aria-label="Theme">
       <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
@@ -33,7 +34,6 @@
 
 <main>
   <section>
-    <p class="kicker">EMPIRICAL MEASUREMENTS <span class="dash">&middot;</span> THREE ISOLATED SUITES</p>
     <h1 class="page-title">LEANE BENCHMARKS <span class="accent">&amp; TOKEN STUDIES</span></h1>
     <p class="muted-copy">
       Wire-format comparisons, real BPE vocabulary boundary tests, and multi-turn coding-agent runs are reported in separate tabs so numbers are never conflated.
@@ -108,8 +108,8 @@
             <tr><th>Experiment</th><th class="num">Baseline</th><th class="num">LEANE</th><th>Verified Outcome</th></tr>
           </thead>
           <tbody>
-            <tr class="row-win"><td>10-Query Polyglot Code Search (<code>o200k</code>)</td><td class="num">13,350 tok</td><td class="num">901 tok</td><td class="delta-ok">-93.3% wire tokens (-97.8% locators at 293 tok)</td></tr>
-            <tr class="row-win"><td>16x10 Multi-Language Release Gate</td><td class="num">5,785 tok</td><td class="num">686 tok</td><td class="delta-ok">-88.1% wire tokens (16 / 16 passing)</td></tr>
+            <tr class="row-win"><td>10-Query Polyglot Code Search (<code>o200k</code>)</td><td class="num">13,350 tok</td><td class="num">901 tok</td><td class="delta-ok">14.8x (-93.3% wire tokens, -97.8% locators at 293 tok)</td></tr>
+            <tr class="row-win"><td>16x10 Multi-Language Release Gate</td><td class="num">5,785 tok</td><td class="num">686 tok</td><td class="delta-ok">8.4x (-88.1% wire tokens, 16 / 16 passing)</td></tr>
             <tr class="row-win"><td>Escaped Newline Split (61 IDs, 4 tokenizers)</td><td class="num">47.5% (29/61)</td><td class="num">0.0% (0/61)</td><td class="delta-ok">Zero BPE boundary corruption</td></tr>
             <tr class="row-win"><td>6-Task Security Audit Head-to-Head</td><td class="num">1,214 / 8,162</td><td class="num">952 / 6,704</td><td class="delta-ok">-21.6% wire · -17.9% out · 4 vs 5 turns · 4/4 sorry catches</td></tr>
           </tbody>
@@ -142,13 +142,13 @@
             </tr>
           </thead>
           <tbody>
-            <tr class="row-win"><td>RFLX Native &mdash; Starter 3</td><td class="num">217,124</td><td class="num">48,187</td><td class="num delta-ok">-77.8%</td><td>3/3 &rarr; 3/3</td><td>+92.5% solves/min</td></tr>
-            <tr class="row-win"><td>RFLX Native &mdash; Multi-file Domains (8)</td><td class="num">675,735</td><td class="num">164,738</td><td class="num delta-ok">-75.6%</td><td>7/8 &rarr; 8/8</td><td>+152.7% solves/min</td></tr>
-            <tr class="row-win"><td>RFLX Native &mdash; Final 4-Task Verify</td><td class="num">342,953</td><td class="num">81,186</td><td class="num delta-ok">-76.3%</td><td>4/4 &rarr; 4/4</td><td>96.1s &rarr; 38.2s (+151.6%/min)</td></tr>
-            <tr><td>Antigravity &mdash; Starter 3</td><td class="num">246,799</td><td class="num">112,240</td><td class="num delta-ok">-54.5%</td><td>3/3 &rarr; 3/3</td><td>Verified cross-harness</td></tr>
-            <tr><td>Antigravity &mdash; Final 4-Task Verify</td><td class="num">284,354</td><td class="num">190,594</td><td class="num delta-ok">-33.0%</td><td>3/4 &rarr; 3/4</td><td>Verified cross-harness</td></tr>
-            <tr><td>OpenCode &mdash; Final 4-Task Verify</td><td class="num">412,002</td><td class="num">298,259</td><td class="num delta-ok">-27.6%</td><td>2/4 &rarr; 3/4</td><td>microblog -82.9% · log_policy -25.9%</td></tr>
-            <tr><td>Codex &mdash; Final 4-Task Verify</td><td class="num">185,805</td><td class="num">149,902</td><td class="num delta-ok">-19.3%</td><td>2/4 &rarr; 2/4</td><td>scheduler -37.4% · log_policy -24.6%</td></tr>
+            <tr class="row-win"><td>RFLX Native: Starter 3</td><td class="num">217,124</td><td class="num">48,187</td><td class="num delta-ok">-77.8%</td><td>3/3 &rarr; 3/3</td><td>+92.5% solves/min</td></tr>
+            <tr class="row-win"><td>RFLX Native: Multi-file Domains (8)</td><td class="num">675,735</td><td class="num">164,738</td><td class="num delta-ok">-75.6%</td><td>7/8 &rarr; 8/8</td><td>+152.7% solves/min</td></tr>
+            <tr class="row-win"><td>RFLX Native: Final 4-Task Verify</td><td class="num">342,953</td><td class="num">81,186</td><td class="num delta-ok">-76.3%</td><td>4/4 &rarr; 4/4</td><td>96.1s &rarr; 38.2s (+151.6%/min)</td></tr>
+            <tr><td>Antigravity: Starter 3</td><td class="num">246,799</td><td class="num">112,240</td><td class="num delta-ok">-54.5%</td><td>3/3 &rarr; 3/3</td><td>Verified cross-harness</td></tr>
+            <tr><td>Antigravity: Final 4-Task Verify</td><td class="num">284,354</td><td class="num">190,594</td><td class="num delta-ok">-33.0%</td><td>3/4 &rarr; 3/4</td><td>Verified cross-harness</td></tr>
+            <tr><td>OpenCode: Final 4-Task Verify</td><td class="num">412,002</td><td class="num">298,259</td><td class="num delta-ok">-27.6%</td><td>2/4 &rarr; 3/4</td><td>microblog -82.9% · log_policy -25.9%</td></tr>
+            <tr><td>Codex: Final 4-Task Verify</td><td class="num">185,805</td><td class="num">149,902</td><td class="num delta-ok">-19.3%</td><td>2/4 &rarr; 2/4</td><td>scheduler -37.4% · log_policy -24.6%</td></tr>
           </tbody>
         </table>
       </div>
@@ -158,13 +158,20 @@
 
 <footer>
   <div class="foot-in">
-    <div><strong>XERJ &middot; LEANE</strong> &mdash; Benchmarks &middot; Apache-2.0</div>
+    <div class="foot-brand">
+      <span><strong>XERJ &middot; LEANE</strong> &middot; Benchmarks &middot; Apache-2.0</span>
+      <a class="foot-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
+        <span>Built on</span>
+        <img src="/lean-logo.svg" alt="Lean™" class="lean-logo-sm" width="54" height="20">
+      </a>
+    </div>
     <div class="foot-links">
       <a href="/">Overview</a>
       <a href="/playground">Workbench</a>
       <a href="/sdks">SDKs</a>
       <a href="/examples">Examples</a>
       <a href="/spec">Spec</a>
+      <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean</a>
       <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>

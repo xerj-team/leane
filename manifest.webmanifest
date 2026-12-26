@@ -1,11 +1,11 @@
 {
-  "name": "LEANE — Lean Extended AI Wire & Prompt Standard",
+  "name": "LEANE: Extended Lean AI Data & Proof Standard",
   "short_name": "LEANE",
-  "description": "Lean Extended wire and prompt format replacing JSON in AI protocols, MCP tool calls, schemas, and prompts.",
+  "description": "First data format and proof language built natively for AI: semantic meaning, machine-checked witnesses, and up to 14.8x token compression.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fafaf7",
-  "theme_color": "#ffc400",
+  "background_color": "#f9fbfd",
+  "theme_color": "#386ee0",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },

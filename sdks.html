@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SDKs, CLI &amp; Converters — LEANE</title>
+<title>SDKs, CLI &amp; Converters | LEANE</title>
 <meta name="description" content="Zero-dependency LEANE SDKs for JavaScript/TypeScript, Python, Rust, Go, and CLI. Unscoped leane packages, multi-format converters, and download archives.">
 <link rel="canonical" href="https://leane.xerj.org/sdks">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -24,6 +24,7 @@
   </span>
   <span class="spacer"></span>
   <span class="nav-right">
+    <a class="nav-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)"><img src="/lean-logo.svg" alt="Lean™" class="lean-logo-nav" width="54" height="20"></a>
     <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     <span class="theme-switch" aria-label="Theme">
       <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
@@ -33,7 +34,6 @@
 
 <main>
   <section>
-    <p class="kicker">ZERO RUNTIME DEPENDENCIES <span class="dash">&middot;</span> LINUX · MACOS · WINDOWS · WEB · EDGE</p>
     <h1 class="page-title">CROSS-PLATFORM <span class="accent">SDKS &amp; CONVERTERS</span></h1>
     <p class="muted-copy">
       All SDKs implement the same line grammar under <code>leane</code> with bidirectional JSON, JSONL, CSV, YAML, XML, and OpenAI/Anthropic/MCP tool conversions.
@@ -94,7 +94,7 @@
 
     <div class="code-card" id="sdkCard">
       <div class="code-hdr">
-        <strong id="sdkHdrTitle">JavaScript / TypeScript — leane</strong>
+        <strong id="sdkHdrTitle">JavaScript / TypeScript: leane</strong>
         <button class="copy-btn" data-copy-target="sdkCard" type="button">Copy Snippet</button>
       </div>
       <pre><code id="sdkCode" class="language-js"></code></pre>
@@ -102,7 +102,6 @@
   </section>
 
   <section>
-    <p class="kicker">FORMAT &amp; TOOL ADAPTER API</p>
     <h2 class="scene">UNIFIED CONVERTER MATRIX</h2>
     <div class="tbl-wrap">
       <table>
@@ -122,9 +121,9 @@
           <tr><td>YAML List/Config &rarr; LEANE</td><td><code>fromYamlSimple</code></td><td><code>from_yaml_simple</code></td><td><code>yaml2leane</code></td></tr>
           <tr><td>XML Payload &rarr; LEANE</td><td><code>fromXmlSimple</code></td><td><code>from_xml_simple</code></td><td><code>xml2leane</code></td></tr>
           <tr><td>OpenAI / MCP Schema &rarr; Prompt</td><td><code>schemaToLeanePrompt</code></td><td><code>schema_to_prompt</code></td><td><code>schema2prompt</code></td></tr>
-          <tr><td>OpenAI / Anthropic Tool Call &amp; Result</td><td><code>toolCallToLeane</code>, <code>openaiToolResult</code>, <code>anthropicToolResult</code></td><td><code>tool_call_to_leane</code>, <code>openai_tool_result</code>, <code>anthropic_tool_result</code></td><td>&mdash;</td></tr>
-          <tr><td>MCP <code>tools/call</code> Envelope</td><td><code>mcpTextResult</code></td><td><code>mcp_text_result</code></td><td>&mdash;</td></tr>
-          <tr><td>HTTP <code>Accept: text/vnd.leane</code></td><td><code>httpNegotiate</code></td><td><code>http_negotiate</code>, <code>starlette_or_json_response</code></td><td>&mdash;</td></tr>
+          <tr><td>OpenAI / Anthropic Tool Call &amp; Result</td><td><code>toolCallToLeane</code>, <code>openaiToolResult</code>, <code>anthropicToolResult</code></td><td><code>tool_call_to_leane</code>, <code>openai_tool_result</code>, <code>anthropic_tool_result</code></td><td>n/a</td></tr>
+          <tr><td>MCP <code>tools/call</code> Envelope</td><td><code>mcpTextResult</code></td><td><code>mcp_text_result</code></td><td>n/a</td></tr>
+          <tr><td>HTTP <code>Accept: text/vnd.leane</code></td><td><code>httpNegotiate</code></td><td><code>http_negotiate</code>, <code>starlette_or_json_response</code></td><td>n/a</td></tr>
           <tr><td>Validator &amp; Slicer</td><td><code>decode</code>, <code>sliceTruncationBenchmark</code></td><td><code>decode</code>, <code>slice_truncation_benchmark</code></td><td><code>lint</code>, <code>bench</code></td></tr>
         </tbody>
       </table>
@@ -134,13 +133,20 @@
 
 <footer>
   <div class="foot-in">
-    <div><strong>XERJ &middot; LEANE</strong> &mdash; SDKs &amp; Converters &middot; Apache-2.0</div>
+    <div class="foot-brand">
+      <span><strong>XERJ &middot; LEANE</strong> &middot; SDKs &amp; Converters &middot; Apache-2.0</span>
+      <a class="foot-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
+        <span>Built on</span>
+        <img src="/lean-logo.svg" alt="Lean™" class="lean-logo-sm" width="54" height="20">
+      </a>
+    </div>
     <div class="foot-links">
       <a href="/">Overview</a>
       <a href="/benchmarks">Benchmarks</a>
       <a href="/playground">Workbench</a>
       <a href="/examples">Examples</a>
       <a href="/spec">Spec</a>
+      <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean</a>
       <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
@@ -151,22 +157,22 @@
 (function () {
   var SNIPPETS = {
     js: {
-      title: "JavaScript / TypeScript / Edge Workers — leane",
+      title: "JavaScript / TypeScript / Edge Workers: leane",
       lang: "language-js",
       code: 'import {\n  encode, decode, fromJson, fromCsv, fromXmlSimple,\n  schemaToLeanePrompt, toolCallToLeane, openaiToolResult,\n  anthropicToolResult, mcpTextResult, httpNegotiate,\n} from "leane";\n\nconst wire = fromJson(apiPayload);\nconst xmlWire = fromXmlSimple("<search><hit path=\\"src/a.rs\\" lines=\\"10\\"><body>fn ok() {}</body></hit></search>");\nconst schemaPrompt = schemaToLeanePrompt(openAiToolSchema, "code_search");\nconst mcpReply = mcpTextResult([{ loc: "src/auth/jwt.rs", lines: [42], kind: "fn", score: 0.94, text: "pub fn verify_jwt() {}" }]);'
     },
     py: {
-      title: "Python 3.10+ / FastAPI / Starlette — leane",
+      title: "Python 3.10+ / FastAPI / Starlette: leane",
       lang: "language-py",
       code: 'from leane import (\n    LeaneRecord, encode, decode, from_xml_simple,\n    schema_to_prompt, tool_call_to_leane, anthropic_tool_result,\n    starlette_or_json_response,\n)\n\nbody, media_type, headers = starlette_or_json_response(\n    [LeaneRecord(loc="src/auth/jwt.rs", lines=[42], kind="fn", score=0.94, text="pub fn verify_jwt() {}")],\n    accept_header=request.headers.get("accept"),\n    ctx={"src/auth/": "JWT EdDSA verification"},\n)'
     },
     rs: {
-      title: "Rust Crate (Zero Dependencies) — leane",
+      title: "Rust Crate (Zero Dependencies): leane",
       lang: "language-rs",
       code: 'use leane::{Record, encode, decode, from_csv, prefers_leane, prompt_contract};\n\nlet recs = [Record {\n    loc: "src/auth/jwt.rs", lines: &[42, 43],\n    kind: Some("fn"), score: Some(0.94), weak: false, note: None,\n    text: "pub fn verify_jwt(tok: &str) -> Result<Claims, Err> { Ok(claims) }",\n}];\nlet wire = encode(&recs, Some("verify_jwt"), None, Some("api"));\nassert_eq!(decode(&wire).records[0].resolved_loc, "src/auth/jwt.rs");'
     },
     go: {
-      title: "Go Stdlib Module — github.com/xerj-team/leane/sdk/go",
+      title: "Go Stdlib Module: github.com/xerj-team/leane/sdk/go",
       lang: "language-go",
       code: 'package main\n\nimport (\n\t"net/http"\n\t"github.com/xerj-team/leane/sdk/go"\n)\n\nfunc searchHandler(w http.ResponseWriter, r *http.Request) {\n\tif leane.NegotiateHTTP(r.Header.Get("Accept"), r.URL.Query().Get("format")) == "leane" {\n\t\twire := leane.Encode([]leane.Record{{\n\t\t\tLoc: "src/auth/jwt.rs", Lines: []int{42}, Kind: "fn", Score: 0.94, HasScore: true,\n\t\t\tText: "pub fn verify_jwt() {}",\n\t\t}}, "verify_jwt", "zero-hits", "api", nil)\n\t\tw.Header().Set("Content-Type", "text/vnd.leane; charset=utf-8")\n\t\tw.Write([]byte(wire))\n\t}\n}'
     },
