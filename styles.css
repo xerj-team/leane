@@ -184,8 +184,8 @@ code { font-family: var(--font-mono); font-size: 0.9em; }
 .nav a.nav-stars .star-ico { color: var(--z-accent); }
 .nav a.nav-stars .nav-star-sep { display: inline-flex; align-items: center; padding-left: 5px; border-left: 1px solid var(--z-line); }
 .nav .nav-stars-n { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--z-ink); }
-.nav-stars.is-zero .nav-star-sep,
-.nav-stars.is-zero .nav-stars-n { display: none; }
+.nav a.nav-stars.is-zero .nav-star-sep,
+.nav a.nav-stars.is-zero .nav-stars-n { display: none; }
 .nav-lean { display: inline-flex; align-items: center; opacity: 1; transition: opacity 0.12s; }
 .nav-lean:hover { opacity: 0.85; }
 .lean-logo-nav, .lean-logo-mark, .lean-logo-sm { display: block; height: auto; }
