@@ -277,7 +277,7 @@ def decode(wire: str) -> LeaneDocument:
     current: LeaneRecord | None = None
 
     for idx, raw in enumerate(wire.replace("\r\n", "\n").split("\n"), 1):
-        if not raw:
+        if not raw or raw.startswith("#"):
             continue
         if raw.startswith(" "):
             if current is not None:
@@ -422,27 +422,44 @@ def iter_parse(chunks: Iterable[str]) -> Iterator[dict[str, str]]:
     """Streaming chunk-safe line parser for LLM tool streams and HTTP responses."""
     buf = ""
     active_dir = ""
+    active_cols: list[str] | None = None
     last_loc = ""
     for chunk in chunks:
         buf += chunk
         while "\n" in buf:
             line, buf = buf.split("\n", 1)
             line = line.rstrip("\r")
-            if not line:
+            if not line or line.startswith("#"):
                 continue
-            if line.startswith("in "):
+            if line.startswith("cols "):
+                last_loc = ""
+                active_cols = [c.strip() for c in line[5:].split("\t") if c.strip()]
+                yield {"kind": "cols", "raw": line}
+            elif line.startswith("in "):
                 d = line[3:].strip()
-                active_dir = "" if d == "." else (d if d.endswith("/") else f"{d}/")
-                yield {"kind": "in", "raw": line}
+                if active_cols is not None and "=" in d and not d.endswith("/"):
+                    yield {"kind": "in", "raw": line}
+                else:
+                    active_cols = None
+                    active_dir = "" if d == "." else (d if d.endswith("/") else f"{d}/")
+                    yield {"kind": "in", "raw": line}
             elif line.startswith("ok "):
+                active_cols = None
                 loc = line[3:].strip().split(None, 1)[0].split(":", 1)[0]
                 last_loc = loc if ("/" in loc or not active_dir) else active_dir + loc
                 yield {"kind": "ok", "raw": line, "resolved_loc": last_loc}
             elif line.startswith(" "):
-                yield {"kind": "passage", "raw": line[1:], "resolved_loc": last_loc}
+                if last_loc:
+                    yield {"kind": "passage", "raw": line[1:], "resolved_loc": last_loc}
+                elif active_cols is not None:
+                    row_loc = line[1:].split("\t", 1)[0]
+                    yield {"kind": "row", "raw": line[1:], "resolved_loc": row_loc}
+                else:
+                    yield {"kind": "passage", "raw": line[1:], "resolved_loc": ""}
             else:
                 last_loc = ""
                 yield {"kind": line.split(None, 1)[0], "raw": line}
-    if buf.strip():
+    if buf.strip() and not buf.startswith("#"):
         tail = buf.rstrip("\r")
-        yield {"kind": "passage" if tail.startswith(" ") else tail.split(None, 1)[0], "raw": tail[1:] if tail.startswith(" ") else tail, "resolved_loc": last_loc}
+        kind = ("passage" if last_loc else ("row" if active_cols is not None else "passage")) if tail.startswith(" ") else tail.split(None, 1)[0]
+        yield {"kind": kind, "raw": tail[1:] if tail.startswith(" ") else tail, "resolved_loc": last_loc}

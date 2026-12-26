@@ -9,7 +9,7 @@ LEANE formats **both** wires where LLM systems waste tokens and break under trun
 
 | Example | Purpose | Run |
 | :--- | :--- | :--- |
-| [format_showdown.mjs](format_showdown.mjs) | Reproducible comparison of Pretty JSON, Compact JSON, JSONL, YAML, XML, Markdown vs LEANE across bytes, estimated tokens, escaping tax, and truncation survival | `node examples/format_showdown.mjs` |
+| [format_showdown.mjs](format_showdown.mjs) | Reproducible comparison of Pretty JSON, Compact JSON, JSONL, YAML, XML, Markdown, TOON, TSON, CSV, TSV vs LEANE across bytes, estimated tokens, escaping tax, and truncation survival | `node examples/format_showdown.mjs` |
 | [mcp_server.mjs](mcp_server.mjs) | Zero-dependency Model Context Protocol (`tools/list`, `tools/call`) stdio server emitting `leane/1.0` | `node examples/mcp_server.mjs --self-test` |
 | [mcp_client_config.json](mcp_client_config.json) | Drop-in `.mcp.json` / `claude_desktop_config.json` / Cursor MCP client entry | Client config |
 | [openai_anthropic_tools.mjs](openai_anthropic_tools.mjs) | Converts OpenAI/Anthropic schemas, tool calls, tool results, and verified prompt contracts | `node examples/openai_anthropic_tools.mjs` |

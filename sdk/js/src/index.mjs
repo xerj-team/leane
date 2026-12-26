@@ -228,7 +228,7 @@ export function decode(wire) {
   for (let idx = 0; idx < rawLines.length; idx++) {
     const raw = rawLines[idx];
     const lineNo = idx + 1;
-    if (raw === "") continue;
+    if (raw === "" || raw.startsWith("#")) continue;
 
     if (raw[0] === " ") {
       if (current) {
@@ -364,6 +364,7 @@ export function decode(wire) {
 export async function* parseStream(chunks) {
   let buf = "";
   let activeDir = "";
+  let activeCols = null;
   let lastOk = null;
   for await (const chunk of chunks) {
     buf += String(chunk);
@@ -371,26 +372,39 @@ export async function* parseStream(chunks) {
     while ((nl = buf.indexOf("\n")) >= 0) {
       const line = buf.slice(0, nl).replace(/\r$/, "");
       buf = buf.slice(nl + 1);
-      if (!line) continue;
-      if (line.startsWith("in ")) {
+      if (!line || line.startsWith("#")) continue;
+      if (line.startsWith("cols ")) {
+        lastOk = null;
+        activeCols = line.slice(5).split("\t").map(c => c.trim()).filter(Boolean);
+        yield { kind: "cols", raw: line };
+      } else if (line.startsWith("in ")) {
         const d = line.slice(3).trim();
-        activeDir = d === "." ? "" : (d.endsWith("/") ? d : `${d}/`);
-        yield { kind: "in", raw: line };
+        if (activeCols && d.includes("=") && !d.endsWith("/")) {
+          yield { kind: "in", raw: line };
+        } else {
+          activeCols = null;
+          activeDir = d === "." ? "" : (d.endsWith("/") ? d : `${d}/`);
+          yield { kind: "in", raw: line };
+        }
       } else if (line.startsWith("ok ")) {
+        activeCols = null;
         const first = line.slice(3).trim().split(/\s+/)[0].split(":")[0];
         lastOk = first.includes("/") || !activeDir ? first : activeDir + first;
         yield { kind: "ok", raw: line, resolvedLoc: lastOk };
       } else if (line[0] === " ") {
-        yield { kind: "passage", raw: line.slice(1), resolvedLoc: lastOk || undefined };
+        if (lastOk) yield { kind: "passage", raw: line.slice(1), resolvedLoc: lastOk };
+        else if (activeCols) yield { kind: "row", raw: line.slice(1), resolvedLoc: line.slice(1).split("\t", 1)[0] || undefined };
+        else yield { kind: "passage", raw: line.slice(1) };
       } else {
         lastOk = null;
         yield { kind: line.split(/\s+/, 1)[0], raw: line };
       }
     }
   }
-  if (buf.trim()) {
+  if (buf.trim() && !buf.startsWith("#")) {
     const line = buf.replace(/\r$/, "");
-    yield { kind: line[0] === " " ? "passage" : line.split(/\s+/, 1)[0], raw: line, resolvedLoc: lastOk || undefined };
+    const kind = line[0] === " " ? (lastOk ? "passage" : (activeCols ? "row" : "passage")) : line.split(/\s+/, 1)[0];
+    yield { kind, raw: line[0] === " " ? line.slice(1) : line, resolvedLoc: lastOk || undefined };
   }
 }
 

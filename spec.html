@@ -33,18 +33,19 @@
 
 <main>
   <section>
-    <p class="kicker">SPECIFICATION V1.0 <span class="dash">&middot;</span> TEXT/VND.LEANE</p>
-    <h1 class="page-title">WIRE &amp; <span class="accent">WITNESS SPEC</span></h1>
+    <p class="kicker">SPECIFICATION V1.1 <span class="dash">&middot;</span> TEXT/VND.LEANE</p>
+    <h1 class="page-title">WIRE, TABULAR &amp; <span class="accent">WITNESS SPEC</span></h1>
     <p class="muted-copy">
-      Line-oriented format (~120 lines to implement): zero string escaping inside code payloads and mandatory witness justification for critical claims.
+      Line-oriented grammar (~120 lines to implement) extending formal Lean notation: zero string escaping inside code payloads, tabular schema/partition hoisting, `#` comment lines, and mandatory witness checks.
     </p>
 
     <div class="code-card" id="cSpecGrammar">
       <div class="code-hdr">
-        <span>LEANE v1.0 Canonical Frames</span>
+        <span>LEANE v1.1 Canonical Frames</span>
         <button class="copy-btn" data-copy-target="cSpecGrammar" type="button">Copy Spec</button>
       </div>
-      <pre><code class="language-leane"># 1. Namespace &amp; Directory Hoisting
+      <pre><code class="language-leane"># Comments starting with # at column 1 are ignored by decoders and linters
+# 1. Namespace &amp; Directory Hoisting
 ctx src/auth/ : JWT EdDSA signature validation &amp; token blocklist
 in src/auth/
 
@@ -78,12 +79,12 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
 
     <div class="grid-2" style="margin-top: 28px;">
       <div class="spec-col">
-        <h3>Witness Semantics</h3>
-        <p>Every <code>req</code>, <code>inv</code>, or <code>flow</code> line ends with an inspectable justification: <code>by ast</code>, <code>by schema</code>, <code>by manual</code>, <code>by test:&lt;name&gt;</code>, <code>by proof:&lt;id&gt;</code>, or <code>sorry</code> when unproven.</p>
+        <h3>Lean 4 &rarr; LEANE Lineage</h3>
+        <p>Rooted in Lean 4: <code>in</code> mirrors <code>namespace</code>/<code>open</code> scoping, <code>ok loc : kind</code> mirrors typed declarations, and <code>req</code>/<code>inv</code>/<code>flow</code> carry explicit tactic/test witnesses (<code>by ast</code>, <code>by schema</code>, <code>by manual</code>, <code>by test:&lt;name&gt;</code>, <code>by proof:&lt;id&gt;</code>, or <code>sorry</code>).</p>
       </div>
       <div class="spec-col">
         <h3>When to Use LEANE vs Keep JSON</h3>
-        <p>Use LEANE whenever an LLM consumes, edits, streams, or verifies code, search hits, MCP tool responses, tabular rows, tool schemas, or prompt contracts. Keep JSON/binary for SPA browser UIs or deep AST persistence without LLM tokens.</p>
+        <p>Use LEANE whenever an LLM consumes, edits, streams, or verifies code, search hits, MCP tool responses, tabular CSV/SQL rows, tool schemas, or prompt contracts. Keep JSON/binary for SPA browser forms or deep AST persistence without LLM tokens.</p>
       </div>
     </div>
   </section>

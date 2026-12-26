@@ -209,7 +209,7 @@ pub fn decode(wire: &str) -> Document {
 
     for (idx, raw) in wire.lines().enumerate() {
         let line_no = idx + 1;
-        if raw.is_empty() {
+        if raw.is_empty() || raw.starts_with('#') {
             continue;
         }
         if let Some(rest) = raw.strip_prefix(' ') {

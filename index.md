@@ -1,25 +1,28 @@
 ---
-title: LEANE — Extended Formal Lean for AI Data Protocols, Tool Calls & Prompts
-description: Tokenizer-native wire + prompt standard (-93.3% wire tokens, 0.0% BPE escape split) with zero-dependency JS, Python, Rust, and Go SDKs.
+title: LEANE — Lean Extended Format for AI Protocols, Tool Calls, Tables & Prompts
+description: Plain-line Lean Extended notation replacing JSON across AI APIs, MCP tool calls, SQL tables (-85.4%), tool schemas (-61%), and witness-checked prompts.
 canonical: https://leane.xerj.org/
 updated: 2026-12-26
 ---
 
-# LEANE v1.0 (`text/vnd.leane`) — Extended Formal Lean for AI
+# LEANE (`text/vnd.leane`) — Lean Extended for AI
 
-**What is LEANE?**  
-LEANE = **Extended Formal Lean**: it extends the clean brace-free notation and strict witness accountability (`req` / `inv` / `flow` + `by ast | by test:<name> | by proof:<id> | sorry`) from formal theorem provers into an AI wire and tool-calling format:
-1. **AI Data & HTTP Protocol** (`text/vnd.leane`): search results, SQL rows, RAG context slices, zero-hit abstentions (`no`), namespace hoisting (`in <dir/>`).
-2. **Tool Calls & Schemas**: single-line OpenAI/Anthropic/MCP tool parameter contracts (`-61%` tokens), incoming `tool_call` envelopes, and streaming `tools/call` outputs.
-3. **Formal Prompt Contracts**: line-numbered source slices (` 42\tcode`), explicit constraints (`pitfall`), and verifiable postconditions.
+**LEANE** (**Lean Extended**) replaces JSON wherever AI systems exchange source code, search results, tool calls, schemas, or tabular records. Rooted in Lean 4's blockless syntax, `namespace` scoping, and `by <witness>` / `sorry` accountability—structures that frontier LLMs are extensively trained on—every frame sits on a column-1 line without closing braces or escaped `\n` / `\"` sequences.
 
-## Site Pages
-- Overview: `/`
-- Benchmarks: `/benchmarks`
-- Live Converter & Slicer: `/playground`
-- Cross-Platform SDKs & Converters: `/sdks`
-- MCP, Tool Calls & API Examples: `/examples`
-- Formal Grammar Spec: `/spec`
+## Dedicated Pages
+- Overview & Top 5 Use Cases: `https://leane.xerj.org/`
+- Benchmarks (Showdown, XERJ rc107, rflx v4.7.0 Arena): `https://leane.xerj.org/benchmarks`
+- Live Converter & 15%-100% Stream Slicer: `https://leane.xerj.org/playground`
+- Cross-Platform SDKs (JS, Python, Rust, Go, CLI): `https://leane.xerj.org/sdks`
+- Runnable MCP, Tool Calls & HTTP Examples: `https://leane.xerj.org/examples`
+- Formal Line Grammar & Witness Spec: `https://leane.xerj.org/spec`
+
+## Why Lean -> LEANE?
+- **From Lean `namespace` -> `ctx` & `in`**: Hoists directory paths (`in src/auth/`) and repeating partition columns (`in region=us-east-1`) once instead of repeating keys on every hit.
+- **From Lean `def : Type` -> `ok` + Leading Space**: Places `ok file:lines : kind #score` ahead of verbatim lines behind one space (`0.0%` BPE escape drift vs `47.5%` on JSON `\n`).
+- **Tabular Extension (`sum` + `cols=default`)**: Adds top aggregate summary (`sum 12 rows | status=healthy:11,degraded:1`) and schema defaults (`cols id\tstatus=healthy\tp99_ms\trps`) leaving default cells blank—beating Pretty JSON (`-85.4%`), TOON (`-49%`), CSV (`-47%`), and raw TSV (`-23%`).
+- **Search Abstention & Budgeting (`no` + `weak`)**: Replaces silent empty `[]` with `no "query" : zero-hits` and auto-quarters `<50%` top score passages.
+- **Formal Audits (`req`, `inv`, `flow` + `by <witness>` / `sorry`)**: Enforces real proof/test references (`by test:...`, `by ast`, `by proof:...`) or flags unproven `sorry` gaps.
 
 ## Format Showdown Summary (`node examples/format_showdown.mjs`)
 - **Code Search API (4 hits)**: Pretty JSON `1,376 B / 395 estTok` -> LEANE `817 B (-40.6%) / 196 estTok (-50.4%)`, `0` escapes vs `4`, `3/4` vs `0/4` intact at 75% cut.
@@ -30,3 +33,8 @@ LEANE = **Extended Formal Lean**: it extends the clean brace-free notation and s
 ## Verified Benchmark Suites
 - **XERJ `rc107`**: 10-query polyglot (`o200k`) `13,350 -> 901` tokens (**-93.3%**); 16x10 gate `5,785 -> 686` (**-88.1%**, `16/16`); BPE newline split `47.5% -> 0.0%` (`0/61`); 6-task security H2H `-21.6%` wire / `-17.9%` out / `4 vs 5` turns / `4/4 vs 0/4` `sorry` catches.
 - **`rflx v4.7.0` Tomography Arena**: RFLX Native Starter 3 `-77.8%` (`217,124 -> 48,187`), 8-task Domains `-75.6%` (`675,735 -> 164,738`, `7/8 -> 8/8`, `+152.7%` solves/min), 4-task Verify `-76.3%` (`342,953 -> 81,186`, `4/4`, `+151.6%`); Antigravity `-54.5%` / `-33.0%`; OpenCode `-27.6%`; Codex `-19.3%`.
+
+## SDKs & Bundles (`/dist/`)
+- Repository: `https://github.com/xerj-team/leane`
+- Unscoped package name across npm / PyPI / crates.io: `leane` (Go: `github.com/xerj-team/leane/sdk/go`)
+- Tarballs + `SHA256SUMS`: `/dist/leane-{js,py,rs,go,examples}-1.0.0.tar.gz`

@@ -141,7 +141,7 @@ func DecodeReader(r io.Reader) Document {
 	for sc.Scan() {
 		lineNo++
 		raw := sc.Text()
-		if raw == "" {
+		if raw == "" || strings.HasPrefix(raw, "#") {
 			continue
 		}
 		if strings.HasPrefix(raw, " ") {

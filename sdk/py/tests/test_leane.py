@@ -45,6 +45,9 @@ class LeaneWireTests(unittest.TestCase):
         wire = from_json(big)
         frames = list(iter_parse(wire[i : i + 5] for i in range(0, len(wire), 5)))
         self.assertTrue(any(f["kind"] == "ok" and f["resolved_loc"] == "pkg/m0.py" for f in frames))
+        tbl_wire = from_csv("id,r,s\na,us,ok\nb,us,ok\nc,us,ok\nd,eu,bad\ne,eu,ok\nf,eu,ok\n")
+        tbl_frames = list(iter_parse([tbl_wire[:18], tbl_wire[18:]]))
+        self.assertEqual(sum(1 for f in tbl_frames if f["kind"] == "row"), 6)
 
         j_res = slice_truncation_benchmark(big, "json")
         l_res = slice_truncation_benchmark(wire, "leane")

@@ -40,6 +40,12 @@ test("streaming parser handles arbitrary byte splits cleanly", async () => {
   assert.ok(seen.some(f => f.kind === "ok" && f.resolvedLoc === "a/b.py"));
   assert.ok(seen.some(f => f.kind === "passage" && f.raw === "    return 1"));
   assert.ok(seen.some(f => f.kind === "ok" && f.resolvedLoc === "a/c.py"));
+
+  const tblStream = [];
+  const tbl = fromCsv("id,region,status\ns1,us,ok\ns2,us,ok\ns3,us,ok\ns4,eu,err\ns5,eu,ok\ns6,eu,ok");
+  for await (const frame of parseStream([tbl.slice(0, 20), tbl.slice(20)])) tblStream.push(frame);
+  assert.ok(tblStream.some(f => f.kind === "cols"));
+  assert.equal(tblStream.filter(f => f.kind === "row").length, 6);
 });
 
 test("JSON, JSONL, CSV, YAML, and OpenAPI Schema converters work end-to-end", () => {

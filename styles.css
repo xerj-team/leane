@@ -342,6 +342,66 @@ section:first-child { border-top: 0; padding-top: 0; }
   white-space: nowrap;
 }
 
+/* Interactive 1-5 Use-Case List & Editorial Cards (1px XERJ hairlines) */
+.uc-list { border-top: 1px solid var(--z-line); margin-bottom: 24px; }
+.uc-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px 230px 1fr auto;
+  gap: 16px;
+  align-items: baseline;
+  text-align: left;
+  padding: 13px 10px 13px 12px;
+  background: transparent;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid var(--z-line);
+  color: var(--z-ink);
+  cursor: pointer;
+}
+@media (max-width: 820px) { .uc-btn { grid-template-columns: 36px 1fr; gap: 6px; } .uc-btn .uc-metric { grid-column: 2; } }
+.uc-btn:hover { background: color-mix(in srgb, var(--z-code-bg) 55%, transparent); }
+.uc-btn.active {
+  border-left-color: var(--z-brand-deep);
+  background: color-mix(in srgb, var(--z-highlight) 32%, transparent);
+}
+.uc-num { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--z-accent); }
+.uc-title { font-family: var(--font-data); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.uc-desc { font-size: 14px; color: var(--z-mute); }
+.uc-metric { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--z-pos); white-space: nowrap; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--z-line);
+  border-left: 1px solid var(--z-line);
+}
+@media (max-width: 920px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+.ed-card {
+  padding: 20px;
+  border-right: 1px solid var(--z-line);
+  border-bottom: 1px solid var(--z-line);
+}
+.ed-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--z-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.ed-card h3 {
+  font-family: var(--font-data);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 8px;
+}
+.ed-card p { margin: 0; font-size: 14px; color: var(--z-mute); }
+
 .spec-col { padding-top: 14px; border-top: 1px solid var(--z-line); }
 .spec-col h3 {
   font-family: var(--font-data);
