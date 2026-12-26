@@ -81,11 +81,17 @@ const sqlRows = Array.from({ length: 12 }, (_, i) => ({
 }));
 const sqlPrettyJson = JSON.stringify(sqlRows, null, 2);
 const sqlCompactJson = JSON.stringify(sqlRows);
+const sqlToon = "rows[12]{id,region,status,p99_ms,rps}:\n" + sqlRows.map(r => `  ${r.id},${r.region},${r.status},${r.p99_ms},${r.rps}`).join("\n");
+const sqlTson = "@schema id,region,status,p99_ms,rps\n" + sqlRows.map(r => `${r.id}|${r.region}|${r.status}|${r.p99_ms}|${r.rps}`).join("\n");
 const sqlCsv = [
   "id,region,status,p99_ms,rps",
   ...sqlRows.map(r => `${r.id},${r.region},${r.status},${r.p99_ms},${r.rps}`),
 ].join("\n");
-const sqlLeane = fromCsv(sqlCsv, { idCol: "id" });
+const sqlTsv = [
+  "id\tregion\tstatus\tp99_ms\trps",
+  ...sqlRows.map(r => `${r.id}\t${r.region}\t${r.status}\t${r.p99_ms}\t${r.rps}`),
+].join("\n");
+const sqlLeane = fromCsv(sqlCsv);
 
 // 3. Workload C: OpenAI / MCP Tool Definition Prompt
 const schemaJsonPretty = JSON.stringify({ name: "code_search", parameters: TOOL_SCHEMA }, null, 2);
@@ -139,7 +145,11 @@ const rows = [
   summarize("Code API", "LEANE v1.0", codeLeane, codeBaseB, codeBaseT),
   summarize("SQL Rows (12)", "Pretty JSON", sqlPrettyJson, sqlBaseB, sqlBaseT),
   summarize("SQL Rows (12)", "Compact JSON", sqlCompactJson, sqlBaseB, sqlBaseT),
-  summarize("SQL Rows (12)", "LEANE v1.0", sqlLeane, sqlBaseB, sqlBaseT),
+  summarize("SQL Rows (12)", "TOON", sqlToon, sqlBaseB, sqlBaseT),
+  summarize("SQL Rows (12)", "TSON", sqlTson, sqlBaseB, sqlBaseT),
+  summarize("SQL Rows (12)", "CSV", sqlCsv, sqlBaseB, sqlBaseT),
+  summarize("SQL Rows (12)", "TSV", sqlTsv, sqlBaseB, sqlBaseT),
+  summarize("SQL Rows (12)", "LEANE (sum+cols+in)", sqlLeane, sqlBaseB, sqlBaseT),
   summarize("Tool Schema", "Pretty JSON Schema", schemaJsonPretty, schBaseB, schBaseT),
   summarize("Tool Schema", "Compact JSON Schema", schemaJsonCompact, schBaseB, schBaseT),
   summarize("Tool Schema", "LEANE Schema Prompt", schemaLeane, schBaseB, schBaseT),

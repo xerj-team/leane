@@ -13,6 +13,7 @@ from leane import (
     from_csv,
     from_json,
     from_jsonl,
+    from_tsv,
     from_xml_simple,
     from_yaml_simple,
     http_negotiate,
@@ -52,8 +53,18 @@ class LeaneWireTests(unittest.TestCase):
         self.assertGreater(l_res[0]["recovered_records"], 0)
 
     def test_converters_and_prompt_contract(self):
-        csv_wire = from_csv("id,org,status\ninv1,acme,paid\ninv2,acme,open\n")
-        self.assertIn("status=paid", csv_wire)
+        csv_text = "id,region,status,p99\nsvc1,us-east,healthy,14\nsvc2,us-east,healthy,17\nsvc3,us-east,healthy,18\nsvc4,eu-west,degraded,42\nsvc5,eu-west,healthy,19\nsvc6,eu-west,healthy,20\n"
+        csv_wire = from_csv(csv_text)
+        self.assertIn("sum 6 rows", csv_wire)
+        self.assertIn("cols id\tstatus=healthy\tp99", csv_wire)
+        self.assertIn("in region=us-east", csv_wire)
+        decoded_csv = decode(csv_wire)
+        self.assertEqual(decoded_csv.errors, [])
+        self.assertEqual(len(decoded_csv.records), 6)
+        self.assertEqual(decoded_csv.records[0].meta["status"], "healthy")
+        self.assertEqual(decoded_csv.records[0].meta["region"], "us-east")
+        self.assertEqual(decoded_csv.records[3].meta["status"], "degraded")
+        self.assertEqual(len(decode(from_tsv(csv_text.replace(",", "\t"))).records), 6)
         yaml_wire = from_yaml_simple("- path: app/a.py\n  kind: fn\n- path: app/b.py\n  kind: cls\n")
         self.assertIn("in app/", yaml_wire)
         self.assertEqual(len(to_json(yaml_wire)["records"]), 2)

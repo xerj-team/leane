@@ -56,11 +56,19 @@ ok jwt.rs:42,43 : fn #0.94
 ok sessions.rs:120 : fn #0.31 weak | legacy HS256 fixture
  pub async fn cleanup(pool: &amp;PgPool) -&gt; Result&lt;u64, Error&gt; { Ok(0) }
 
-# 3. Structured Abstentions &amp; Warnings
+# 3. Tabular Summary + Schema Defaults + Partition Hoisting (beats JSON, CSV, TSV, TOON, TSON)
+sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465
+cols id	status=healthy	p99_ms	rps
+in region=us-east-1
+ svc_1		14	1200
+in region=eu-central-1
+ svc_10	degraded	41	2235
+
+# 4. Structured Abstentions &amp; Warnings
 no "verify_ecdsa" : zero-hits
 weak tail hits &lt;50% top score | fix: refine scope to src/auth/
 
-# 4. Execution Mode, Prompt Constraints &amp; Formal Witnesses
+# 5. Execution Mode, Prompt Constraints &amp; Formal Witnesses
 mode batch | 2 hits
 pitfall Never re-enable Algorithm::HS256 fallback in Validation::new
 req jwt_valid : check jti blocklist before returning Claims | by test:jwt_revocation

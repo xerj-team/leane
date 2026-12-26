@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  encode, decode, parseStream, fromJson, toJson, fromJsonl,
-  fromCsv, fromYamlSimple, fromXmlSimple, schemaToLeanePrompt,
+  encode, encodeTable, decode, parseStream, fromJson, toJson, fromJsonl,
+  fromCsv, fromTsv, fromYamlSimple, fromXmlSimple, schemaToLeanePrompt,
   formatPromptContract, toolCallToLeane, openaiToolResult,
   anthropicToolResult, httpNegotiate, mcpTextResult, sliceTruncationBenchmark,
 } from "../src/index.mjs";
@@ -59,8 +59,19 @@ test("JSON, JSONL, CSV, YAML, and OpenAPI Schema converters work end-to-end", ()
   const jsonl = '{"id":"a","msg":"hi"}\n{"id":"b","msg":"ok"}';
   assert.match(fromJsonl(jsonl), /^ok a[\s\S]*\n hi\nok b/m);
 
-  const csv = 'id,service,status\n1,billing,504\n2,auth,200';
-  assert.match(fromCsv(csv), /service=billing status=504/);
+  const csv = 'id,region,status,p99_ms\nsvc_1,us-east-1,healthy,14\nsvc_2,us-east-1,healthy,17\nsvc_3,us-east-1,healthy,18\nsvc_4,eu-central-1,degraded,42\nsvc_5,eu-central-1,healthy,19\nsvc_6,eu-central-1,healthy,21';
+  const csvWire = fromCsv(csv);
+  assert.match(csvWire, /^sum 6 rows/m);
+  assert.match(csvWire, /^cols id\tstatus=healthy\tp99_ms/m);
+  assert.match(csvWire, /^in region=us-east-1/m);
+  const csvBack = decode(csvWire);
+  assert.equal(csvBack.errors.length, 0);
+  assert.equal(csvBack.summaries.length, 1);
+  assert.equal(csvBack.records.length, 6);
+  assert.equal(csvBack.records[0].attrs.region, "us-east-1");
+  assert.equal(csvBack.records[0].attrs.status, "healthy");
+  assert.equal(csvBack.records[3].attrs.status, "degraded");
+  assert.equal(decode(fromTsv(csv.replace(/,/g, "\t"))).records.length, 6);
 
   const yaml = "- path: app/a.py\n  kind: fn\n- path: app/b.py\n  kind: class";
   assert.match(fromYamlSimple(yaml), /in app\/\nok a\.py : fn\nok b\.py : class/);

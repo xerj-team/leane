@@ -57,7 +57,10 @@
         <div class="bar-row"><span>Tool Schema · JSON</span><div class="bar-track"><div class="bar-fill base" style="width: 46%"></div></div><span>213 estTok</span></div>
         <div class="bar-row"><span>Tool Schema · LEANE</span><div class="bar-track"><div class="bar-fill" style="width: 18%"></div></div><span class="delta-ok">83 (-61.0%)</span></div>
         <div class="bar-row"><span>SQL 12 Rows · JSON</span><div class="bar-track"><div class="bar-fill base" style="width: 100%"></div></div><span>465 estTok</span></div>
-        <div class="bar-row"><span>SQL 12 Rows · LEANE</span><div class="bar-track"><div class="bar-fill" style="width: 43%"></div></div><span class="delta-ok">200 (-57.0%)</span></div>
+        <div class="bar-row"><span>SQL 12 Rows · TOON</span><div class="bar-track"><div class="bar-fill base" style="width: 28.8%"></div></div><span>134 (-71.2%)</span></div>
+        <div class="bar-row"><span>SQL 12 Rows · CSV</span><div class="bar-track"><div class="bar-fill base" style="width: 27.7%"></div></div><span>129 (-72.3%)</span></div>
+        <div class="bar-row"><span>SQL 12 Rows · TSV</span><div class="bar-track"><div class="bar-fill base" style="width: 18.9%"></div></div><span>88 (-81.1%)</span></div>
+        <div class="bar-row"><span>SQL 12 Rows · LEANE</span><div class="bar-track"><div class="bar-fill" style="width: 14.6%"></div></div><span class="delta-ok">68 (-85.4%)</span></div>
       </div>
 
       <div class="tbl-wrap">
@@ -70,7 +73,7 @@
               <th class="num">Est. Tokens</th>
               <th class="num">vs Baseline</th>
               <th class="num">Escapes (\n, \")</th>
-              <th>75% Cut Recovery</th>
+              <th>Notes / 75% Cut Recovery</th>
             </tr>
           </thead>
           <tbody>
@@ -82,11 +85,15 @@
             <tr><td>Code Search API (4 hits)</td><td>Markdown</td><td class="num">782 B</td><td class="num">227</td><td class="num">-42.5%</td><td class="num">0</td><td class="delta-bad">No prefix factoring</td></tr>
             <tr class="row-win"><td>Code Search API (4 hits)</td><td>LEANE v1.0</td><td class="num">817 B</td><td class="num">196</td><td class="num delta-ok">-50.4%</td><td class="num">0</td><td class="delta-ok">3 / 4 records intact</td></tr>
             <tr><td>SQL Telemetry (12 rows)</td><td>Pretty JSON</td><td class="num">1,392 B</td><td class="num">465</td><td class="num">baseline</td><td class="num">0</td><td class="delta-bad">0 / 12 rows</td></tr>
-            <tr class="row-win"><td>SQL Telemetry (12 rows)</td><td>LEANE v1.0</td><td class="num">856 B</td><td class="num">200</td><td class="num delta-ok">-57.0%</td><td class="num">0</td><td class="delta-ok">Row-by-row intact</td></tr>
+            <tr><td>SQL Telemetry (12 rows)</td><td>TOON</td><td class="num">468 B</td><td class="num">134</td><td class="num">-71.2%</td><td class="num">0</td><td>Repeats region/status 12x</td></tr>
+            <tr><td>SQL Telemetry (12 rows)</td><td>TSON</td><td class="num">441 B</td><td class="num">130</td><td class="num">-72.0%</td><td class="num">0</td><td>No summary or hoisting</td></tr>
+            <tr><td>SQL Telemetry (12 rows)</td><td>CSV</td><td class="num">433 B</td><td class="num">129</td><td class="num">-72.3%</td><td class="num">0</td><td>Comma escaping, no summary</td></tr>
+            <tr><td>SQL Telemetry (12 rows)</td><td>TSV</td><td class="num">433 B</td><td class="num">88</td><td class="num">-81.1%</td><td class="num">0</td><td>No summary or default fill</td></tr>
+            <tr class="row-win"><td>SQL Telemetry (12 rows)</td><td>LEANE (sum+cols+in)</td><td class="num">355 B</td><td class="num">68</td><td class="num delta-ok">-85.4%</td><td class="num">0</td><td class="delta-ok">Top summary + hoisted + stream-safe</td></tr>
             <tr><td>OpenAI Tool Schema</td><td>Pretty JSON Schema</td><td class="num">949 B</td><td class="num">213</td><td class="num">baseline</td><td class="num">0</td><td class="delta-bad">Schema key bloat</td></tr>
             <tr class="row-win"><td>OpenAI Tool Schema</td><td>LEANE Schema</td><td class="num">516 B</td><td class="num">83</td><td class="num delta-ok">-61.0%</td><td class="num">0</td><td class="delta-ok">1 param per line</td></tr>
             <tr><td>Prompt File Contract</td><td>XML Prompt Tags</td><td class="num">876 B</td><td class="num">213</td><td class="num">baseline</td><td class="num">0</td><td class="delta-bad">No line/witness anchors</td></tr>
-            <tr class="row-win"><td>Prompt File Contract</td><td>LEANE Contract</td><td class="num">718 B</td><td class="num">150</td><td class="num delta-ok">-29.6%</td><td class="num">0</td><td class="delta-ok">Line-anchored + witness</td></tr>
+            <tr class="row-win"><td>Prompt File Contract</td><td>LEANE Contract</td><td class="num">730 B</td><td class="num">152</td><td class="num delta-ok">-28.6%</td><td class="num">0</td><td class="delta-ok">Line-anchored + witness</td></tr>
           </tbody>
         </table>
       </div>

@@ -22,12 +22,14 @@ type Record struct {
 	Score       *float64
 	Weak        bool
 	Flags       []string
+	Attrs       map[string]string
 	Note        string
 	Text        string
 	Passage     []string
 }
 
 type Document struct {
+	Summaries   []string
 	Records     []Record
 	Abstentions []string
 	Warnings    []string
@@ -127,6 +129,13 @@ func DecodeReader(r io.Reader) Document {
 	var doc Document
 	sc := bufio.NewScanner(r)
 	activeDir := ""
+	type colDef struct {
+		name string
+		def  string
+		has  bool
+	}
+	var activeCols []colDef
+	partKey, partVal := "", ""
 	curIdx := -1
 	lineNo := 0
 	for sc.Scan() {
@@ -136,17 +145,63 @@ func DecodeReader(r io.Reader) Document {
 			continue
 		}
 		if strings.HasPrefix(raw, " ") {
-			if curIdx < 0 {
-				doc.Errors = append(doc.Errors, fmt.Sprintf("L%d: orphan passage line", lineNo))
+			if curIdx >= 0 {
+				doc.Records[curIdx].Passage = append(doc.Records[curIdx].Passage, raw[1:])
 				continue
 			}
-			doc.Records[curIdx].Passage = append(doc.Records[curIdx].Passage, raw[1:])
+			if len(activeCols) > 0 {
+				parts := strings.Split(raw[1:], "\t")
+				attrs := map[string]string{}
+				if partKey != "" {
+					attrs[partKey] = partVal
+				}
+				for ci, col := range activeCols {
+					val := ""
+					if ci < len(parts) && parts[ci] != "" {
+						val = parts[ci]
+					} else if col.has {
+						val = col.def
+					}
+					if val != "" {
+						attrs[col.name] = val
+					}
+				}
+				loc := attrs[activeCols[0].name]
+				if loc == "" {
+					loc = fmt.Sprintf("row_%d", len(doc.Records)+1)
+				}
+				doc.Records = append(doc.Records, Record{Loc: loc, ResolvedLoc: loc, Kind: "row", Attrs: attrs})
+				continue
+			}
+			doc.Errors = append(doc.Errors, fmt.Sprintf("L%d: orphan passage line", lineNo))
 			continue
 		}
 		curIdx = -1
 		switch {
+		case strings.HasPrefix(raw, "sum "):
+			doc.Summaries = append(doc.Summaries, strings.TrimSpace(raw[4:]))
+		case strings.HasPrefix(raw, "cols "):
+			partKey, partVal = "", ""
+			activeCols = nil
+			for _, tok := range strings.Split(raw[5:], "\t") {
+				tok = strings.TrimSpace(tok)
+				if tok == "" {
+					continue
+				}
+				if k, v, ok := strings.Cut(tok, "="); ok {
+					activeCols = append(activeCols, colDef{name: k, def: v, has: true})
+				} else {
+					activeCols = append(activeCols, colDef{name: tok})
+				}
+			}
 		case strings.HasPrefix(raw, "in "):
 			d := strings.TrimSpace(raw[3:])
+			if len(activeCols) > 0 && strings.Contains(d, "=") && !strings.HasSuffix(d, "/") {
+				partKey, partVal, _ = strings.Cut(d, "=")
+				continue
+			}
+			activeCols = nil
+			partKey, partVal = "", ""
 			if d == "." {
 				activeDir = ""
 			} else if strings.HasSuffix(d, "/") {
@@ -155,6 +210,8 @@ func DecodeReader(r io.Reader) Document {
 				activeDir = d + "/"
 			}
 		case strings.HasPrefix(raw, "ok "):
+			activeCols = nil
+			partKey, partVal = "", ""
 			body := raw[3:]
 			note := ""
 			if idx := strings.Index(body, " | "); idx >= 0 {
@@ -207,18 +264,61 @@ func FromCSV(r io.Reader) (string, error) {
 	if len(rows) < 2 {
 		return Encode(nil, "csv", "scope-empty", ""), nil
 	}
-	headers := rows[0]
-	var recs []Record
-	for _, row := range rows[1:] {
-		var meta []string
-		for i := 1; i < len(row) && i < len(headers); i++ {
-			if row[i] != "" {
-				meta = append(meta, fmt.Sprintf("%s=%s", strings.TrimSpace(headers[i]), row[i]))
+	headers := make([]string, len(rows[0]))
+	for i, h := range rows[0] {
+		headers[i] = strings.TrimSpace(h)
+	}
+	data := rows[1:]
+	n := len(data)
+	defaults := make([]string, len(headers))
+	hasDef := make([]bool, len(headers))
+	for ci := 1; ci < len(headers); ci++ {
+		counts := map[string]int{}
+		nonEmpty := 0
+		for _, row := range data {
+			if ci < len(row) && strings.TrimSpace(row[ci]) != "" {
+				nonEmpty++
+				counts[strings.TrimSpace(row[ci])]++
 			}
 		}
-		recs = append(recs, Record{Loc: row[0], Kind: "row", Note: strings.Join(meta, " ")})
+		if nonEmpty == n && !strings.Contains(headers[ci], "=") {
+			bestK, bestC := "", 0
+			for k, c := range counts {
+				if c > bestC {
+					bestK, bestC = k, c
+				}
+			}
+			if bestC*10 >= n*6 && len(bestK) >= 2 && bestC >= 2 {
+				defaults[ci], hasDef[ci] = bestK, true
+			}
+		}
 	}
-	return Encode(recs, "", "", fmt.Sprintf("csv | %d rows", len(recs))), nil
+	var b strings.Builder
+	fmt.Fprintf(&b, "sum %d rows\n", n)
+	colHdr := make([]string, len(headers))
+	for i, h := range headers {
+		if hasDef[i] {
+			colHdr[i] = h + "=" + defaults[i]
+		} else {
+			colHdr[i] = h
+		}
+	}
+	fmt.Fprintf(&b, "cols %s\n", strings.Join(colHdr, "\t"))
+	for _, row := range data {
+		cells := make([]string, len(headers))
+		for ci := range headers {
+			v := ""
+			if ci < len(row) {
+				v = strings.TrimSpace(row[ci])
+			}
+			if hasDef[ci] && v == defaults[ci] {
+				v = ""
+			}
+			cells[ci] = v
+		}
+		fmt.Fprintf(&b, " %s\n", strings.Join(cells, "\t"))
+	}
+	return strings.TrimSuffix(b.String(), "\n"), nil
 }
 
 func NegotiateHTTP(w http.ResponseWriter, r *http.Request, records []Record, query, mode string) {

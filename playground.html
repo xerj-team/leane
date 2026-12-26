@@ -42,6 +42,7 @@
     <div class="tab-bar" role="tablist" aria-label="Converter Mode">
       <button class="tab-btn active" type="button" data-pg-mode="json">JSON &rarr; LEANE</button>
       <button class="tab-btn" type="button" data-pg-mode="csv">CSV &rarr; LEANE</button>
+      <button class="tab-btn" type="button" data-pg-mode="tsv">TSV &rarr; LEANE</button>
       <button class="tab-btn" type="button" data-pg-mode="jsonl">JSONL &rarr; LEANE</button>
       <button class="tab-btn" type="button" data-pg-mode="yaml">YAML &rarr; LEANE</button>
       <button class="tab-btn" type="button" data-pg-mode="xml">XML &rarr; LEANE</button>
@@ -113,7 +114,7 @@
 <script src="/leane-ui.js"></script>
 <script type="module">
 import {
-  decode, fromJson, toJson, fromJsonl, fromCsv, fromYamlSimple,
+  decode, fromJson, toJson, fromJsonl, fromCsv, fromTsv, fromYamlSimple,
   fromXmlSimple, schemaToLeanePrompt, toolCallToLeane, estimateTokens,
 } from "/sdk/js/src/index.mjs";
 
@@ -128,7 +129,8 @@ const PRESETS = {
       { path: "src/db/sessions.rs", lines: [120], kind: "fn", score: 0.31, weak: true, note: "legacy HS256 fixture", body: "pub async fn cleanup(pool: &PgPool) -> Result<u64, Error> { Ok(0) }" }
     ]
   }, null, 2),
-  csv: "service_id,region,status,p99_ms,rps\nsvc_1,us-east-1,healthy,14,1200\nsvc_2,us-east-1,healthy,17,1315\nsvc_3,eu-central-1,degraded,42,980\nsvc_4,eu-central-1,healthy,19,1410",
+  csv: "id,region,status,p99_ms,rps\nsvc_1,us-east-1,healthy,14,1200\nsvc_2,us-east-1,healthy,17,1315\nsvc_3,us-east-1,healthy,20,1430\nsvc_4,eu-central-1,degraded,42,980\nsvc_5,eu-central-1,healthy,19,1410\nsvc_6,eu-central-1,healthy,21,1520",
+  tsv: "id\tregion\tstatus\tp99_ms\trps\nsvc_1\tus-east-1\thealthy\t14\t1200\nsvc_2\tus-east-1\thealthy\t17\t1315\nsvc_3\tus-east-1\thealthy\t20\t1430\nsvc_4\teu-central-1\tdegraded\t42\t980\nsvc_5\teu-central-1\thealthy\t19\t1410\nsvc_6\teu-central-1\thealthy\t21\t1520",
   jsonl: '{"path":"logs/api.rs","line":18,"kind":"warn","score":0.9,"msg":"rate limit 95% for tenant_7"}\n{"path":"logs/api.rs","line":44,"kind":"err","score":0.95,"msg":"upstream timeout 5000ms"}\n{"path":"logs/worker.rs","line":12,"kind":"info","score":0.4,"msg":"queue flushed ok"}',
   yaml: "- path: services/billing/stripe.ts\n  kind: handler\n  score: 0.92\n  note: idempotent webhook\n- path: services/billing/refund.ts\n  kind: fn\n  score: 0.77",
   xml: '<search>\n  <hit path="src/auth/jwt.rs" lines="42,43" kind="fn" score="0.94"><body>pub fn verify_jwt() -> Result&lt;Claims&gt; {}</body></hit>\n  <hit path="src/auth/keys.rs" lines="15" kind="fn" score="0.61"><body>pub fn current_decoding_key() {}</body></hit>\n</search>',
@@ -167,8 +169,21 @@ function renderPlayground() {
     if (pgMode === "json") { lastOut = fromJson(src); baselineJson = src; }
     else if (pgMode === "csv") {
       lastOut = fromCsv(src);
-      const rows = src.trim().split(/\r?\n/).slice(1).map(l => l.split(","));
-      baselineJson = JSON.stringify(rows, null, 2);
+      const lines = src.trim().split(/\r?\n/);
+      const hdr = lines[0].split(",");
+      baselineJson = JSON.stringify(lines.slice(1).map(l => {
+        const cols = l.split(",");
+        return Object.fromEntries(hdr.map((h, i) => [h, cols[i]]));
+      }), null, 2);
+    }
+    else if (pgMode === "tsv") {
+      lastOut = fromTsv(src);
+      const lines = src.trim().split(/\r?\n/);
+      const hdr = lines[0].split("\t");
+      baselineJson = JSON.stringify(lines.slice(1).map(l => {
+        const cols = l.split("\t");
+        return Object.fromEntries(hdr.map((h, i) => [h, cols[i]]));
+      }), null, 2);
     }
     else if (pgMode === "jsonl") {
       lastOut = fromJsonl(src);

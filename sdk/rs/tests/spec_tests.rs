@@ -33,9 +33,18 @@ fn round_trip_and_weak_quartering() {
 
 #[test]
 fn csv_http_and_prompt_contract() {
-    let csv = "id,org,status\ninv_1,acme,past_due\n";
+    let csv = "id,region,status,p99\ninv_1,us-east,past_due,14\ninv_2,us-east,healthy,17\ninv_3,us-east,healthy,20\ninv_4,eu-west,healthy,22\ninv_5,eu-west,healthy,23\ninv_6,eu-west,healthy,24\n";
     let wire = from_csv(csv);
-    assert!(wire.contains("ok inv_1 : row | org=acme status=past_due"));
+    assert!(wire.contains("sum 6 rows"));
+    assert!(wire.contains("cols id\tstatus=healthy\tp99"));
+    assert!(wire.contains("in region=us-east"));
+    let decoded = decode(&wire);
+    assert!(decoded.errors.is_empty());
+    assert_eq!(decoded.summaries.len(), 1);
+    assert_eq!(decoded.records.len(), 6);
+    assert_eq!(decoded.records[0].attrs.get("status").map(String::as_str), Some("past_due"));
+    assert_eq!(decoded.records[1].attrs.get("status").map(String::as_str), Some("healthy"));
+    assert_eq!(decoded.records[1].attrs.get("region").map(String::as_str), Some("us-east"));
     assert!(prefers_leane(Some("text/vnd.leane, application/json"), None));
     assert!(!prefers_leane(Some("application/json"), None));
 

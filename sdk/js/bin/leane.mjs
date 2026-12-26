@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import {
-  fromJson, toJson, fromJsonl, fromCsv, fromYamlSimple, fromXmlSimple,
+  fromJson, toJson, fromJsonl, fromCsv, fromTsv, fromYamlSimple, fromXmlSimple,
   schemaToLeanePrompt, decode, estimateTokens, sliceTruncationBenchmark,
 } from "../src/index.mjs";
 
@@ -12,7 +12,8 @@ Usage:
   leane json2leane [file|-]     Convert JSON response array/object to LEANE
   leane leane2json [file|-]     Decode LEANE stream to JSON AST
   leane jsonl2leane [file|-]    Convert NDJSON/JSONL to LEANE
-  leane csv2leane [file|-]      Convert CSV table to LEANE
+  leane csv2leane [file|-]      Convert CSV table to LEANE (with summary + cols + partition hoisting)
+  leane tsv2leane [file|-]      Convert TSV table to LEANE
   leane yaml2leane [file|-]     Convert list YAML to LEANE
   leane xml2leane [file|-]      Convert XML hits/rows/files to LEANE
   leane schema2prompt [file|-] [name] Compile JSON Schema / OpenAPI tool params to LEANE prompt
@@ -35,6 +36,9 @@ switch (cmd) {
     break;
   case "csv2leane":
     console.log(fromCsv(input));
+    break;
+  case "tsv2leane":
+    console.log(fromTsv(input));
     break;
   case "yaml2leane":
     console.log(fromYamlSimple(input));

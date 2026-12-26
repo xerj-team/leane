@@ -13,6 +13,7 @@
 
 ## Quick Example
 
+Code search & formal contract:
 ```text
 ctx src/auth/ : JWT EdDSA verification & revocation blocklist
 in src/auth/
@@ -24,6 +25,17 @@ ok jwt.rs:42,43,44 : fn #0.94
 pitfall Never re-enable Algorithm::HS256 fallback in Validation::new
 req task : Enforce jti blocklist check before returning Claims | by test:jwt_revocation
 no "verify_ecdsa" : zero-hits
+```
+
+Tabular / SQL / CSV wire (beats Pretty JSON `-85.4%`, TOON `-49%`, CSV `-47%`, TSV `-23%`):
+```text
+sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465
+cols id	status=healthy	p99_ms	rps
+in region=us-east-1
+ svc_1		14	1200
+ svc_2		17	1315
+in region=eu-central-1
+ svc_10	degraded	41	2235
 ```
 
 ## Run Tests & Examples

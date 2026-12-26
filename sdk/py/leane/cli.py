@@ -11,6 +11,7 @@ from .converters import (
     from_csv,
     from_json,
     from_jsonl,
+    from_tsv,
     from_xml_simple,
     from_yaml_simple,
     schema_to_prompt,
@@ -21,7 +22,7 @@ from .converters import (
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="leane", description="LEANE v1.0 converter & linter")
-    ap.add_argument("cmd", choices=["json2leane", "leane2json", "jsonl2leane", "csv2leane", "yaml2leane", "xml2leane", "schema2prompt", "lint", "bench"])
+    ap.add_argument("cmd", choices=["json2leane", "leane2json", "jsonl2leane", "csv2leane", "tsv2leane", "yaml2leane", "xml2leane", "schema2prompt", "lint", "bench"])
     ap.add_argument("file", nargs="?", default="-")
     ap.add_argument("name", nargs="?", default="tool")
     args = ap.parse_args(argv)
@@ -35,6 +36,8 @@ def main(argv: list[str] | None = None) -> int:
         print(from_jsonl(text))
     elif args.cmd == "csv2leane":
         print(from_csv(text))
+    elif args.cmd == "tsv2leane":
+        print(from_tsv(text))
     elif args.cmd == "yaml2leane":
         print(from_yaml_simple(text))
     elif args.cmd == "xml2leane":

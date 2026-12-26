@@ -38,6 +38,7 @@ pub struct DecodedRecord {
     pub kind: Option<String>,
     pub score: Option<f64>,
     pub flags: Vec<String>,
+    pub attrs: std::collections::BTreeMap<String, String>,
     pub note: Option<String>,
     pub passage: Vec<String>,
     pub line: usize,
@@ -70,6 +71,7 @@ pub struct AuditLine {
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct Document {
     pub ctx: Vec<(String, String, usize)>,
+    pub summaries: Vec<String>,
     pub records: Vec<DecodedRecord>,
     pub abstentions: Vec<Abstention>,
     pub warnings: Vec<WarningLine>,
@@ -201,6 +203,8 @@ pub fn encode(records: &[Record<'_>], query: &str, reason: &str, mode: Option<&s
 pub fn decode(wire: &str) -> Document {
     let mut doc = Document::default();
     let mut active_dir = String::new();
+    let mut active_cols: Option<Vec<(String, Option<String>)>> = None;
+    let mut active_part: Option<(String, String)> = None;
     let mut has_current = false;
 
     for (idx, raw) in wire.lines().enumerate() {
@@ -209,34 +213,98 @@ pub fn decode(wire: &str) -> Document {
             continue;
         }
         if let Some(rest) = raw.strip_prefix(' ') {
-            if !has_current {
-                doc.errors
-                    .push(format!("L{line_no}: passage line without preceding ok"));
+            if has_current {
+                if let Some(last) = doc.records.last_mut() {
+                    last.passage.push(rest.to_string());
+                }
                 continue;
             }
-            if let Some(last) = doc.records.last_mut() {
-                last.passage.push(rest.to_string());
+            if let Some(cols) = active_cols.as_ref() {
+                let parts: Vec<&str> = rest.split('\t').collect();
+                let mut attrs = std::collections::BTreeMap::new();
+                if let Some((pk, pv)) = active_part.as_ref() {
+                    attrs.insert(pk.clone(), pv.clone());
+                }
+                for (ci, (cname, cdef)) in cols.iter().enumerate() {
+                    let cell = parts.get(ci).copied().unwrap_or("");
+                    let val = if !cell.is_empty() {
+                        cell.to_string()
+                    } else if let Some(d) = cdef {
+                        d.clone()
+                    } else {
+                        String::new()
+                    };
+                    if !val.is_empty() {
+                        attrs.insert(cname.clone(), val);
+                    }
+                }
+                let loc = cols
+                    .first()
+                    .and_then(|(k, _)| attrs.get(k))
+                    .cloned()
+                    .unwrap_or_else(|| format!("row_{}", doc.records.len() + 1));
+                doc.records.push(DecodedRecord {
+                    loc: loc.clone(),
+                    resolved_loc: loc,
+                    lines: Vec::new(),
+                    kind: Some("row".into()),
+                    score: None,
+                    flags: Vec::new(),
+                    attrs,
+                    note: None,
+                    passage: Vec::new(),
+                    line: line_no,
+                });
+                continue;
             }
+            doc.errors
+                .push(format!("L{line_no}: passage line without preceding ok or cols"));
             continue;
         }
 
         has_current = false;
         if let Some(rest) = raw.strip_prefix("ctx ") {
+            active_cols = None;
+            active_part = None;
             if let Some((p, n)) = rest.split_once(" : ") {
                 doc.ctx.push((p.to_string(), n.to_string(), line_no));
             } else {
                 doc.errors.push(format!("L{line_no}: malformed ctx line"));
             }
+        } else if let Some(rest) = raw.strip_prefix("sum ") {
+            doc.summaries.push(rest.trim().to_string());
+        } else if let Some(rest) = raw.strip_prefix("cols ") {
+            active_part = None;
+            let parsed_cols = rest
+                .split('\t')
+                .map(str::trim)
+                .filter(|c| !c.is_empty())
+                .map(|c| match c.split_once('=') {
+                    Some((k, v)) => (k.to_string(), Some(v.to_string())),
+                    None => (c.to_string(), None),
+                })
+                .collect();
+            active_cols = Some(parsed_cols);
         } else if let Some(rest) = raw.strip_prefix("in ") {
             let d = rest.trim();
-            active_dir = if d == "." {
-                String::new()
-            } else if d.ends_with('/') {
-                d.to_string()
+            if active_cols.is_some() && d.contains('=') && !d.ends_with('/') {
+                if let Some((pk, pv)) = d.split_once('=') {
+                    active_part = Some((pk.to_string(), pv.to_string()));
+                }
             } else {
-                format!("{d}/")
-            };
+                active_cols = None;
+                active_part = None;
+                active_dir = if d == "." {
+                    String::new()
+                } else if d.ends_with('/') {
+                    d.to_string()
+                } else {
+                    format!("{d}/")
+                };
+            }
         } else if let Some(rest) = raw.strip_prefix("ok ") {
+            active_cols = None;
+            active_part = None;
             let (body, note) = match rest.split_once(" | ") {
                 Some((b, n)) => (b, Some(n.trim().to_string())),
                 None => (rest, None),
@@ -277,6 +345,14 @@ pub fn decode(wire: &str) -> Document {
                     flags.push(tok.to_string());
                 }
             }
+            let mut attrs = std::collections::BTreeMap::new();
+            if let Some(ref n) = note {
+                for piece in n.split_whitespace() {
+                    if let Some((ak, av)) = piece.split_once('=') {
+                        attrs.insert(ak.to_string(), av.to_string());
+                    }
+                }
+            }
             doc.records.push(DecodedRecord {
                 loc,
                 resolved_loc,
@@ -284,6 +360,7 @@ pub fn decode(wire: &str) -> Document {
                 kind,
                 score,
                 flags,
+                attrs,
                 note,
                 passage: Vec::new(),
                 line: line_no,
@@ -357,33 +434,127 @@ pub fn decode(wire: &str) -> Document {
     doc
 }
 
-/// Convert a simple CSV table (header row + comma-separated rows) into LEANE v1.0.
+/// Convert a CSV table (header row + comma-separated rows) into compact LEANE tabular wire (`sum` + `cols` + `in col=val` + TSV rows).
 pub fn from_csv(csv_text: &str) -> String {
     let mut lines = csv_text.lines().filter(|l| !l.trim().is_empty());
     let Some(header_line) = lines.next() else {
         return no("csv", "scope-empty");
     };
-    let headers: Vec<&str> = header_line.split(',').map(str::trim).collect();
-    let mut out = String::new();
-    let mut rows = 0usize;
-    for raw in lines {
-        rows += 1;
-        let cols: Vec<&str> = raw.split(',').map(str::trim).collect();
-        let loc = cols.first().copied().filter(|s| !s.is_empty()).unwrap_or("row");
-        let kv: Vec<String> = headers
-            .iter()
-            .enumerate()
-            .skip(1)
-            .filter_map(|(i, h)| cols.get(i).filter(|v| !v.is_empty()).map(|v| format!("{h}={v}")))
-            .collect();
-        if kv.is_empty() {
-            let _ = writeln!(out, "ok {loc} : row");
-        } else {
-            let _ = writeln!(out, "ok {loc} : row | {}", kv.join(" "));
+    let headers: Vec<String> = header_line.split(',').map(|h| h.trim().to_string()).collect();
+    let rows: Vec<Vec<String>> = lines
+        .map(|raw| {
+            let parts: Vec<String> = raw.split(',').map(|c| c.trim().to_string()).collect();
+            (0..headers.len())
+                .map(|i| parts.get(i).cloned().unwrap_or_default())
+                .collect()
+        })
+        .collect();
+    if rows.is_empty() {
+        return no("csv", "scope-empty");
+    }
+
+    let n = rows.len();
+    // Pick optional partition column when adjacent consecutive runs save net bytes
+    let mut part_col: Option<usize> = None;
+    if n >= 3 {
+        let mut best_gain = 0usize;
+        for ci in 1..headers.len() {
+            if rows.iter().any(|r| r[ci].is_empty() || r[ci].contains('/')) {
+                continue;
+            }
+            let mut runs = 1usize;
+            let mut hdr_bytes = 4 + headers[ci].len() + rows[0][ci].len() + 1;
+            for i in 1..n {
+                if rows[i][ci] != rows[i - 1][ci] {
+                    runs += 1;
+                    hdr_bytes += 4 + headers[ci].len() + rows[i][ci].len() + 1;
+                }
+            }
+            if runs * 2 >= n {
+                continue;
+            }
+            let cell_bytes: usize = rows.iter().map(|r| r[ci].len() + 1).sum::<usize>() + headers[ci].len() + 1;
+            if cell_bytes > hdr_bytes + 4 && cell_bytes - hdr_bytes > best_gain {
+                best_gain = cell_bytes - hdr_bytes;
+                part_col = Some(ci);
+            }
         }
     }
-    let _ = write!(out, "mode csv | {rows} rows");
-    out
+
+    let mut defaults: Vec<Option<String>> = vec![None; headers.len()];
+    let mut sum_bits: Vec<String> = Vec::new();
+    for ci in 1..headers.len() {
+        let mut counts: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
+        let mut all_num = true;
+        let mut min_n = f64::INFINITY;
+        let mut max_n = f64::NEG_INFINITY;
+        let mut non_empty = 0usize;
+        for r in &rows {
+            let v = r[ci].as_str();
+            if !v.is_empty() {
+                non_empty += 1;
+                *counts.entry(v).or_insert(0) += 1;
+                if let Ok(num) = v.parse::<f64>() {
+                    min_n = min_n.min(num);
+                    max_n = max_n.max(num);
+                } else {
+                    all_num = false;
+                }
+            }
+        }
+        if non_empty == n && !all_num && counts.len() <= 3 && part_col != Some(ci) {
+            let dist: Vec<String> = counts.iter().map(|(k, v)| format!("{k}:{v}")).collect();
+            sum_bits.push(format!("{}={}", headers[ci], dist.join(",")));
+        } else if non_empty == n && all_num && (max_n - min_n).abs() > f64::EPSILON {
+            let lo = if min_n.fract() == 0.0 { format!("{}", min_n as i64) } else { format!("{min_n}") };
+            let hi = if max_n.fract() == 0.0 { format!("{}", max_n as i64) } else { format!("{max_n}") };
+            sum_bits.push(format!("{}={lo}..{hi}", headers[ci]));
+        }
+        if non_empty == n && part_col != Some(ci) && !headers[ci].contains('=') {
+            if let Some((&best_v, &best_c)) = counts.iter().max_by_key(|a| a.1) {
+                if best_c * 10 >= n * 6 && best_v.len() >= 2 && best_c >= 2 {
+                    defaults[ci] = Some(best_v.to_string());
+                }
+            }
+        }
+    }
+
+    let mut out = String::new();
+    if n >= 2 {
+        if sum_bits.is_empty() {
+            let _ = writeln!(out, "sum {n} rows");
+        } else {
+            let _ = writeln!(out, "sum {n} rows | {}", sum_bits.join(" | "));
+        }
+    }
+    let active_cols: Vec<usize> = (0..headers.len()).filter(|&ci| part_col != Some(ci)).collect();
+    let hdr_cells: Vec<String> = active_cols
+        .iter()
+        .map(|&ci| match &defaults[ci] {
+            Some(def) => format!("{}={def}", headers[ci]),
+            None => headers[ci].clone(),
+        })
+        .collect();
+    let _ = writeln!(out, "cols {}", hdr_cells.join("\t"));
+
+    let mut cur_part: Option<&str> = None;
+    for r in &rows {
+        if let Some(pc) = part_col {
+            if cur_part != Some(r[pc].as_str()) {
+                let _ = writeln!(out, "in {}={}", headers[pc], r[pc]);
+                cur_part = Some(r[pc].as_str());
+            }
+        }
+        let cells: Vec<&str> = active_cols
+            .iter()
+            .map(|&ci| match defaults[ci].as_deref() {
+                Some(def) if def == r[ci] => "",
+                _ => r[ci].as_str(),
+            })
+            .collect();
+        let _ = writeln!(out, " {}", cells.join("\t"));
+    }
+    out.trim_end_matches('\n').to_string()
 }
 
 /// Content-negotiate HTTP `Accept` header (`text/vnd.leane` -> true).

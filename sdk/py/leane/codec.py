@@ -50,6 +50,7 @@ class LeaneAudit:
 @dataclass
 class LeaneDocument:
     ctx: list[dict[str, Any]] = field(default_factory=list)
+    summaries: list[str] = field(default_factory=list)
     records: list[LeaneRecord] = field(default_factory=list)
     abstentions: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[dict[str, Any]] = field(default_factory=list)
@@ -161,32 +162,175 @@ def encode(
     return "\n".join(out)
 
 
+def encode_table(
+    rows: Iterable[dict[str, Any]],
+    *,
+    summary: str | bool = True,
+    mode: str = "",
+    no_partition: bool = False,
+    omit_mode: bool = True,
+    query: str = "table",
+    reason: str = "scope-empty",
+) -> str:
+    items = [dict(r) for r in rows if isinstance(r, dict)]
+    if not items:
+        return encode([], query=query, reason=reason, mode=mode)
+
+    cols: list[str] = []
+    seen: set[str] = set()
+    for r in items:
+        for k in r.keys():
+            ks = str(k)
+            if ks not in seen:
+                seen.add(ks)
+                cols.append(ks)
+
+    def col_vals(k: str) -> list[str]:
+        return ["" if r.get(k) is None else _strip_ctrl(r.get(k)) for r in items]
+
+    part_col: str | None = None
+    if len(items) >= 3 and not no_partition:
+        best_gain = 0
+        for k in cols[1:]:
+            vs = col_vals(k)
+            if any(v == "" or "/" in v for v in vs):
+                continue
+            runs = 1 + sum(1 for i in range(1, len(vs)) if vs[i] != vs[i - 1])
+            if runs >= len(items) / 2:
+                continue
+            header_bytes, prev = 0, None
+            for v in vs:
+                if v != prev:
+                    header_bytes += 4 + len(k) + len(v) + 1
+                    prev = v
+            cell_bytes = sum(len(v) + 1 for v in vs) + len(k) + 1
+            gain = cell_bytes - header_bytes
+            if gain > best_gain and gain > 4:
+                best_gain = gain
+                part_col = k
+
+    active_cols = [c for c in cols if c != part_col]
+    col_defaults: dict[str, str] = {}
+    sum_bits: list[str] = []
+    num_re = re.compile(r"^-?\d+(?:\.\d+)?$")
+
+    for ci, k in enumerate(cols):
+        vs = col_vals(k)
+        non_empty = [v for v in vs if v != ""]
+        counts: dict[str, int] = {}
+        all_num = len(non_empty) == len(items) and len(items) > 0
+        min_n, max_n = float("inf"), float("-inf")
+        for v in non_empty:
+            counts[v] = counts.get(v, 0) + 1
+            if all_num and num_re.match(v):
+                fn = float(v)
+                min_n = min(min_n, fn)
+                max_n = max(max_n, fn)
+            else:
+                all_num = False
+
+        if ci > 0 and not all_num and 0 < len(counts) <= 3 and k != part_col:
+            sum_bits.append(f"{k}=" + ",".join(f"{v}:{c}" for v, c in counts.items()))
+        elif ci > 0 and all_num and min_n != max_n:
+            lo = str(int(min_n)) if min_n.is_integer() else str(min_n)
+            hi = str(int(max_n)) if max_n.is_integer() else str(max_n)
+            sum_bits.append(f"{k}={lo}..{hi}")
+
+        if ci > 0 and k != part_col and "=" not in k and len(non_empty) == len(items) and counts:
+            best_v, best_c = max(counts.items(), key=lambda kv: kv[1])
+            if best_c * 10 >= len(items) * 6 and len(best_v) >= 2 and best_c >= 2:
+                col_defaults[k] = best_v
+
+    out: list[str] = []
+    if summary and len(items) >= 2:
+        if isinstance(summary, str):
+            out.append(f"sum {_strip_ctrl(summary)}")
+        else:
+            auto_sum = f"{len(items)} rows" + (" | " + " | ".join(sum_bits) if sum_bits else "")
+            out.append(f"sum {auto_sum}")
+
+    out.append("cols " + "\t".join(f"{k}={col_defaults[k]}" if k in col_defaults else k for k in active_cols))
+
+    cur_part: str | None = None
+    for r in items:
+        if part_col is not None:
+            pv = _strip_ctrl(r.get(part_col))
+            if pv != cur_part:
+                out.append(f"in {part_col}={pv}")
+                cur_part = pv
+        row_cells = []
+        for k in active_cols:
+            v = "" if r.get(k) is None else _strip_ctrl(r.get(k))
+            row_cells.append("" if col_defaults.get(k) == v else v)
+        out.append(" " + "\t".join(row_cells))
+
+    if mode and not omit_mode:
+        out.append(f"mode {_strip_ctrl(mode)}")
+    return "\n".join(out)
+
+
 def decode(wire: str) -> LeaneDocument:
     doc = LeaneDocument()
     active_dir = ""
+    active_cols: list[tuple[str, str | None]] | None = None
+    active_part: tuple[str, str] | None = None
     current: LeaneRecord | None = None
 
     for idx, raw in enumerate(wire.replace("\r\n", "\n").split("\n"), 1):
         if not raw:
             continue
         if raw.startswith(" "):
-            if current is None:
-                doc.errors.append(f"L{idx}: orphan verbatim line without preceding 'ok'")
+            if current is not None:
+                current.passage.append(raw[1:])
                 continue
-            current.passage.append(raw[1:])
+            if active_cols is not None:
+                parts = raw[1:].split("\t")
+                attrs: dict[str, Any] = {}
+                if active_part is not None:
+                    attrs[active_part[0]] = active_part[1]
+                for ci, (cname, cdef) in enumerate(active_cols):
+                    val = parts[ci] if ci < len(parts) and parts[ci] != "" else (cdef if cdef is not None else "")
+                    if val != "":
+                        attrs[cname] = val
+                loc = str(attrs.get(active_cols[0][0]) or f"row_{len(doc.records) + 1}")
+                doc.records.append(LeaneRecord(loc=loc, resolved_loc=loc, kind="row", meta=attrs, line=idx))
+                continue
+            doc.errors.append(f"L{idx}: orphan verbatim line without preceding 'ok' or 'cols'")
             continue
 
         current = None
         if raw.startswith("ctx "):
+            active_cols = None
+            active_part = None
             sep = raw.find(" : ", 4)
             if sep < 0:
                 doc.errors.append(f"L{idx}: malformed ctx line")
             else:
                 doc.ctx.append({"prefix": raw[4:sep], "note": raw[sep + 3 :], "line": idx})
+        elif raw.startswith("sum "):
+            doc.summaries.append(raw[4:].strip())
+        elif raw.startswith("cols "):
+            active_part = None
+            raw_cols = [c.strip() for c in raw[5:].split("\t") if c.strip()]
+            active_cols = []
+            for c in raw_cols:
+                if "=" in c:
+                    cn, cd = c.split("=", 1)
+                    active_cols.append((cn, cd))
+                else:
+                    active_cols.append((c, None))
         elif raw.startswith("in "):
-            d = raw[3:].strip()
-            active_dir = "" if d == "." else (d if d.endswith("/") else f"{d}/")
+            arg = raw[3:].strip()
+            if active_cols is not None and "=" in arg and not arg.endswith("/"):
+                pk, pv = arg.split("=", 1)
+                active_part = (pk, pv)
+            else:
+                active_cols = None
+                active_part = None
+                active_dir = "" if arg == "." else (arg if arg.endswith("/") else f"{arg}/")
         elif raw.startswith("ok "):
+            active_cols = None
+            active_part = None
             body = raw[3:]
             note = ""
             if " | " in body:

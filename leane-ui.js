@@ -27,8 +27,25 @@
         }
         return '<span class="tk-ctx">ctx</span> ' + escHtml(line.slice(4));
       }
+      if (line.startsWith("sum ")) {
+        return '<span class="tk-mode">sum</span> <span class="tk-meta">' + escHtml(line.slice(4)) + "</span>";
+      }
+      if (line.startsWith("cols ")) {
+        var colsHtml = line.slice(5).split("\t").map(function (c) {
+          var eq = c.indexOf("=");
+          return eq > 0
+            ? '<span class="tk-loc">' + escHtml(c.slice(0, eq)) + '</span><span class="tk-jpunc">=</span><span class="tk-score">' + escHtml(c.slice(eq + 1)) + "</span>"
+            : '<span class="tk-loc">' + escHtml(c) + "</span>";
+        }).join('<span class="tk-jpunc">  </span>');
+        return '<span class="tk-in">cols</span> ' + colsHtml;
+      }
       if (line.startsWith("in ")) {
-        return '<span class="tk-in">in</span> <span class="tk-loc">' + escHtml(line.slice(3)) + "</span>";
+        var inArg = line.slice(3);
+        var inEq = inArg.indexOf("=");
+        if (inEq > 0 && !inArg.endsWith("/")) {
+          return '<span class="tk-in">in</span> <span class="tk-ctx">' + escHtml(inArg.slice(0, inEq)) + '</span><span class="tk-jpunc">=</span><span class="tk-loc">' + escHtml(inArg.slice(inEq + 1)) + "</span>";
+        }
+        return '<span class="tk-in">in</span> <span class="tk-loc">' + escHtml(inArg) + "</span>";
       }
       if (line.startsWith("ok ")) {
         var body = line.slice(3), notePart = "";

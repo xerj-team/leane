@@ -31,6 +31,7 @@ export interface LeaneAuditLine {
 
 export interface LeaneDocument {
   ctx: Array<{ prefix: string; note: string; line: number }>;
+  summaries: string[];
   records: Array<{
     loc: string;
     resolvedLoc: string;
@@ -52,12 +53,18 @@ export interface LeaneDocument {
 }
 
 export function encode(records: LeaneRecord[], opts?: EncodeOptions): string;
+export function encodeTable(rows: Array<Record<string, unknown>>, opts?: EncodeOptions & {
+  summary?: string | false;
+  noPartitionFactoring?: boolean;
+  omitMode?: boolean;
+}): string;
 export function decode(wire: string): LeaneDocument;
 export function parseStream(chunks: AsyncIterable<string> | Iterable<string>): AsyncGenerator<{ kind: string; raw: string; resolvedLoc?: string }>;
 export function fromJson(input: string | unknown, opts?: EncodeOptions): string;
 export function toJson(wire: string): unknown;
 export function fromJsonl(jsonl: string, opts?: EncodeOptions): string;
 export function fromCsv(csv: string, opts?: EncodeOptions & { idCol?: string }): string;
+export function fromTsv(tsv: string, opts?: EncodeOptions): string;
 export function fromYamlSimple(yaml: string, opts?: EncodeOptions): string;
 export function fromXmlSimple(xml: string, opts?: EncodeOptions): string;
 export function toolCallToLeane(callObj: Record<string, unknown>): string;

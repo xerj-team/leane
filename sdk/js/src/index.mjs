@@ -114,9 +114,114 @@ export function encode(records, opts = {}) {
   return out.join("\n");
 }
 
+export function encodeTable(rows, opts = {}) {
+  const list = (Array.isArray(rows) ? rows : []).filter(r => r && typeof r === "object");
+  if (!list.length) return encode([], { query: opts.query || "table", reason: "scope-empty", ...opts });
+
+  const colSet = [];
+  const seenCols = new Set();
+  for (const r of list) {
+    for (const k of Object.keys(r)) {
+      if (!seenCols.has(k)) { seenCols.add(k); colSet.push(k); }
+    }
+  }
+  const vals = k => list.map(r => (r[k] === undefined || r[k] === null ? "" : stripCtrl(r[k])));
+
+  // Pick at most 1 non-primary partition column with adjacent runs where hoisting saves net bytes
+  let partCol = null;
+  let partRuns = 0;
+  if (list.length >= 3 && opts.noPartitionFactoring !== true) {
+    let bestGain = 0;
+    for (let ci = 1; ci < colSet.length; ci++) {
+      const k = colSet[ci];
+      const vs = vals(k);
+      if (vs.some(v => v === "" || v.includes("/"))) continue;
+      let runs = 1;
+      for (let i = 1; i < vs.length; i++) if (vs[i] !== vs[i - 1]) runs++;
+      if (runs >= list.length / 2) continue;
+      const savedBytes = vs.reduce((a, v) => a + v.length + 1, 0) - (runs * (k.length + 5 + vs.reduce((m, v) => Math.max(m, v.length), 0) * 0.7)) - (k.length + 1);
+      // Simple exact length delta estimate: sum of cell lengths - runs * ("in k=val\n".length)
+      let headerBytes = 0;
+      let prev = null;
+      for (const v of vs) {
+        if (v !== prev) { headerBytes += 4 + k.length + v.length + 1; prev = v; }
+      }
+      const cellBytes = vs.reduce((a, v) => a + v.length + 1, 0) + k.length + 1;
+      const gain = cellBytes - headerBytes;
+      if (gain > bestGain && gain > 4) { bestGain = gain; partCol = k; partRuns = runs; }
+    }
+  }
+
+  const activeCols = colSet.filter(c => c !== partCol);
+  const colDefaults = new Map();
+  const sumBits = [];
+
+  for (let ci = 0; ci < colSet.length; ci++) {
+    const k = colSet[ci];
+    const vs = vals(k);
+    const nonEmpty = vs.filter(v => v !== "");
+    const counts = new Map();
+    let allNum = nonEmpty.length === list.length && list.length > 0;
+    let minN = Infinity, maxN = -Infinity;
+    for (const v of nonEmpty) {
+      counts.set(v, (counts.get(v) || 0) + 1);
+      const num = Number(v);
+      if (allNum && !Number.isNaN(num) && /^-?\d+(?:\.\d+)?$/.test(v)) {
+        if (num < minN) minN = num;
+        if (num > maxN) maxN = num;
+      } else {
+        allNum = false;
+      }
+    }
+
+    if (ci > 0 && !allNum && counts.size > 0 && counts.size <= 3 && k !== partCol) {
+      sumBits.push(`${k}=${[...counts.entries()].map(([v, c]) => `${v}:${c}`).join(",")}`);
+    } else if (ci > 0 && allNum && minN !== maxN) {
+      sumBits.push(`${k}=${minN}..${maxN}`);
+    }
+
+    // Default hoisting in cols header (k=modeVal) strictly when 100% non-empty and >=60% share mode
+    if (ci > 0 && k !== partCol && !k.includes("=") && nonEmpty.length === list.length) {
+      let bestV = null, bestC = 0;
+      for (const [v, c] of counts.entries()) if (c > bestC) { bestC = c; bestV = v; }
+      if (bestV && bestC * 10 >= list.length * 6 && bestV.length >= 2 && bestC >= 2) {
+        colDefaults.set(k, bestV);
+      }
+    }
+  }
+
+  const out = [];
+  if (opts.summary !== false && list.length >= 2) {
+    const customSum = typeof opts.summary === "string" ? stripCtrl(opts.summary) : "";
+    const autoSum = `${list.length} rows${sumBits.length ? " | " + sumBits.join(" | ") : ""}`;
+    out.push(`sum ${customSum || autoSum}`);
+  }
+  out.push("cols " + activeCols.map(k => (colDefaults.has(k) ? `${k}=${colDefaults.get(k)}` : k)).join("\t"));
+
+  let curPartVal = null;
+  for (const r of list) {
+    if (partCol) {
+      const pv = stripCtrl(r[partCol]);
+      if (pv !== curPartVal) {
+        out.push(`in ${partCol}=${pv}`);
+        curPartVal = pv;
+      }
+    }
+    const cells = activeCols.map(k => {
+      const v = r[k] === undefined || r[k] === null ? "" : stripCtrl(r[k]);
+      return colDefaults.get(k) === v ? "" : v;
+    });
+    out.push(" " + cells.join("\t"));
+  }
+  if (opts.mode && !opts.omitMode) out.push(`mode ${stripCtrl(opts.mode)}`);
+  return out.join("\n");
+}
+
 export function decode(wire) {
-  const doc = { ctx: [], records: [], abstentions: [], warnings: [], modes: [], audits: [], errors: [] };
+  const doc = { ctx: [], summaries: [], records: [], abstentions: [], warnings: [], modes: [], audits: [], errors: [] };
   let activeDir = "";
+  let activeCols = null;
+  let activePart = null;
   let current = null;
   const rawLines = String(wire ?? "").replace(/\r\n/g, "\n").split("\n");
 
@@ -126,23 +231,56 @@ export function decode(wire) {
     if (raw === "") continue;
 
     if (raw[0] === " ") {
-      if (!current) {
-        doc.errors.push(`L${lineNo}: verbatim passage line without preceding 'ok' frame`);
+      if (current) {
+        current.passage.push(raw.slice(1));
         continue;
       }
-      current.passage.push(raw.slice(1));
+      if (activeCols) {
+        const parts = raw.slice(1).split("\t");
+        const attrs = {};
+        if (activePart) attrs[activePart.col] = activePart.val;
+        for (let ci = 0; ci < activeCols.length; ci++) {
+          const col = activeCols[ci];
+          const val = parts[ci] !== undefined && parts[ci] !== "" ? parts[ci] : (col.defaultVal ?? "");
+          if (val !== "") attrs[col.name] = val;
+        }
+        const loc = attrs[activeCols[0].name] || `row_${doc.records.length + 1}`;
+        doc.records.push({
+          loc, resolvedLoc: loc, lineSpec: undefined, lines: [],
+          kind: "row", score: undefined, flags: [], attrs, note: undefined, passage: [], line: lineNo,
+        });
+        continue;
+      }
+      doc.errors.push(`L${lineNo}: verbatim passage line without preceding 'ok' or 'cols' frame`);
       continue;
     }
 
     current = null;
     if (raw.startsWith("ctx ")) {
+      activeCols = null; activePart = null;
       const sep = raw.indexOf(" : ", 4);
       if (sep < 0) doc.errors.push(`L${lineNo}: malformed ctx line`);
       else doc.ctx.push({ prefix: raw.slice(4, sep), note: raw.slice(sep + 3), line: lineNo });
+    } else if (raw.startsWith("sum ")) {
+      doc.summaries.push(raw.slice(4).trim());
+    } else if (raw.startsWith("cols ")) {
+      activePart = null;
+      const cols = raw.slice(5).split("\t").map(c => c.trim()).filter(Boolean);
+      activeCols = cols.map(c => {
+        const eq = c.indexOf("=");
+        return eq > 0 ? { name: c.slice(0, eq), defaultVal: c.slice(eq + 1) } : { name: c, defaultVal: undefined };
+      });
     } else if (raw.startsWith("in ")) {
-      const dir = raw.slice(3).trim();
-      activeDir = dir === "." ? "" : (dir.endsWith("/") ? dir : `${dir}/`);
+      const arg = raw.slice(3).trim();
+      const eq = arg.indexOf("=");
+      if (activeCols && eq > 0 && !arg.endsWith("/")) {
+        activePart = { col: arg.slice(0, eq), val: arg.slice(eq + 1) };
+      } else {
+        activeCols = null; activePart = null;
+        activeDir = arg === "." ? "" : (arg.endsWith("/") ? arg : `${arg}/`);
+      }
     } else if (raw.startsWith("ok ")) {
+      activeCols = null; activePart = null;
       let body = raw.slice(3);
       let note;
       const bar = body.indexOf(" | ");
@@ -307,6 +445,13 @@ export function fromJson(input, opts = {}) {
     }
   }
   const records = (items || []).filter(Boolean).map(itemToRecord);
+  const canTable = !opts.forceOk && items.length >= 3 && items.every(it =>
+    it && typeof it === "object" && !Array.isArray(it)
+    && typeof it.score !== "number"
+    && !it.text && !it.body && !it.snippet && !it.content
+    && !it.lines && !it.line && !it.path && !it.file
+  );
+  if (canTable) return encodeTable(items, { omitMode: true, ...derivedOpts });
   return encode(records, derivedOpts);
 }
 
@@ -315,6 +460,7 @@ export function toJson(wire) {
   return {
     format: "leane/1.0",
     ctx: doc.ctx,
+    ...(doc.summaries?.length ? { summaries: doc.summaries } : {}),
     records: doc.records.map(r => ({
       path: r.resolvedLoc,
       ...(r.lines.length ? { lines: r.lines } : {}),
@@ -360,16 +506,30 @@ export function fromCsv(csv, opts = {}) {
   const rows = String(csv).trim().split(/\r?\n/).filter(Boolean).map(parseCsvRow);
   if (rows.length < 2) return encode([], { query: opts.query || "csv", reason: "scope-empty", ...opts });
   const headers = rows[0].map(h => h.trim());
-  const idIdx = opts.idCol ? headers.indexOf(opts.idCol) : 0;
-  const recs = rows.slice(1).map((cols, idx) => {
-    const loc = cols[idIdx >= 0 ? idIdx : 0] || `row_${idx + 1}`;
-    const meta = {};
+  const objs = rows.slice(1).map((cols, idx) => {
+    const obj = {};
     headers.forEach((h, cIdx) => {
-      if (cIdx !== idIdx && cols[cIdx] !== undefined && cols[cIdx] !== "") meta[h] = cols[cIdx];
+      if (cols[cIdx] !== undefined && cols[cIdx] !== "") obj[h] = cols[cIdx];
     });
-    return { loc, kind: "row", meta };
+    if (!Object.keys(obj).length) obj[headers[0] || "id"] = `row_${idx + 1}`;
+    return obj;
   });
-  return encode(recs, { mode: opts.mode || `csv | ${recs.length} rows`, ...opts });
+  return encodeTable(objs, { omitMode: true, ...opts });
+}
+
+export function fromTsv(tsv, opts = {}) {
+  const rows = String(tsv).trim().split(/\r?\n/).filter(Boolean).map(ln => ln.split("\t"));
+  if (rows.length < 2) return encode([], { query: opts.query || "tsv", reason: "scope-empty", ...opts });
+  const headers = rows[0].map(h => h.trim());
+  const objs = rows.slice(1).map((cols, idx) => {
+    const obj = {};
+    headers.forEach((h, cIdx) => {
+      if (cols[cIdx] !== undefined && cols[cIdx] !== "") obj[h] = cols[cIdx];
+    });
+    if (!Object.keys(obj).length) obj[headers[0] || "id"] = `row_${idx + 1}`;
+    return obj;
+  });
+  return encodeTable(objs, { omitMode: true, ...opts });
 }
 
 export function fromYamlSimple(yaml, opts = {}) {

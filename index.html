@@ -100,8 +100,9 @@
 
     <div class="tab-bar" role="tablist" aria-label="Structure Comparison">
       <button class="tab-btn active" type="button" data-hero-tab="protocol">1. Plain Data &amp; Search Wire</button>
-      <button class="tab-btn" type="button" data-hero-tab="tools">2. Tool Schemas &amp; Calls</button>
-      <button class="tab-btn" type="button" data-hero-tab="audit">3. Lean-Extended Audit Prompts</button>
+      <button class="tab-btn" type="button" data-hero-tab="tables">2. SQL / CSV Tables vs TOON/TSV</button>
+      <button class="tab-btn" type="button" data-hero-tab="tools">3. Tool Schemas &amp; Calls</button>
+      <button class="tab-btn" type="button" data-hero-tab="audit">4. Lean-Extended Audit Prompts</button>
     </div>
 
     <div class="diff-grid">
@@ -203,6 +204,15 @@
       goodTitle: "LEANE · text/vnd.leane (817 B / 196 estTok)",
       goodMetric: "-50.4% estTok · 0 escapes · 3/4 intact at 75%",
       goodCode: 'ctx src/auth/ : JWT EdDSA verification & revocation blocklist\nin src/auth/\nok jwt.rs:42,43,44 : fn #0.94\n pub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims> {\n     let val = Validation::new(Algorithm::EdDSA);\n     decode::<Claims>(tok, key, &val).map(|d| d.claims)\n }\nok middleware.rs:88,89 : fn #0.88\n let claims = verify_jwt(bearer, &state.jwt_key)?;\n if state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }'
+    },
+    tables: {
+      badTitle: "JSON / CSV / TOON (12 SQL rows: 1,392 B JSON / 468 B TOON)",
+      badMetric: "465 tok JSON · 134 tok TOON · 88 tok TSV · repeats values",
+      badLang: "language-json",
+      badCode: '// TOON / CSV still repeats "us-east-1" and "healthy" 11-12 times:\nrows[12]{id,region,status,p99_ms,rps}:\n  svc_1,us-east-1,healthy,14,1200\n  svc_2,us-east-1,healthy,17,1315\n  ...\n  svc_10,eu-central-1,degraded,41,2235',
+      goodTitle: "LEANE Tabular (sum + cols + in: 355 B / 68 estTok)",
+      goodMetric: "-85.4% vs JSON · -49% vs TOON · -23% vs raw TSV",
+      goodCode: 'sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465\ncols id\tstatus=healthy\tp99_ms\trps\nin region=us-east-1\n svc_1\t\t14\t1200\n svc_2\t\t17\t1315\nin region=eu-central-1\n svc_10\tdegraded\t41\t2235'
     },
     tools: {
       badTitle: "OpenAI Tool Schema + tool_calls Envelope (949 B)",

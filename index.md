@@ -23,9 +23,9 @@ LEANE = **Extended Formal Lean**: it extends the clean brace-free notation and s
 
 ## Format Showdown Summary (`node examples/format_showdown.mjs`)
 - **Code Search API (4 hits)**: Pretty JSON `1,376 B / 395 estTok` -> LEANE `817 B (-40.6%) / 196 estTok (-50.4%)`, `0` escapes vs `4`, `3/4` vs `0/4` intact at 75% cut.
-- **SQL Telemetry (12 rows)**: Pretty JSON `1,392 B / 465 estTok` -> LEANE `856 B (-38.5%) / 200 estTok (-57.0%)`.
+- **SQL Telemetry (12 rows)**: Pretty JSON `1,392 B / 465 estTok` -> TOON `134 estTok` -> TSON `130 estTok` -> CSV `129 estTok` -> TSV `88 estTok` -> LEANE (`sum`+`cols`+`in`) `355 B (-74.5%) / 68 estTok (-85.4%)`.
 - **OpenAI/MCP Tool Schema**: Pretty JSON Schema `949 B / 213 estTok` -> LEANE Schema Prompt `516 B (-45.6%) / 83 estTok (-61.0%)`.
-- **Prompt Contract vs XML**: XML `876 B / 213 estTok` -> LEANE Contract `718 B (-18.0%) / 150 estTok (-29.6%)`.
+- **Prompt Contract vs XML**: XML `876 B / 213 estTok` -> LEANE Contract `730 B (-16.7%) / 152 estTok (-28.6%)`.
 
 ## Verified Benchmark Suites
 - **XERJ `rc107`**: 10-query polyglot (`o200k`) `13,350 -> 901` tokens (**-93.3%**); 16x10 gate `5,785 -> 686` (**-88.1%**, `16/16`); BPE newline split `47.5% -> 0.0%` (`0/61`); 6-task security H2H `-21.6%` wire / `-17.9%` out / `4 vs 5` turns / `4/4 vs 0/4` `sorry` catches.

@@ -7,7 +7,7 @@ import json
 import re
 from typing import Any
 
-from .codec import LeaneRecord, decode, encode
+from .codec import LeaneRecord, decode, encode, encode_table
 
 _RESERVED = frozenset({
     "path", "file", "doc", "table", "id", "name",
@@ -63,6 +63,19 @@ def from_json(payload: str | Any, **opts: Any) -> str:
         if "weak_note" not in opts and isinstance(obj.get("warnings"), list) and obj["warnings"]:
             opts["weak_note"] = "; ".join(str(w) for w in obj["warnings"])
     recs = [_to_record(x, i) for i, x in enumerate(items or [])]
+    can_table = (
+        not opts.pop("force_ok", False)
+        and isinstance(items, list)
+        and len(items) >= 3
+        and all(
+            isinstance(x, dict)
+            and x.get("score") is None
+            and not any(k in x for k in ("text", "body", "snippet", "content", "lines", "line", "path", "file"))
+            for x in items
+        )
+    )
+    if can_table:
+        return encode_table(items, **opts)
     return encode(recs, **opts)
 
 
@@ -71,6 +84,7 @@ def to_json(wire: str) -> dict[str, Any]:
     out: dict[str, Any] = {
         "format": "leane/1.0",
         "ctx": doc.ctx,
+        **({"summaries": doc.summaries} if doc.summaries else {}),
         "records": [
             {
                 "path": r.resolved_loc,
@@ -106,14 +120,28 @@ def from_jsonl(jsonl: str, **opts: Any) -> str:
 
 def from_csv(csv_text: str, *, id_col: str | None = None, **opts: Any) -> str:
     reader = csv.DictReader(io.StringIO(csv_text.strip()))
-    recs: list[LeaneRecord] = []
-    for idx, row in enumerate(reader):
-        key = id_col if id_col and id_col in row else (next(iter(row.keys()), None))
-        loc = str(row.get(key) or f"row_{idx + 1}") if key else f"row_{idx + 1}"
-        meta = {k: v for k, v in row.items() if k != key and v not in (None, "")}
-        recs.append(LeaneRecord(loc=loc, kind="row", meta=meta))
-    opts.setdefault("mode", f"csv | {len(recs)} rows")
-    return encode(recs, **opts)
+    objs: list[dict[str, Any]] = []
+    for row in reader:
+        if id_col and id_col in row:
+            reordered = {id_col: row[id_col], **{k: v for k, v in row.items() if k != id_col}}
+            objs.append(reordered)
+        else:
+            objs.append(dict(row))
+    if not objs:
+        return encode([], query=opts.get("query", "csv"), reason="scope-empty")
+    return encode_table(objs, **opts)
+
+
+def from_tsv(tsv_text: str, **opts: Any) -> str:
+    lines = [ln for ln in tsv_text.replace("\r\n", "\n").split("\n") if ln.strip()]
+    if len(lines) < 2:
+        return encode([], query=opts.get("query", "tsv"), reason="scope-empty")
+    headers = [h.strip() for h in lines[0].split("\t")]
+    objs = []
+    for ln in lines[1:]:
+        cols = ln.split("\t")
+        objs.append({h: cols[i] if i < len(cols) else "" for i, h in enumerate(headers)})
+    return encode_table(objs, **opts)
 
 
 def from_yaml_simple(yaml_text: str, **opts: Any) -> str:
