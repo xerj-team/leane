@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import {
-  fromJson, toJson, fromJsonl, fromCsv, fromTsv, fromYamlSimple, fromXmlSimple,
+  fromJson, toJson, toText, fromJsonl, fromCsv, fromTsv, fromYamlSimple, fromXmlSimple,
   schemaToLeanePrompt, decode, estimateTokens, sliceTruncationBenchmark,
 } from "../src/index.mjs";
 
 const [cmd, file, extra] = process.argv.slice(2);
 if (!cmd || cmd === "-h" || cmd === "--help") {
-  console.log(`leane CLI v1.0.0 (leane)
+  console.log(`leane CLI v1.1.0 (@xerj/leane)
 Usage:
   leane json2leane [file|-]     Convert JSON response array/object to LEANE
   leane leane2json [file|-]     Decode LEANE stream to JSON AST
+  leane leane2text [file|-]     Deterministically render LEANE to human-readable text
   leane jsonl2leane [file|-]    Convert NDJSON/JSONL to LEANE
   leane csv2leane [file|-]      Convert CSV table to LEANE (with summary + cols + partition hoisting)
   leane tsv2leane [file|-]      Convert TSV table to LEANE
@@ -30,6 +31,9 @@ switch (cmd) {
     break;
   case "leane2json":
     console.log(JSON.stringify(toJson(input), null, 2));
+    break;
+  case "leane2text":
+    console.log(toText(input));
     break;
   case "jsonl2leane":
     console.log(fromJsonl(input));

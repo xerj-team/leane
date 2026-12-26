@@ -584,3 +584,330 @@ pub fn prompt_contract(role: &str, pitfalls: &[&str], task: &str, files: &[(&str
     let _ = write!(out, "req task : {task}");
     out
 }
+
+fn explain_mode_label(raw: &str) -> String {
+    let s = raw.trim();
+    if let Some(rest) = s.strip_prefix("schema | ") {
+        return format!("Tool schema for {}", rest.trim());
+    }
+    if let Some(rest) = s.strip_prefix("tool_call | ") {
+        return format!("Tool call for {}", rest.trim());
+    }
+    s.to_string()
+}
+
+fn explain_witness_label(witness: &str) -> String {
+    let w = witness.trim();
+    match w {
+        "sorry" | "by sorry" => "unproved (sorry)".to_string(),
+        "by ast" => "verified by AST".to_string(),
+        "by schema" => "verified by schema".to_string(),
+        "by manual" => "manual check".to_string(),
+        _ if w.starts_with("by test:") => format!("verified by test \"{}\"", &w[8..]),
+        _ if w.starts_with("by proof:") => format!("verified by proof \"{}\"", &w[9..]),
+        "" => "missing witness".to_string(),
+        _ => w.to_string(),
+    }
+}
+
+fn extract_audit_predicate(raw_line: &str, witness: &str) -> String {
+    let mut s = raw_line
+        .split_once(" : ")
+        .map_or("", |(_, tail)| tail)
+        .trim()
+        .to_string();
+    if !witness.is_empty() {
+        let piped = format!("| {witness}");
+        if let Some(stripped) = s.strip_suffix(&piped) {
+            s = stripped.trim().to_string();
+        } else if let Some(stripped) = s.strip_suffix(witness) {
+            s = stripped.trim_end_matches('|').trim().to_string();
+        }
+    }
+    s
+}
+
+fn parse_schema_param_line(raw_line: &str) -> Option<(&str, &str)> {
+    let rest = raw_line.strip_prefix("ok ")?;
+    let body = rest.split(" | ").next().unwrap_or(rest);
+    let after_colon = body.split_once(" : ")?.1.trim();
+    let mut parts = after_colon.split_whitespace();
+    let ty = parts.next()?;
+    let req = parts.next()?;
+    if req == "required" || req == "optional" {
+        Some((ty, req))
+    } else {
+        None
+    }
+}
+
+fn extract_ok_range(raw_line: &str) -> Option<&str> {
+    let tok = raw_line.strip_prefix("ok ")?.split_whitespace().next()?;
+    let (_, tail) = tok.rsplit_once(':')?;
+    let (a, b) = tail.split_once('-')?;
+    if !a.is_empty() && !b.is_empty() && a.chars().all(|c| c.is_ascii_digit()) && b.chars().all(|c| c.is_ascii_digit()) {
+        Some(tail)
+    } else {
+        None
+    }
+}
+
+fn collect_col_order(raw_lines: &[&str]) -> Vec<String> {
+    let mut cols = Vec::new();
+    let mut part_cols = Vec::new();
+    let mut saw_cols = false;
+    for raw in raw_lines {
+        if let Some(rest) = raw.strip_prefix("cols ") {
+            if !saw_cols {
+                saw_cols = true;
+                for c in rest.split('\t').map(str::trim).filter(|c| !c.is_empty()) {
+                    let name = c.split_once('=').map_or(c, |(k, _)| k);
+                    if !cols.iter().any(|x| x == name) {
+                        cols.push(name.to_string());
+                    }
+                }
+            }
+        } else if saw_cols && raw.starts_with("in ") {
+            let arg = raw[3..].trim();
+            if let Some((pk, _)) = arg.split_once('=') {
+                if !arg.ends_with('/') && !part_cols.iter().any(|x| x == pk) {
+                    part_cols.push(pk.to_string());
+                }
+            }
+        }
+    }
+    let mut ordered = Vec::new();
+    if let Some(first) = cols.first() {
+        ordered.push(first.clone());
+    }
+    for p in part_cols {
+        if !ordered.iter().any(|x| x == &p) {
+            ordered.push(p);
+        }
+    }
+    for c in cols.into_iter().skip(1) {
+        if !ordered.iter().any(|x| x == &c) {
+            ordered.push(c);
+        }
+    }
+    ordered
+}
+
+/// Deterministically format any LEANE wire payload into structured human-readable plain text.
+pub fn to_text(wire: &str) -> String {
+    if wire.trim().is_empty() {
+        return String::new();
+    }
+    let doc = decode(wire);
+    let raw_lines: Vec<&str> = wire.lines().collect();
+    let col_order = collect_col_order(&raw_lines);
+    let mut sections: Vec<String> = Vec::new();
+
+    if !doc.modes.is_empty() {
+        let lbls: Vec<String> = doc.modes.iter().map(|m| explain_mode_label(m)).collect();
+        sections.push(format!("Mode: {}", lbls.join("; ")));
+    }
+    if !doc.ctx.is_empty() {
+        let mut s = String::from("Context:\n");
+        for (i, (prefix, note, _)) in doc.ctx.iter().enumerate() {
+            if i > 0 {
+                s.push('\n');
+            }
+            let _ = write!(s, "  * {prefix}: {note}");
+        }
+        sections.push(s);
+    }
+    if !doc.summaries.is_empty() {
+        let mut s = String::from("Summary:\n");
+        for (i, sum) in doc.summaries.iter().enumerate() {
+            if i > 0 {
+                s.push('\n');
+            }
+            let _ = write!(s, "  * {sum}");
+        }
+        sections.push(s);
+    }
+
+    let row_recs: Vec<&DecodedRecord> = doc.records.iter().filter(|r| r.kind.as_deref() == Some("row")).collect();
+    let item_recs: Vec<&DecodedRecord> = doc.records.iter().filter(|r| r.kind.as_deref() != Some("row")).collect();
+
+    if !row_recs.is_empty() {
+        let mut s = format!("Rows ({}):\n", row_recs.len());
+        for (i, r) in row_recs.iter().enumerate() {
+            if i > 0 {
+                s.push('\n');
+            }
+            let mut pairs: Vec<(&str, &str)> = Vec::new();
+            for col in &col_order {
+                if let Some(v) = r.attrs.get(col) {
+                    pairs.push((col.as_str(), v.as_str()));
+                }
+            }
+            for (k, v) in &r.attrs {
+                if !pairs.iter().any(|(pk, _)| pk == &k.as_str()) {
+                    pairs.push((k.as_str(), v.as_str()));
+                }
+            }
+            if let Some((_, first_v)) = pairs.first() {
+                let rest: Vec<String> = pairs.iter().skip(1).map(|(k, v)| format!("{k}={v}")).collect();
+                if rest.is_empty() {
+                    let _ = write!(s, "  {}. {first_v}", i + 1);
+                } else {
+                    let _ = write!(s, "  {}. {first_v}: {}", i + 1, rest.join(", "));
+                }
+            } else {
+                let _ = write!(s, "  {}. {}", i + 1, r.resolved_loc);
+            }
+        }
+        sections.push(s);
+    }
+
+    if !item_recs.is_empty() {
+        let mut s = format!("Items ({}):\n", item_recs.len());
+        for (i, r) in item_recs.iter().enumerate() {
+            if i > 0 {
+                s.push('\n');
+            }
+            let raw_line = raw_lines.get(r.line.saturating_sub(1)).copied().unwrap_or("");
+            if r.kind.as_deref() == Some("call") {
+                let fn_name = r.resolved_loc.strip_prefix("tool.").unwrap_or(&r.resolved_loc);
+                let call_id = r.attrs.get("call_id").map(|id| format!(" ({id})")).unwrap_or_default();
+                let mut args = Vec::new();
+                if let Some(n) = &r.note {
+                    for tok in n.split_whitespace() {
+                        if let Some((ak, av)) = tok.split_once('=') {
+                            if ak != "call_id" {
+                                args.push(format!("{ak}={av}"));
+                            }
+                        }
+                    }
+                }
+                let arg_txt = if args.is_empty() {
+                    r.note.clone().unwrap_or_else(|| "no arguments".to_string())
+                } else {
+                    args.join(", ")
+                };
+                let _ = write!(s, "  {}. Call tool \"{fn_name}\"{call_id}: {arg_txt}", i + 1);
+                continue;
+            }
+
+            if let Some((ty, req_tag)) = parse_schema_param_line(raw_line) {
+                let note_sfx = r.note.as_ref().map(|n| format!(": {n}")).unwrap_or_default();
+                let _ = write!(s, "  {}. Parameter \"{}\" ({ty}, {req_tag}){note_sfx}", i + 1, r.resolved_loc);
+                continue;
+            }
+
+            let mut quals = Vec::new();
+            let mut display_loc = r.resolved_loc.as_str();
+            if let Some(rng) = extract_ok_range(raw_line) {
+                if let Some(stripped) = display_loc.strip_suffix(&format!(":{rng}")) {
+                    display_loc = stripped;
+                }
+                quals.push(format!("lines {rng}"));
+            } else if !r.lines.is_empty() {
+                if r.lines.len() == 1 {
+                    quals.push(format!("line {}", r.lines[0]));
+                } else {
+                    let ls: Vec<String> = r.lines.iter().map(ToString::to_string).collect();
+                    quals.push(format!("lines {}", ls.join(", ")));
+                }
+            }
+            if let Some(k) = &r.kind {
+                quals.push(k.clone());
+            }
+            if let Some(sc) = r.score {
+                let formatted = format!("{sc:.4}").trim_end_matches('0').trim_end_matches('.').to_string();
+                quals.push(format!("score {formatted}"));
+            }
+            if r.flags.iter().any(|f| f == "weak") {
+                quals.push("low relevance / partial".to_string());
+            }
+            for fl in &r.flags {
+                if fl != "weak" {
+                    quals.push(fl.clone());
+                }
+            }
+            let qual_txt = if quals.is_empty() {
+                String::new()
+            } else {
+                format!(" ({})", quals.join(", "))
+            };
+            let note_txt = r.note.as_ref().map(|n| format!(": {n}")).unwrap_or_default();
+            let _ = write!(s, "  {}. {display_loc}{qual_txt}{note_txt}", i + 1);
+            for pl in &r.passage {
+                if let Some((num, code)) = pl.split_once('\t') {
+                    if !num.is_empty() && num.chars().all(|c| c.is_ascii_digit()) {
+                        let _ = write!(s, "\n     {num}: {code}");
+                        continue;
+                    }
+                }
+                let _ = write!(s, "\n     {pl}");
+            }
+        }
+        sections.push(s);
+    }
+
+    if !doc.abstentions.is_empty() {
+        let mut s = String::from("Abstentions:\n");
+        for (i, a) in doc.abstentions.iter().enumerate() {
+            if i > 0 {
+                s.push('\n');
+            }
+            let _ = write!(s, "  * No results for \"{}\" (reason: {})", a.query, a.reason);
+        }
+        sections.push(s);
+    }
+
+    if !doc.warnings.is_empty() {
+        let mut s = String::from("Warnings & Constraints:\n");
+        for (i, w) in doc.warnings.iter().enumerate() {
+            if i > 0 {
+                s.push('\n');
+            }
+            let prefix = w.path.as_ref().map(|p| format!("Warning on {p}: ")).unwrap_or_default();
+            let fix = w.fix.as_ref().map(|f| format!(" (fix: {f})")).unwrap_or_default();
+            let _ = write!(s, "  * {prefix}{}{fix}", w.reason);
+        }
+        sections.push(s);
+    }
+
+    if !doc.audits.is_empty() {
+        let verified = doc.audits.iter().filter(|a| !a.sorry).count();
+        let unproved = doc.audits.len() - verified;
+        let mut s = format!("Checks ({verified} verified, {unproved} unproved):\n");
+        for (i, a) in doc.audits.iter().enumerate() {
+            if i > 0 {
+                s.push('\n');
+            }
+            let kind_lbl = match a.kind.as_str() {
+                "req" => "Requirement",
+                "inv" => "Invariant",
+                "flow" => "Flow",
+                other => other,
+            };
+            let raw_line = raw_lines.get(a.line.saturating_sub(1)).copied().unwrap_or("");
+            let pred = extract_audit_predicate(raw_line, &a.witness);
+            let pred_txt = if pred.is_empty() { String::new() } else { format!(": {pred}") };
+            let _ = write!(
+                s,
+                "  * {kind_lbl} \"{}\"{pred_txt} [{}]",
+                a.name,
+                explain_witness_label(&a.witness)
+            );
+        }
+        sections.push(s);
+    }
+
+    if !doc.errors.is_empty() {
+        let mut s = String::from("Parse Errors:\n");
+        for (i, e) in doc.errors.iter().enumerate() {
+            if i > 0 {
+                s.push('\n');
+            }
+            let _ = write!(s, "  * {e}");
+        }
+        sections.push(s);
+    }
+
+    sections.join("\n\n")
+}

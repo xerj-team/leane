@@ -24,6 +24,7 @@ from leane import (
     slice_truncation_benchmark,
     starlette_or_json_response,
     to_json,
+    to_text,
     tool_call_to_leane,
 )
 
@@ -90,6 +91,42 @@ class LeaneWireTests(unittest.TestCase):
         self.assertIn("call_id=call_1 q=jwt", tc_wire)
         self.assertEqual(openai_tool_result("call_1", [{"loc": "a.rs"}])["role"], "tool")
         self.assertEqual(anthropic_tool_result("tu_1", [{"loc": "a.rs"}])["type"], "tool_result")
+
+    def test_to_text_human_explanation(self):
+        wire = "\n".join([
+            "mode batch | 2 hits",
+            "ctx src/auth/ : JWT verification",
+            "in src/auth/",
+            "ok jwt.rs:42-43 : fn #0.94",
+            " 42\tpub fn verify_jwt() {}",
+            " 43\tlet ok = true;",
+            'no "verify_ecdsa" : zero-hits',
+            "pitfall Never re-enable HS256",
+            "req jwt_valid : check jti blocklist | by test:jwt_revocation",
+            "flow refresh : rotate_token | sorry",
+        ])
+        txt = to_text(wire)
+        self.assertIn("Mode: batch | 2 hits", txt)
+        self.assertIn("src/auth/: JWT verification", txt)
+        self.assertIn("1. src/auth/jwt.rs (lines 42-43, fn, score 0.94)", txt)
+        self.assertIn("42: pub fn verify_jwt() {}", txt)
+        self.assertIn('No results for "verify_ecdsa" (reason: zero-hits)', txt)
+        self.assertIn("Never re-enable HS256", txt)
+        self.assertIn("Checks (1 verified, 1 unproved):", txt)
+        self.assertIn('Requirement "jwt_valid": check jti blocklist [verified by test "jwt_revocation"]', txt)
+        self.assertIn('Flow "refresh": rotate_token [unproved (sorry)]', txt)
+
+        tbl_txt = to_text(from_csv("id,region,status,p99_ms\nsvc_1,us-east,healthy,14\nsvc_2,us-east,healthy,17\nsvc_3,us-east,healthy,19\nsvc_4,eu-west,degraded,42\nsvc_5,eu-west,healthy,20\nsvc_6,eu-west,healthy,21"))
+        self.assertIn("Rows (6):", tbl_txt)
+        self.assertIn("1. svc_1: region=us-east, status=healthy, p99_ms=14", tbl_txt)
+        self.assertIn("4. svc_4: region=eu-west, status=degraded, p99_ms=42", tbl_txt)
+
+        call_txt = to_text(tool_call_to_leane({"id": "call_1", "function": {"name": "code_search", "arguments": '{"query":"jwt","limit":4}'}}))
+        self.assertIn('Call tool "code_search" (call_1): query=jwt, limit=4', call_txt)
+
+        sch_txt = to_text(schema_to_prompt({"required": ["query"], "properties": {"query": {"type": "string", "description": "Search term"}}}, "code_search"))
+        self.assertIn("Mode: Tool schema for code_search", sch_txt)
+        self.assertIn('Parameter "code_search.query" (string, required): Search term', sch_txt)
 
 
 if __name__ == "__main__":

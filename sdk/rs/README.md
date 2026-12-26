@@ -16,11 +16,11 @@ Or add to `Cargo.toml`:
 
 ```toml
 [dependencies]
-leane = "1.0.0"
+leane = "1.1.0"
 ```
 
 ## Features
 * Zero external crate dependencies (pure Rust `std`)
-* Wire encoder and streaming parser: `encode`, `decode`, `Record`, `Document`, directory hoisting (`in dir/`), weak quartering, and `sorry` / `by` audit extraction
+* Wire encoder, streaming parser, and human explainer: `encode`, `decode`, `to_text`, `Record`, `Document`, directory hoisting (`in dir/`), weak quartering, and `sorry` / `by` audit extraction
 * CSV wire converter (`from_csv`) with `sum`, `cols=default`, and `in col=val` partition hoisting
 * HTTP content negotiation (`prefers_leane` for `Accept: text/vnd.leane`) and formal prompt contracts (`prompt_contract`)

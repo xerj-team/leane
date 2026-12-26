@@ -36,5 +36,5 @@ LEANE is a data transfer format (not a standalone programming language) built fr
 
 ## SDKs & Bundles (`/dist/`)
 - Repository: `https://github.com/xerj-team/leane`
-- Unscoped package name across npm / PyPI / crates.io: `leane` (Go: `github.com/xerj-team/leane/sdk/go`)
-- Tarballs + `SHA256SUMS`: `/dist/leane-{js,py,rs,go,examples}-1.0.0.tar.gz`
+- PyPI (`pip install leane`), crates.io (`cargo add leane`), Go (`github.com/xerj-team/leane/sdk/go`), JS (`@xerj/leane`), plus deterministic `toText` (`leane2text`) human explainer
+- Tarballs + `SHA256SUMS`: `/dist/leane-{js,py,rs,go,examples}-1.1.0.tar.gz`

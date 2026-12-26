@@ -17,12 +17,13 @@ from .converters import (
     schema_to_prompt,
     slice_truncation_benchmark,
     to_json,
+    to_text,
 )
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="leane", description="LEANE v1.0 converter & linter")
-    ap.add_argument("cmd", choices=["json2leane", "leane2json", "jsonl2leane", "csv2leane", "tsv2leane", "yaml2leane", "xml2leane", "schema2prompt", "lint", "bench"])
+    ap = argparse.ArgumentParser(prog="leane", description="LEANE v1.1 converter, linter & human explainer")
+    ap.add_argument("cmd", choices=["json2leane", "leane2json", "leane2text", "jsonl2leane", "csv2leane", "tsv2leane", "yaml2leane", "xml2leane", "schema2prompt", "lint", "bench"])
     ap.add_argument("file", nargs="?", default="-")
     ap.add_argument("name", nargs="?", default="tool")
     args = ap.parse_args(argv)
@@ -32,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
         print(from_json(text))
     elif args.cmd == "leane2json":
         print(json.dumps(to_json(text), indent=2))
+    elif args.cmd == "leane2text":
+        print(to_text(text))
     elif args.cmd == "jsonl2leane":
         print(from_jsonl(text))
     elif args.cmd == "csv2leane":

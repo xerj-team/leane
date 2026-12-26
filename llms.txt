@@ -4,7 +4,7 @@
 ## Pages
 - [Overview & 5 Interactive Use Cases](https://leane.xerj.org/): Extended LEAN data protocol positioning, 5 clickable use-case cards on top (`14.8x` code search, `2.6x` MCP/tool calls, `6.8x` SQL tables, `4.1x` prompts/agents, `4/4` verified audits), and Lean 4 additions
 - [Benchmarks & Token Studies](https://leane.xerj.org/benchmarks): Format Showdown (JSON, TOON, TSON, CSV, TSV, YAML, XML, Markdown vs LEANE), XERJ rc107 (`-93.3%`), rflx v4.7.0 Arena (`-75.6%`)
-- [Interactive Converter & Slicer](https://leane.xerj.org/playground): JSON, CSV, TSV, JSONL, YAML, XML, OpenAI Schema, Tool Calls, Decode + 15%-100% truncation simulator
+- [Interactive Converter & Slicer](https://leane.xerj.org/playground): JSON, CSV, TSV, JSONL, YAML, XML, OpenAI Schema, Tool Calls, Deterministic Human Text (`toText`), Decode + 15%-100% truncation simulator
 - [Cross-Platform SDKs & Converters](https://leane.xerj.org/sdks): Zero-dep `leane` packages for JS/TS, Python, Rust, Go & CLI
 - [MCP, Tool Calls & API Examples](https://leane.xerj.org/examples): MCP server + Cursor/Claude config, OpenAI/Anthropic adapters, FastAPI negotiation, Lean contracts
 - [Formal Spec & Witness Grammar](https://leane.xerj.org/spec): All frame types (`ctx`, `in`, `ok`, `sum`, `cols`, `no`, `weak`, `mode`, `pitfall`, `req`/`inv`/`flow`, `#` comments)
@@ -12,9 +12,9 @@
 - [GitHub Repository](https://github.com/xerj-team/leane): Source, tests, examples & bundles
 
 ## Download Bundles (`/dist/`)
-- [leane-js-1.0.0.tar.gz](https://leane.xerj.org/dist/leane-js-1.0.0.tar.gz)
-- [leane-py-1.0.0.tar.gz](https://leane.xerj.org/dist/leane-py-1.0.0.tar.gz)
-- [leane-rs-1.0.0.tar.gz](https://leane.xerj.org/dist/leane-rs-1.0.0.tar.gz)
-- [leane-go-1.0.0.tar.gz](https://leane.xerj.org/dist/leane-go-1.0.0.tar.gz)
-- [leane-examples-1.0.0.tar.gz](https://leane.xerj.org/dist/leane-examples-1.0.0.tar.gz)
+- [leane-js-1.1.0.tar.gz](https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz)
+- [leane-py-1.1.0.tar.gz](https://leane.xerj.org/dist/leane-py-1.1.0.tar.gz)
+- [leane-rs-1.1.0.tar.gz](https://leane.xerj.org/dist/leane-rs-1.1.0.tar.gz)
+- [leane-go-1.1.0.tar.gz](https://leane.xerj.org/dist/leane-go-1.1.0.tar.gz)
+- [leane-examples-1.1.0.tar.gz](https://leane.xerj.org/dist/leane-examples-1.1.0.tar.gz)
 - [SHA256SUMS](https://leane.xerj.org/dist/SHA256SUMS)

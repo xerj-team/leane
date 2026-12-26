@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  encode, encodeTable, decode, parseStream, fromJson, toJson, fromJsonl,
+  encode, encodeTable, decode, parseStream, fromJson, toJson, toText, fromJsonl,
   fromCsv, fromTsv, fromYamlSimple, fromXmlSimple, schemaToLeanePrompt,
   formatPromptContract, toolCallToLeane, openaiToolResult,
   anthropicToolResult, httpNegotiate, mcpTextResult, sliceTruncationBenchmark,
@@ -128,4 +128,41 @@ test("HTTP negotiation, MCP adapter, and truncation resilience", () => {
   assert.equal(jBench[0].valid, false);
   assert.equal(lBench[0].valid, true);
   assert.ok(lBench[0].recoveredRecords > 0);
+});
+
+test("toText deterministically explains code, tables, schemas, tool calls, and audits", () => {
+  const wire = [
+    "mode batch | 2 hits",
+    "ctx src/auth/ : JWT verification",
+    "in src/auth/",
+    "ok jwt.rs:42-43 : fn #0.94",
+    " 42\tpub fn verify_jwt() {}",
+    " 43\tlet ok = true;",
+    'no "verify_ecdsa" : zero-hits',
+    "pitfall Never re-enable HS256",
+    "req jwt_valid : check jti blocklist | by test:jwt_revocation",
+    "flow refresh : rotate_token | sorry",
+  ].join("\n");
+  const txt = toText(wire);
+  assert.match(txt, /Mode: batch \| 2 hits/);
+  assert.match(txt, /src\/auth\/: JWT verification/);
+  assert.match(txt, /1\. src\/auth\/jwt\.rs \(lines 42-43, fn, score 0\.94\)/);
+  assert.match(txt, /42: pub fn verify_jwt\(\) \{\}/);
+  assert.match(txt, /No results for "verify_ecdsa" \(reason: zero-hits\)/);
+  assert.match(txt, /Never re-enable HS256/);
+  assert.match(txt, /Checks \(1 verified, 1 unproved\):/);
+  assert.match(txt, /Requirement "jwt_valid": check jti blocklist \[verified by test "jwt_revocation"\]/);
+  assert.match(txt, /Flow "refresh": rotate_token \[unproved \(sorry\)\]/);
+
+  const tblTxt = toText(fromCsv("id,region,status,p99_ms\nsvc_1,us-east,healthy,14\nsvc_2,us-east,healthy,17\nsvc_3,us-east,healthy,19\nsvc_4,eu-west,degraded,42\nsvc_5,eu-west,healthy,20\nsvc_6,eu-west,healthy,21"));
+  assert.match(tblTxt, /Rows \(6\):/);
+  assert.match(tblTxt, /1\. svc_1: region=us-east, status=healthy, p99_ms=14/);
+  assert.match(tblTxt, /4\. svc_4: region=eu-west, status=degraded, p99_ms=42/);
+
+  const callTxt = toText(toolCallToLeane({ id: "call_1", function: { name: "code_search", arguments: '{"query":"jwt","limit":4}' } }));
+  assert.match(callTxt, /Call tool "code_search" \(call_1\): query=jwt, limit=4/);
+
+  const schTxt = toText(schemaToLeanePrompt({ required: ["query"], properties: { query: { type: "string", description: "Search term" } } }, "code_search"));
+  assert.match(schTxt, /Mode: Tool schema for code_search/);
+  assert.match(schTxt, /Parameter "code_search\.query" \(string, required\): Search term/);
 });

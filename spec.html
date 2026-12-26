@@ -84,7 +84,7 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
       </div>
       <div class="spec-col">
         <h3>When to Use LEANE vs Keep JSON</h3>
-        <p>Use LEANE whenever an LLM consumes, edits, streams, or verifies code, search hits, MCP tool responses, tabular CSV/SQL rows, tool schemas, or prompt contracts. Keep JSON/binary for SPA browser forms or deep AST persistence without LLM tokens.</p>
+        <p>Use LEANE whenever an LLM consumes, edits, streams, or verifies code, search hits, MCP tool responses, tabular CSV/SQL rows, tool schemas, or prompt contracts. Convert wire frames deterministically into human readable explanations via <code>toText</code> (<code>leane2text</code> CLI) with zero LLM tokens.</p>
       </div>
     </div>
   </section>

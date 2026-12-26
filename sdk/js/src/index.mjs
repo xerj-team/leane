@@ -1,6 +1,6 @@
 /**
- * leane v1.0.0: Zero-dependency LEANE v1.0 encoder, streaming parser,
- * HTTP/MCP adapters, and multi-format converters (JSON, JSONL, CSV, YAML, OpenAPI Schema -> Prompt).
+ * leane v1.1.0: Zero-dependency LEANE v1.1 encoder, streaming parser, deterministic human-text explainer,
+ * HTTP/MCP adapters, and multi-format converters (JSON, JSONL, CSV, YAML, XML, OpenAPI Schema -> Prompt).
  * License: Apache-2.0
  */
 
@@ -492,6 +492,160 @@ export function toJson(wire) {
     ...(doc.modes.length ? { mode: doc.modes[doc.modes.length - 1] } : {}),
     ...(doc.errors.length ? { errors: doc.errors } : {}),
   };
+}
+
+function explainModeLabel(raw) {
+  const s = String(raw || "").trim();
+  if (s.startsWith("schema | ")) return `Tool schema for ${s.slice(9).trim()}`;
+  if (s.startsWith("tool_call | ")) return `Tool call for ${s.slice(12).trim()}`;
+  return s;
+}
+
+function explainWitnessLabel(witness) {
+  const w = String(witness || "").trim();
+  if (w === "sorry" || w === "by sorry") return "unproved (sorry)";
+  if (w === "by ast") return "verified by AST";
+  if (w === "by schema") return "verified by schema";
+  if (w === "by manual") return "manual check";
+  if (w.startsWith("by test:")) return `verified by test "${w.slice(8)}"`;
+  if (w.startsWith("by proof:")) return `verified by proof "${w.slice(9)}"`;
+  return w || "missing witness";
+}
+
+function cleanAuditPredicate(audit) {
+  let s = String(audit.body || "");
+  const colonIdx = s.indexOf(" : ");
+  if (colonIdx >= 0) s = s.slice(colonIdx + 3);
+  if (audit.witness) {
+    const escaped = audit.witness.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    s = s.replace(new RegExp(`(?:\\s*\\|\\s*)?${escaped}\\s*$`), "");
+  }
+  return s.trim();
+}
+
+/** Deterministically format any LEANE wire payload into structured human-readable plain text. */
+export function toText(wire, opts = {}) {
+  const src = String(wire ?? "");
+  if (!src.trim()) return "";
+
+  const doc = decode(src);
+  const rawLines = src.replace(/\r\n/g, "\n").split("\n");
+  const maxLines = typeof opts.maxLinesPerRecord === "number" && opts.maxLinesPerRecord > 0
+    ? opts.maxLinesPerRecord
+    : Infinity;
+  const sections = [];
+
+  if (doc.modes.length) {
+    sections.push(`Mode: ${doc.modes.map(explainModeLabel).join("; ")}`);
+  }
+  if (doc.ctx.length) {
+    sections.push("Context:\n" + doc.ctx.map(c => `  * ${c.prefix}: ${c.note}`).join("\n"));
+  }
+  if (doc.summaries.length) {
+    sections.push("Summary:\n" + doc.summaries.map(s => `  * ${s}`).join("\n"));
+  }
+
+  const rowRecs = doc.records.filter(r => r.kind === "row");
+  const itemRecs = doc.records.filter(r => r.kind !== "row");
+
+  if (rowRecs.length) {
+    const rowLines = rowRecs.map((r, i) => {
+      const entries = Object.entries(r.attrs || {});
+      if (!entries.length) return `  ${i + 1}. ${r.resolvedLoc}`;
+      const primaryEntry = entries.find(([, v]) => String(v) === r.resolvedLoc) || entries[0];
+      const [primaryKey, primaryVal] = primaryEntry;
+      const rest = entries.filter(([k]) => k !== primaryKey).map(([k, v]) => `${k}=${v}`).join(", ");
+      return `  ${i + 1}. ${primaryVal}${rest ? ": " + rest : ""}`;
+    });
+    sections.push(`Rows (${rowRecs.length}):\n${rowLines.join("\n")}`);
+  }
+
+  if (itemRecs.length) {
+    const itemLines = itemRecs.map((r, i) => {
+      const rawLine = rawLines[(r.line || 1) - 1] || "";
+      if (r.kind === "call") {
+        const fnName = r.resolvedLoc.startsWith("tool.") ? r.resolvedLoc.slice(5) : r.resolvedLoc;
+        const callId = r.attrs?.call_id;
+        const args = Object.entries(r.attrs || {}).filter(([k]) => k !== "call_id").map(([k, v]) => `${k}=${v}`);
+        const argTxt = args.length ? args.join(", ") : (r.note || "no arguments");
+        return `  ${i + 1}. Call tool "${fnName}"${callId ? ` (${callId})` : ""}: ${argTxt}`;
+      }
+
+      const reqMatch = rawLine.match(/^ok\s+\S+\s*:\s*([A-Za-z0-9_|]+)\s+(required|optional)\b/);
+      if (reqMatch) {
+        const [, ty, reqTag] = reqMatch;
+        return `  ${i + 1}. Parameter "${r.resolvedLoc}" (${ty}, ${reqTag})${r.note ? `: ${r.note}` : ""}`;
+      }
+
+      const quals = [];
+      let displayLoc = r.resolvedLoc;
+      const rangeMatch = rawLine.match(/^ok\s+\S+:(\d+-\d+)\b/);
+      if (rangeMatch) {
+        if (displayLoc.endsWith(`:${rangeMatch[1]}`)) {
+          displayLoc = displayLoc.slice(0, -(rangeMatch[1].length + 1));
+        }
+        quals.push(`lines ${rangeMatch[1]}`);
+      } else if (r.lines?.length) {
+        quals.push(r.lines.length === 1 ? `line ${r.lines[0]}` : `lines ${r.lines.join(", ")}`);
+      } else if (r.lineSpec) quals.push(`ref ${r.lineSpec}`);
+      if (r.kind) quals.push(r.kind);
+      if (r.score !== undefined) quals.push(`score ${r.score}`);
+      if (r.flags?.includes("weak")) quals.push("low relevance / partial");
+      for (const f of r.flags || []) if (f !== "weak") quals.push(f);
+
+      let line = `  ${i + 1}. ${displayLoc}${quals.length ? ` (${quals.join(", ")})` : ""}`;
+      if (r.note) line += `: ${r.note}`;
+
+      if (r.passage?.length) {
+        const shown = r.passage.slice(0, maxLines);
+        const body = shown.map(ln => {
+          const lm = ln.match(/^(\d+)\t(.*)$/);
+          return lm ? `     ${lm[1]}: ${lm[2]}` : `     ${ln}`;
+        });
+        if (r.passage.length > maxLines) {
+          body.push(`     ... (+${r.passage.length - maxLines} more lines)`);
+        }
+        line += "\n" + body.join("\n");
+      }
+      return line;
+    });
+    sections.push(`Items (${itemRecs.length}):\n${itemLines.join("\n")}`);
+  }
+
+  if (doc.abstentions.length) {
+    sections.push(
+      "Abstentions:\n" +
+      doc.abstentions.map(a => `  * No results for "${a.query}" (reason: ${a.reason})`).join("\n")
+    );
+  }
+
+  if (doc.warnings.length) {
+    sections.push(
+      "Warnings & Constraints:\n" +
+      doc.warnings.map(w => {
+        const prefix = w.path ? `Warning on ${w.path}: ` : "";
+        return `  * ${prefix}${w.reason}${w.fix ? ` (fix: ${w.fix})` : ""}`;
+      }).join("\n")
+    );
+  }
+
+  if (doc.audits.length) {
+    const labelMap = { req: "Requirement", inv: "Invariant", flow: "Flow" };
+    const verified = doc.audits.filter(a => !a.sorry).length;
+    const unproved = doc.audits.length - verified;
+    const lines = doc.audits.map(a => {
+      const kindLbl = labelMap[a.kind] || a.kind;
+      const pred = cleanAuditPredicate(a);
+      return `  * ${kindLbl} "${a.name}"${pred ? `: ${pred}` : ""} [${explainWitnessLabel(a.witness)}]`;
+    });
+    sections.push(`Checks (${verified} verified, ${unproved} unproved):\n${lines.join("\n")}`);
+  }
+
+  if (doc.errors.length) {
+    sections.push("Parse Errors:\n" + doc.errors.map(e => `  * ${e}`).join("\n"));
+  }
+
+  return sections.join("\n\n");
 }
 
 export function fromJsonl(jsonl, opts = {}) {

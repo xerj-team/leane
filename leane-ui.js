@@ -161,6 +161,24 @@
         }).join('<span class="tk-jpunc">' + (sep === "\t" ? "\t" : ",") + "</span>");
       }).join("\n");
     }
+    if (l === "txt" || l === "text") {
+      return String(text || "").split("\n").map(function (ln) {
+        if (!ln) return "";
+        if (/^(Mode:|Context:|Summary:|Rows \(|Items \(|Abstentions:|Warnings & Constraints:|Checks \(|Parse Errors:)/.test(ln)) {
+          return '<span class="tk-jkey">' + escHtml(ln) + "</span>";
+        }
+        var formatted = escHtml(ln)
+          .replace(/(\[verified by [^\]]+\]|\[manual check\])/g, '<span class="tk-witness-ok">$1</span>')
+          .replace(/(\[unproved \(sorry\)\]|\[missing witness\])/g, '<span class="tk-witness-sorry">$1</span>');
+        if (/^\s{2}\d+\.\s+/.test(ln)) {
+          return formatted.replace(/^(\s*\d+\.\s+)([^(:]+)(.*)$/, '$1<span class="tk-loc">$2</span>$3');
+        }
+        if (/^\s{5}\d+:\s+/.test(ln)) {
+          return formatted.replace(/^(\s*\d+: )([\s\S]*)$/, '<span class="tk-lnum">$1</span><span class="tk-passage">$2</span>');
+        }
+        return formatted;
+      }).join("\n");
+    }
     var src = String(text || ""), out = "", i = 0;
     var re = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)|(\/\/[^\n]*|#[^\n]*)|\b(import|from|export|const|let|var|async|await|function|return|def|class|fn|use|pub|mut|impl|struct|func|package|if|else|for|while|in|assert|type|interface|true|false|null|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/g;
     var m;

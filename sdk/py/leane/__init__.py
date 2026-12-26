@@ -21,6 +21,7 @@ from .converters import (
     schema_to_prompt,
     slice_truncation_benchmark,
     to_json,
+    to_text,
     tool_call_to_leane,
 )
 from .adapters import (
@@ -43,6 +44,7 @@ __all__ = [
     "weak",
     "from_json",
     "to_json",
+    "to_text",
     "from_jsonl",
     "from_csv",
     "from_tsv",
@@ -59,4 +61,4 @@ __all__ = [
     "anthropic_tool_result",
     "starlette_or_json_response",
 ]
-__version__ = "1.0.0"
+__version__ = "1.1.0"

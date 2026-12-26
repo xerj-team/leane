@@ -1,4 +1,4 @@
-use leane::{decode, encode, from_csv, prefers_leane, prompt_contract, Record};
+use leane::{decode, encode, from_csv, prefers_leane, prompt_contract, to_text, Record};
 
 #[test]
 fn round_trip_and_weak_quartering() {
@@ -55,4 +55,37 @@ fn csv_http_and_prompt_contract() {
         &[("src/lib.rs", "pub fn f() {}")],
     );
     assert!(prompt.contains("req task : Fix verify()"));
+}
+
+#[test]
+fn to_text_human_readable() {
+    let wire = [
+        "mode batch | 2 hits",
+        "ctx src/auth/ : JWT verification",
+        "in src/auth/",
+        "ok jwt.rs:42-43 : fn #0.94",
+        " 42\tpub fn verify_jwt() {}",
+        " 43\tlet ok = true;",
+        "no \"verify_ecdsa\" : zero-hits",
+        "pitfall Never re-enable HS256",
+        "req jwt_valid : check jti blocklist | by test:jwt_revocation",
+        "flow refresh : rotate_token | sorry",
+    ]
+    .join("\n");
+    let txt = to_text(&wire);
+    assert!(txt.contains("Mode: batch | 2 hits"), "{txt}");
+    assert!(txt.contains("src/auth/: JWT verification"), "{txt}");
+    assert!(txt.contains("1. src/auth/jwt.rs (lines 42-43, fn, score 0.94)"), "{txt}");
+    assert!(txt.contains("42: pub fn verify_jwt() {}"), "{txt}");
+    assert!(txt.contains("No results for \"verify_ecdsa\" (reason: zero-hits)"), "{txt}");
+    assert!(txt.contains("Never re-enable HS256"), "{txt}");
+    assert!(txt.contains("Checks (1 verified, 1 unproved):"), "{txt}");
+    assert!(txt.contains("Requirement \"jwt_valid\": check jti blocklist [verified by test \"jwt_revocation\"]"), "{txt}");
+    assert!(txt.contains("Flow \"refresh\": rotate_token [unproved (sorry)]"), "{txt}");
+
+    let csv_wire = from_csv("id,region,status,p99_ms\nsvc_1,us-east,healthy,14\nsvc_2,us-east,healthy,17\nsvc_3,us-east,healthy,19\nsvc_4,eu-west,degraded,42\nsvc_5,eu-west,healthy,20\nsvc_6,eu-west,healthy,21");
+    let tbl_txt = to_text(&csv_wire);
+    assert!(tbl_txt.contains("Rows (6):"), "{tbl_txt}");
+    assert!(tbl_txt.contains("1. svc_1: region=us-east, status=healthy, p99_ms=14"), "{tbl_txt}");
+    assert!(tbl_txt.contains("4. svc_4: region=eu-west, status=degraded, p99_ms=42"), "{tbl_txt}");
 }

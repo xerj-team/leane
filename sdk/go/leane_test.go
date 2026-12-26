@@ -23,3 +23,26 @@ func TestEncodeAndDecode(t *testing.T) {
 		t.Fatalf("unexpected resolved loc: %s", doc.Records[0].ResolvedLoc)
 	}
 }
+
+func TestToText(t *testing.T) {
+	wire := strings.Join([]string{
+		"mode batch | 1 hit",
+		"ctx svc/auth/ : JWT verification",
+		"in svc/auth/",
+		"ok jwt.go:12,34 : fn #9.50",
+		" 12\tfunc Verify() bool { return true }",
+		"req jwt_valid : enforce exp | by test:jwt_exp",
+	}, "\n")
+	txt := ToText(wire)
+	for _, want := range []string{
+		"Mode: batch | 1 hit",
+		"svc/auth/: JWT verification",
+		"1. svc/auth/jwt.go",
+		"12: func Verify() bool { return true }",
+		`Requirement "jwt_valid": enforce exp [verified by test "jwt_exp"]`,
+	} {
+		if !strings.Contains(txt, want) {
+			t.Fatalf("expected %q in ToText output:\n%s", want, txt)
+		}
+	}
+}

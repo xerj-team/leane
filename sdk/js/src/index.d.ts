@@ -58,10 +58,15 @@ export function encodeTable(rows: Array<Record<string, unknown>>, opts?: EncodeO
   noPartitionFactoring?: boolean;
   omitMode?: boolean;
 }): string;
+export interface ToTextOptions {
+  maxLinesPerRecord?: number;
+}
+
 export function decode(wire: string): LeaneDocument;
 export function parseStream(chunks: AsyncIterable<string> | Iterable<string>): AsyncGenerator<{ kind: string; raw: string; resolvedLoc?: string }>;
 export function fromJson(input: string | unknown, opts?: EncodeOptions): string;
 export function toJson(wire: string): unknown;
+export function toText(wire: string, opts?: ToTextOptions): string;
 export function fromJsonl(jsonl: string, opts?: EncodeOptions): string;
 export function fromCsv(csv: string, opts?: EncodeOptions & { idCol?: string }): string;
 export function fromTsv(tsv: string, opts?: EncodeOptions): string;

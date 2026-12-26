@@ -1,10 +1,10 @@
 [package]
 name = "leane"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 authors = ["XERJ Team <team@xerj.org>"]
 license = "Apache-2.0"
-description = "Zero-dependency LeanE (Extended Lean) wire protocol and AI prompt encoder, streaming parser, CSV converter, and HTTP negotiator."
+description = "Zero-dependency LeanE (Extended Lean) wire protocol and AI prompt encoder, streaming parser, deterministic to_text explainer, CSV converter, and HTTP negotiator."
 readme = "README.md"
 homepage = "https://leane.xerj.org/"
 documentation = "https://leane.xerj.org/spec"

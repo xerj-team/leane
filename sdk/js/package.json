@@ -1,7 +1,7 @@
 {
   "name": "@xerj/leane",
-  "version": "1.0.0",
-  "description": "Zero-dependency LeanE (Extended Lean) encoder, streaming parser, HTTP/MCP adapters, and JSON/JSONL/CSV/YAML/XML/OpenAPI converters.",
+  "version": "1.1.0",
+  "description": "Zero-dependency LeanE (Extended Lean) encoder, streaming parser, deterministic toText explainer, HTTP/MCP adapters, and JSON/JSONL/CSV/YAML/XML/OpenAPI converters.",
   "author": "XERJ Team <team@xerj.org>",
   "license": "Apache-2.0",
   "homepage": "https://leane.xerj.org/",

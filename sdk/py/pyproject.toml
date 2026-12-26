@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "leane"
-version = "1.0.0"
-description = "Zero-dependency LeanE (Extended Lean) AI data protocol, streaming parser, FastAPI/MCP/OpenAI/Anthropic adapters, and converters."
+version = "1.1.0"
+description = "Zero-dependency LeanE (Extended Lean) AI data protocol, streaming parser, deterministic to_text explainer, FastAPI/MCP/OpenAI/Anthropic adapters, and converters."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

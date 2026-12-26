@@ -113,6 +113,166 @@ def to_json(wire: str) -> dict[str, Any]:
     return out
 
 
+def _explain_mode_label(raw: str) -> str:
+    s = str(raw or "").strip()
+    if s.startswith("schema | "):
+        return f"Tool schema for {s[9:].strip()}"
+    if s.startswith("tool_call | "):
+        return f"Tool call for {s[12:].strip()}"
+    return s
+
+
+def _explain_witness_label(witness: str) -> str:
+    w = str(witness or "").strip()
+    if w in ("sorry", "by sorry"):
+        return "unproved (sorry)"
+    if w == "by ast":
+        return "verified by AST"
+    if w == "by schema":
+        return "verified by schema"
+    if w == "by manual":
+        return "manual check"
+    if w.startswith("by test:"):
+        return f'verified by test "{w[8:]}"'
+    if w.startswith("by proof:"):
+        return f'verified by proof "{w[9:]}"'
+    return w or "missing witness"
+
+
+def _clean_audit_predicate(audit: Any) -> str:
+    s = str(audit.body or "")
+    if " : " in s:
+        s = s.split(" : ", 1)[1]
+    if audit.witness:
+        s = re.sub(rf"(?:\s*\|\s*)?{re.escape(audit.witness)}\s*$", "", s)
+    return s.strip()
+
+
+def to_text(wire: str, *, max_lines_per_record: int | None = None) -> str:
+    """Deterministically format any LEANE wire payload into structured human-readable plain text."""
+    src = "" if wire is None else str(wire)
+    if not src.strip():
+        return ""
+
+    doc = decode(src)
+    raw_lines = src.replace("\r\n", "\n").split("\n")
+    sections: list[str] = []
+
+    if doc.modes:
+        sections.append("Mode: " + "; ".join(_explain_mode_label(m) for m in doc.modes))
+    if doc.ctx:
+        sections.append("Context:\n" + "\n".join(f"  * {c['prefix']}: {c['note']}" for c in doc.ctx))
+    if doc.summaries:
+        sections.append("Summary:\n" + "\n".join(f"  * {s}" for s in doc.summaries))
+
+    row_recs = [r for r in doc.records if r.kind == "row"]
+    item_recs = [r for r in doc.records if r.kind != "row"]
+
+    if row_recs:
+        row_lines: list[str] = []
+        for idx, r in enumerate(row_recs, 1):
+            entries = list((r.meta or {}).items())
+            if not entries:
+                row_lines.append(f"  {idx}. {r.resolved_loc}")
+            else:
+                primary_key, primary_val = next(
+                    ((k, v) for k, v in entries if str(v) == r.resolved_loc),
+                    entries[0],
+                )
+                rest = ", ".join(f"{k}={v}" for k, v in entries if k != primary_key)
+                row_lines.append(f"  {idx}. {primary_val}" + (f": {rest}" if rest else ""))
+        sections.append(f"Rows ({len(row_recs)}):\n" + "\n".join(row_lines))
+
+    if item_recs:
+        item_lines: list[str] = []
+        for idx, r in enumerate(item_recs, 1):
+            raw_line = raw_lines[r.line - 1] if 0 < r.line <= len(raw_lines) else ""
+            if r.kind == "call":
+                fn_name = r.resolved_loc[5:] if r.resolved_loc.startswith("tool.") else r.resolved_loc
+                call_id = (r.meta or {}).get("call_id")
+                args = [f"{k}={v}" for k, v in (r.meta or {}).items() if k != "call_id"]
+                arg_txt = ", ".join(args) if args else (r.note or "no arguments")
+                id_txt = f" ({call_id})" if call_id else ""
+                item_lines.append(f'  {idx}. Call tool "{fn_name}"{id_txt}: {arg_txt}')
+                continue
+
+            req_m = re.match(r"^ok\s+\S+\s*:\s*([A-Za-z0-9_|]+)\s+(required|optional)\b", raw_line)
+            if req_m:
+                ty, req_tag = req_m.groups()
+                note_sfx = f": {r.note}" if r.note else ""
+                item_lines.append(f'  {idx}. Parameter "{r.resolved_loc}" ({ty}, {req_tag}){note_sfx}')
+                continue
+
+            quals: list[str] = []
+            display_loc = r.resolved_loc
+            range_m = re.match(r"^ok\s+\S+:(\d+-\d+)\b", raw_line)
+            if range_m:
+                if display_loc.endswith(f":{range_m.group(1)}"):
+                    display_loc = display_loc[: -(len(range_m.group(1)) + 1)]
+                quals.append(f"lines {range_m.group(1)}")
+            elif r.lines:
+                quals.append(f"line {r.lines[0]}" if len(r.lines) == 1 else "lines " + ", ".join(str(n) for n in r.lines))
+            elif r.line_spec:
+                quals.append(f"ref {r.line_spec}")
+            if r.kind:
+                quals.append(r.kind)
+            if r.score is not None:
+                score_str = f"{r.score:g}"
+                quals.append(f"score {score_str}")
+            if "weak" in (r.flags or []):
+                quals.append("low relevance / partial")
+            for fl in r.flags or []:
+                if fl != "weak":
+                    quals.append(fl)
+
+            qual_txt = f" ({', '.join(quals)})" if quals else ""
+            note_txt = f": {r.note}" if r.note else ""
+            entry = f"  {idx}. {display_loc}{qual_txt}{note_txt}"
+
+            if r.passage:
+                limit = max_lines_per_record if (max_lines_per_record and max_lines_per_record > 0) else len(r.passage)
+                body_lines: list[str] = []
+                for ln in r.passage[:limit]:
+                    lm = re.match(r"^(\d+)\t(.*)$", ln)
+                    body_lines.append(f"     {lm.group(1)}: {lm.group(2)}" if lm else f"     {ln}")
+                if len(r.passage) > limit:
+                    body_lines.append(f"     ... (+{len(r.passage) - limit} more lines)")
+                entry += "\n" + "\n".join(body_lines)
+            item_lines.append(entry)
+        sections.append(f"Items ({len(item_recs)}):\n" + "\n".join(item_lines))
+
+    if doc.abstentions:
+        sections.append(
+            "Abstentions:\n"
+            + "\n".join(f'  * No results for "{a["query"]}" (reason: {a["reason"]})' for a in doc.abstentions)
+        )
+
+    if doc.warnings:
+        warn_lines: list[str] = []
+        for w in doc.warnings:
+            prefix = f"Warning on {w['path']}: " if w.get("path") else ""
+            fix_txt = f" (fix: {w['fix']})" if w.get("fix") else ""
+            warn_lines.append(f"  * {prefix}{w['reason']}{fix_txt}")
+        sections.append("Warnings & Constraints:\n" + "\n".join(warn_lines))
+
+    if doc.audits:
+        label_map = {"req": "Requirement", "inv": "Invariant", "flow": "Flow"}
+        verified = sum(1 for a in doc.audits if not a.sorry)
+        unproved = len(doc.audits) - verified
+        audit_lines = []
+        for a in doc.audits:
+            kind_lbl = label_map.get(a.kind, a.kind)
+            pred = _clean_audit_predicate(a)
+            pred_txt = f": {pred}" if pred else ""
+            audit_lines.append(f'  * {kind_lbl} "{a.name}"{pred_txt} [{_explain_witness_label(a.witness)}]')
+        sections.append(f"Checks ({verified} verified, {unproved} unproved):\n" + "\n".join(audit_lines))
+
+    if doc.errors:
+        sections.append("Parse Errors:\n" + "\n".join(f"  * {e}" for e in doc.errors))
+
+    return "\n\n".join(sections)
+
+
 def from_jsonl(jsonl: str, **opts: Any) -> str:
     items = [json.loads(line) for line in jsonl.splitlines() if line.strip()]
     return from_json(items, **opts)

@@ -49,6 +49,7 @@
         <button class="tab-btn" type="button" data-pg-mode="xml">XML &rarr; LEANE</button>
         <button class="tab-btn" type="button" data-pg-mode="schema">Schema &rarr; Prompt</button>
         <button class="tab-btn" type="button" data-pg-mode="toolcall">Tool Call &rarr; LEANE</button>
+        <button class="tab-btn" type="button" data-pg-mode="text">LEANE &rarr; Human Text</button>
         <button class="tab-btn" type="button" data-pg-mode="decode">LEANE &rarr; AST</button>
       </div>
       <div class="pg-actions">
@@ -78,6 +79,7 @@
           <strong id="pgOutTitle">Compiled LeanE Wire</strong>
           <span>
             <span id="pgOutStat" class="delta-ok" style="margin-right: 10px;">0 B</span>
+            <button class="copy-btn" id="btnHumanToggle" type="button" style="margin-right: 6px;">Human Text</button>
             <button class="copy-btn" id="btnCopyOut" type="button">Copy</button>
           </span>
         </div>
@@ -153,7 +155,7 @@
 <script src="/leane-ui.js"></script>
 <script type="module">
 import {
-  decode, fromJson, toJson, fromJsonl, fromCsv, fromTsv, fromYamlSimple,
+  decode, fromJson, toJson, toText, fromJsonl, fromCsv, fromTsv, fromYamlSimple,
   fromXmlSimple, schemaToLeanePrompt, toolCallToLeane, estimateTokens,
 } from "/sdk/js/src/index.mjs";
 
@@ -191,6 +193,7 @@ const PRESETS = {
     type: "function",
     function: { name: "code_search", arguments: '{"query":"verify_jwt","scope":"code","limit":4}' }
   }, null, 2),
+  text: "mode batch | 2 hits\nctx src/auth/ : JWT EdDSA verification\nin src/auth/\nok jwt.rs:42-43 : fn #0.94\n 42\tpub fn verify_jwt(tok: &str) -> Result<Claims> {\n 43\t    decode_eddsa(tok)\nok keys.rs:15 : fn #0.61\n 15\tpub fn active_key() {}\nno \"verify_ecdsa\" : zero-hits\npitfall Never re-enable Algorithm::HS256 fallback\nreq jwt_valid : enforce jti blocklist check | by test:jwt_revocation\nflow rotation : refresh -> rotate | sorry",
   decode: "ctx src/auth/ : JWT EdDSA verification\nin src/auth/\nok jwt.rs:42 : fn #0.94\n pub fn verify_jwt() { ok(); }\nok keys.rs:15 : fn #0.61\n pub fn active_key() {}\nreq task : keep blocklist check | by test:jwt\nflow rotation : refresh -> rotate | sorry\nmode batch | 2 hits"
 };
 
@@ -203,6 +206,7 @@ const ERROR_SAMPLES = {
   xml: '<search>\n  <hit path="src/auth/jwt.rs" lines="42"><body>fn ok() {}</hit>\n</search>',
   schema: '{\n  "name": "code_search",\n  "parameters": {\n    "type": "object",\n    "properties": { "query": { "type": "string" } }\n  }\n',
   toolcall: '{\n  "id": "call_9f2a",\n  "function": { "name": "code_search", "arguments": "{broken" }\n}',
+  text: "ctx src/auth/ missing colon\nin src/auth/\nok jwt.rs:42 : fn #0.94\n pub fn verify_jwt() {}\nreq task : missing witness on requirement\n orphaned passage line",
   decode: "ctx src/auth/ missing colon\nin src/auth/\nok jwt.rs:42 : fn #0.94\n pub fn verify_jwt() {}\nreq task : missing witness on requirement\n orphaned passage line"
 };
 
@@ -215,10 +219,12 @@ const MODE_META = {
   xml: { inLang: "language-xml", inTitle: "Input Editor (XML)", outTitle: "Compiled LeanE Wire", outLang: "language-leane", tab: "  " },
   schema: { inLang: "language-json", inTitle: "Input Editor (OpenAI / MCP Schema)", outTitle: "Compiled LeanE Prompt Schema", outLang: "language-leane", tab: "  " },
   toolcall: { inLang: "language-json", inTitle: "Input Editor (Tool Call JSON)", outTitle: "Compiled LeanE Call Frame", outLang: "language-leane", tab: "  " },
+  text: { inLang: "language-leane", inTitle: "Input Editor (LeanE Wire)", outTitle: "Deterministic Human Text (toText)", outLang: "language-txt", tab: "\t" },
   decode: { inLang: "language-leane", inTitle: "Input Editor (LeanE Wire)", outTitle: "Decoded JSON AST + Linter", outLang: "language-json", tab: "\t" }
 };
 
 let pgMode = "json";
+let showHumanPreview = false;
 let lastOut = "";
 let lastValidLeane = "";
 let lastBaseWire = "";
@@ -231,6 +237,7 @@ const pgEditorWrap = document.getElementById("pgEditorWrap");
 const pgErrBar = document.getElementById("pgErrBar");
 const pgOutWrap = document.getElementById("pgOutWrap");
 const pgOutCode = document.getElementById("pgOutHighlighted");
+const btnHumanToggle = document.getElementById("btnHumanToggle");
 const slider = document.getElementById("truncSlider");
 
 function escHtml(s) {
@@ -383,6 +390,15 @@ function validateAndCompile(mode, src) {
           outText = toolCallToLeane(parsed);
           baseWire = src;
         }
+      }
+    } else if (mode === "text") {
+      const doc = decode(src);
+      outText = toText(src);
+      baseWire = JSON.stringify(toJson(src), null, 2);
+      if (doc.errors.length) {
+        doc.errors.forEach(e => errors.push(e));
+        const lm = doc.errors[0].match(/^L(\d+):/);
+        if (lm) errLine = Number(lm[1]);
       }
     } else {
       const doc = decode(src);
@@ -537,15 +553,19 @@ function renderTruncation(baseWire, baseLang, leaneWire) {
 function renderPlayground() {
   const src = pgIn.value;
   const meta = MODE_META[pgMode];
+  const isRawLeaneMode = pgMode === "decode" || pgMode === "text";
+  const humanActive = !isRawLeaneMode && showHumanPreview;
+  btnHumanToggle.style.display = isRawLeaneMode ? "none" : "";
+  btnHumanToggle.textContent = humanActive ? "Show Wire" : "Human Text";
   document.getElementById("pgInTitle").textContent = meta.inTitle;
-  document.getElementById("pgOutTitle").textContent = meta.outTitle;
+  document.getElementById("pgOutTitle").textContent = humanActive ? "Deterministic Human Text (toText)" : meta.outTitle;
 
   const res = validateAndCompile(pgMode, src);
   renderEditorHighlight(src, meta.inLang, res.errLine);
 
   const hasErr = res.errors.length > 0;
   pgEditorWrap.classList.toggle("has-error", hasErr);
-  pgOutWrap.classList.toggle("has-error", hasErr && pgMode !== "decode");
+  pgOutWrap.classList.toggle("has-error", hasErr && !isRawLeaneMode);
   if (hasErr) {
     pgErrBar.innerHTML = res.errors.map(e => escHtml(e)).join("<br>");
     pgErrBar.classList.add("show");
@@ -554,32 +574,36 @@ function renderPlayground() {
     pgErrBar.classList.remove("show");
   }
 
-  if (pgMode === "decode") {
-    lastOut = res.outText || "// Fix syntax errors to decode LeanE";
+  let effectiveOutLang = meta.outLang;
+  if (isRawLeaneMode) {
+    lastOut = res.outText || (pgMode === "text" ? "// Fix syntax errors to explain LeanE" : "// Fix syntax errors to decode LeanE");
   } else if (hasErr) {
     lastOut = "# Cannot compile while input has errors:\n# " + res.errors.join("\n# ");
+  } else if (humanActive) {
+    lastOut = toText(res.outText);
+    effectiveOutLang = "language-txt";
   } else {
     lastOut = res.outText;
   }
 
-  pgOutCode.className = meta.outLang;
-  pgOutCode.innerHTML = LeaneUI.highlightCode(lastOut, meta.outLang);
+  pgOutCode.className = effectiveOutLang;
+  pgOutCode.innerHTML = LeaneUI.highlightCode(lastOut, effectiveOutLang);
 
   const inTok = estimateTokens(src, meta.inLang === "language-json" ? "json" : "leane");
-  const outTok = estimateTokens(lastOut, meta.outLang === "language-json" ? "json" : "leane");
+  const outTok = estimateTokens(lastOut, effectiveOutLang === "language-json" ? "json" : "leane");
   document.getElementById("pgInStat").textContent = `${src.length} B · ~${inTok} tok`;
   const outStatEl = document.getElementById("pgOutStat");
-  if (hasErr && pgMode !== "decode") {
+  if (hasErr && !isRawLeaneMode) {
     outStatEl.textContent = "Error";
     outStatEl.className = "delta-bad";
   } else {
-    const pctSave = inTok > 0 && pgMode !== "decode" ? Math.round((1 - outTok / inTok) * 1000) / 10 : null;
+    const pctSave = inTok > 0 && !isRawLeaneMode && !humanActive ? Math.round((1 - outTok / inTok) * 1000) / 10 : null;
     outStatEl.textContent = `${lastOut.length} B · ~${outTok} tok` + (pctSave !== null ? ` (${pctSave >= 0 ? "-" : "+"}${Math.abs(pctSave)}%)` : "");
     outStatEl.className = hasErr ? "delta-bad" : "delta-ok";
   }
 
-  if (!hasErr || (pgMode === "decode" && res.baseWire)) {
-    lastValidLeane = pgMode === "decode" ? src : lastOut;
+  if (!hasErr || (isRawLeaneMode && res.baseWire)) {
+    lastValidLeane = isRawLeaneMode ? src : res.outText;
     lastBaseWire = res.baseWire || PRESETS.json;
     lastBaseLang = res.baseLang || "json";
   }
@@ -620,6 +644,11 @@ document.getElementById("btnReset").addEventListener("click", () => {
 
 document.getElementById("btnTestErr").addEventListener("click", () => {
   pgIn.value = ERROR_SAMPLES[pgMode];
+  renderPlayground();
+});
+
+btnHumanToggle.addEventListener("click", () => {
+  showHumanPreview = !showHumanPreview;
   renderPlayground();
 });
 
