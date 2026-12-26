@@ -1,0 +1,533 @@
+/**
+ * leane v1.0.0 — Zero-dependency LEANE v1.0 encoder, streaming parser,
+ * HTTP/MCP adapters, and multi-format converters (JSON, JSONL, CSV, YAML, OpenAPI Schema -> Prompt).
+ * License: Apache-2.0
+ */
+
+const RESERVED_KEYS = new Set([
+  "path", "file", "doc", "table", "id", "name",
+  "line", "lines", "page", "kind", "type", "level",
+  "score", "weak", "archived", "truncated", "cached",
+  "flags", "content", "snippet", "text", "output", "msg", "body", "note",
+]);
+
+function stripCtrl(s) {
+  return String(s ?? "").replace(/[\x00-\x1f\x7f]+/g, " ").trim();
+}
+
+function splitDir(loc) {
+  const s = String(loc || "");
+  const idx = s.lastIndexOf("/");
+  return idx > 0 ? s.slice(0, idx + 1) : "";
+}
+
+function parseLinesSpec(spec) {
+  if (!spec) return [];
+  const nums = [];
+  for (const part of String(spec).split(",")) {
+    const clean = part.trim().replace(/^p/i, "");
+    const n = Number(clean);
+    if (Number.isInteger(n) && n >= 0) nums.push(n);
+  }
+  return nums;
+}
+
+export function encode(records, opts = {}) {
+  const items = Array.isArray(records) ? records : [];
+  if (!items.length) {
+    const q = stripCtrl(opts.query ?? "query").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+    const reason = stripCtrl(opts.reason ?? "zero-hits") || "zero-hits";
+    const lines = [`no "${q}" : ${reason}`];
+    if (opts.weakNote) {
+      lines.push(`weak ${stripCtrl(opts.weakNote)}${opts.fixCmd ? " | fix: " + stripCtrl(opts.fixCmd) : ""}`);
+    }
+    if (opts.mode) lines.push(`mode ${stripCtrl(opts.mode)}`);
+    return lines.join("\n");
+  }
+
+  const out = [];
+  if (opts.ctx && typeof opts.ctx === "object") {
+    const seen = new Set();
+    for (const [k, v] of Object.entries(opts.ctx)) {
+      const dir = k.endsWith("/") ? k : `${k}/`;
+      if (seen.has(dir)) continue;
+      seen.add(dir);
+      out.push(`ctx ${stripCtrl(dir)} : ${stripCtrl(v).slice(0, 200)}`);
+    }
+  }
+
+  const scored = items.map(r => (typeof r.score === "number" ? r.score : null)).filter(v => v !== null);
+  const topScore = scored.length ? Math.max(...scored) : 1;
+  const dirs = items.map(r => splitDir(r.loc));
+  let activeDir = "";
+
+  for (let i = 0; i < items.length; i++) {
+    const r = items[i];
+    const d = opts.noNamespaceFactoring ? "" : dirs[i];
+    const nextSame = i + 1 < dirs.length && dirs[i + 1] === d;
+    const prevSame = i > 0 && dirs[i - 1] === d;
+    if (d && d.length >= 3 && d !== activeDir && (nextSame || prevSame)) {
+      out.push(`in ${d}`);
+      activeDir = d;
+    } else if (!d && activeDir) {
+      out.push("in .");
+      activeDir = "";
+    }
+
+    let loc = String(r.loc || `item_${i + 1}`);
+    if (activeDir && loc.startsWith(activeDir)) loc = loc.slice(activeDir.length);
+    if (r.lines?.length) loc += `:${r.lines.join(",")}`;
+
+    const isWeak = Boolean(r.weak || (typeof r.score === "number" && topScore > 0 && r.score < 0.5 * topScore));
+    const flagSet = new Set(Array.isArray(r.flags) ? r.flags : []);
+    if (isWeak) flagSet.add("weak");
+
+    let hdr = `ok ${loc}`;
+    if (r.kind) hdr += ` : ${stripCtrl(r.kind)}`;
+    if (typeof r.score === "number") hdr += ` #${Number(r.score.toFixed(4))}`;
+    for (const f of flagSet) hdr += ` ${stripCtrl(f)}`;
+
+    const noteBits = [];
+    if (r.meta && typeof r.meta === "object") {
+      for (const [mk, mv] of Object.entries(r.meta)) {
+        if (mv !== undefined && mv !== null && mv !== "") {
+          noteBits.push(`${stripCtrl(mk)}=${stripCtrl(mv)}`);
+        }
+      }
+    }
+    if (r.note) noteBits.push(stripCtrl(r.note));
+    if (noteBits.length) hdr += ` | ${noteBits.join(" ")}`;
+    out.push(hdr);
+
+    const rawBody = typeof r.text === "string" ? r.text : (typeof r.body === "string" ? r.body : null);
+    if (rawBody !== null && rawBody.length > 0) {
+      const rawLines = rawBody.replace(/\r\n/g, "\n").split("\n");
+      const cap = isWeak ? Math.max(1, Math.ceil(rawLines.length / 4)) : rawLines.length;
+      for (let j = 0; j < cap; j++) out.push(" " + rawLines[j]);
+    }
+  }
+
+  if (opts.weakNote) {
+    out.push(`weak ${stripCtrl(opts.weakNote)}${opts.fixCmd ? " | fix: " + stripCtrl(opts.fixCmd) : ""}`);
+  }
+  if (opts.mode) out.push(`mode ${stripCtrl(opts.mode)}`);
+  return out.join("\n");
+}
+
+export function decode(wire) {
+  const doc = { ctx: [], records: [], abstentions: [], warnings: [], modes: [], audits: [], errors: [] };
+  let activeDir = "";
+  let current = null;
+  const rawLines = String(wire ?? "").replace(/\r\n/g, "\n").split("\n");
+
+  for (let idx = 0; idx < rawLines.length; idx++) {
+    const raw = rawLines[idx];
+    const lineNo = idx + 1;
+    if (raw === "") continue;
+
+    if (raw[0] === " ") {
+      if (!current) {
+        doc.errors.push(`L${lineNo}: verbatim passage line without preceding 'ok' frame`);
+        continue;
+      }
+      current.passage.push(raw.slice(1));
+      continue;
+    }
+
+    current = null;
+    if (raw.startsWith("ctx ")) {
+      const sep = raw.indexOf(" : ", 4);
+      if (sep < 0) doc.errors.push(`L${lineNo}: malformed ctx line`);
+      else doc.ctx.push({ prefix: raw.slice(4, sep), note: raw.slice(sep + 3), line: lineNo });
+    } else if (raw.startsWith("in ")) {
+      const dir = raw.slice(3).trim();
+      activeDir = dir === "." ? "" : (dir.endsWith("/") ? dir : `${dir}/`);
+    } else if (raw.startsWith("ok ")) {
+      let body = raw.slice(3);
+      let note;
+      const bar = body.indexOf(" | ");
+      if (bar >= 0) {
+        note = body.slice(bar + 3).trim();
+        body = body.slice(0, bar);
+      }
+      const tokens = body.trim().split(/\s+/);
+      const locSpec = tokens.shift() || "";
+      const colonIdx = locSpec.lastIndexOf(":");
+      let locPart = locSpec;
+      let lineSpec;
+      let lines = [];
+      if (colonIdx > 0 && /^p?\d+(,\d+)*$/.test(locSpec.slice(colonIdx + 1))) {
+        locPart = locSpec.slice(0, colonIdx);
+        lineSpec = locSpec.slice(colonIdx + 1);
+        lines = parseLinesSpec(lineSpec);
+      }
+      const resolvedLoc = locPart.includes("/") || !activeDir ? locPart : activeDir + locPart;
+
+      let kind;
+      let score;
+      const flags = [];
+      for (let t = 0; t < tokens.length; t++) {
+        const tok = tokens[t];
+        if (tok === ":" && t + 1 < tokens.length) {
+          kind = tokens[++t];
+        } else if (tok.startsWith("#") && !Number.isNaN(Number(tok.slice(1)))) {
+          score = Number(tok.slice(1));
+        } else if (["weak", "archived", "truncated", "cached"].includes(tok)) {
+          flags.push(tok);
+        }
+      }
+      const attrs = {};
+      if (note) {
+        for (const piece of note.split(/\s+/)) {
+          const eq = piece.indexOf("=");
+          if (eq > 0) attrs[piece.slice(0, eq)] = piece.slice(eq + 1);
+        }
+      }
+      current = {
+        loc: locPart, resolvedLoc, lineSpec, lines, kind, score, flags, attrs, note, passage: [], line: lineNo,
+      };
+      doc.records.push(current);
+    } else if (raw.startsWith("no ")) {
+      const m = raw.match(/^no "((?:[^"\\]|\\.)*)"\s*:\s*(.+)$/);
+      if (!m) doc.errors.push(`L${lineNo}: malformed no abstention`);
+      else doc.abstentions.push({ query: m[1].replace(/\\"/g, '"').replace(/\\\\/g, "\\"), reason: m[2].trim(), line: lineNo });
+    } else if (raw.startsWith("weak ")) {
+      let rest = raw.slice(5).trim();
+      let fix;
+      const fIdx = rest.indexOf(" | fix: ");
+      if (fIdx >= 0) {
+        fix = rest.slice(fIdx + 8).trim();
+        rest = rest.slice(0, fIdx).trim();
+      }
+      const cIdx = rest.indexOf(" : ");
+      if (cIdx >= 0) doc.warnings.push({ path: rest.slice(0, cIdx).trim(), reason: rest.slice(cIdx + 3).trim(), fix, line: lineNo });
+      else doc.warnings.push({ reason: rest, fix, line: lineNo });
+    } else if (raw.startsWith("mode ")) {
+      doc.modes.push(raw.slice(5).trim());
+    } else if (/^(req|inv|flow)\s+/.test(raw)) {
+      const sp = raw.search(/\s+/);
+      const kind = raw.slice(0, sp);
+      const rest = raw.slice(sp).trim();
+      const wm = rest.match(/\b(by\s+(?:ast|schema|manual|test:\S+|proof:\S+|sorry)|sorry)\s*$/);
+      if (!wm) doc.errors.push(`L${lineNo}: audit proposition missing valid witness`);
+      const witness = wm ? wm[1] : "MISSING";
+      const nameEnd = rest.indexOf(" : ");
+      const name = nameEnd > 0 ? rest.slice(0, nameEnd).trim() : rest;
+      doc.audits.push({ kind, name, body: rest, witness, sorry: /sorry$/.test(witness), line: lineNo });
+    } else if (raw.startsWith("pitfall ")) {
+      doc.warnings.push({ reason: raw.slice(8).trim(), line: lineNo });
+    } else {
+      doc.errors.push(`L${lineNo}: unknown frame '${raw.slice(0, 20)}'`);
+    }
+  }
+  return doc;
+}
+
+export async function* parseStream(chunks) {
+  let buf = "";
+  let activeDir = "";
+  let lastOk = null;
+  for await (const chunk of chunks) {
+    buf += String(chunk);
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).replace(/\r$/, "");
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      if (line.startsWith("in ")) {
+        const d = line.slice(3).trim();
+        activeDir = d === "." ? "" : (d.endsWith("/") ? d : `${d}/`);
+        yield { kind: "in", raw: line };
+      } else if (line.startsWith("ok ")) {
+        const first = line.slice(3).trim().split(/\s+/)[0].split(":")[0];
+        lastOk = first.includes("/") || !activeDir ? first : activeDir + first;
+        yield { kind: "ok", raw: line, resolvedLoc: lastOk };
+      } else if (line[0] === " ") {
+        yield { kind: "passage", raw: line.slice(1), resolvedLoc: lastOk || undefined };
+      } else {
+        lastOk = null;
+        yield { kind: line.split(/\s+/, 1)[0], raw: line };
+      }
+    }
+  }
+  if (buf.trim()) {
+    const line = buf.replace(/\r$/, "");
+    yield { kind: line[0] === " " ? "passage" : line.split(/\s+/, 1)[0], raw: line, resolvedLoc: lastOk || undefined };
+  }
+}
+
+function itemToRecord(it, idx) {
+  if (typeof it !== "object" || it === null) {
+    return { loc: `item_${idx + 1}`, note: String(it) };
+  }
+  const rawLoc = it.path ?? it.file ?? it.doc ?? it.table ?? it.id ?? it.name ?? `item_${idx + 1}`;
+  let lines;
+  if (Array.isArray(it.lines)) lines = it.lines.map(Number).filter(Number.isFinite);
+  else if (it.line !== undefined) lines = [Number(it.line)];
+  else if (it.page !== undefined) return buildRecord(it, `${rawLoc}:p${it.page}`, undefined);
+  return buildRecord(it, String(rawLoc), lines);
+}
+
+function buildRecord(it, loc, lines) {
+  const meta = {};
+  for (const [k, v] of Object.entries(it)) {
+    if (RESERVED_KEYS.has(k)) continue;
+    if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") meta[k] = v;
+  }
+  const text = it.content ?? it.snippet ?? it.text ?? it.output ?? it.msg ?? it.body;
+  const kind = it.kind ?? it.type ?? it.level;
+  const flags = Array.isArray(it.flags) ? [...it.flags] : [];
+  for (const f of ["archived", "truncated", "cached"]) if (it[f]) flags.push(f);
+  return {
+    loc,
+    lines,
+    kind: kind ? String(kind) : undefined,
+    score: typeof it.score === "number" ? it.score : undefined,
+    weak: Boolean(it.weak),
+    flags,
+    meta: Object.keys(meta).length ? meta : undefined,
+    note: typeof it.note === "string" ? it.note : undefined,
+    text: typeof text === "string" ? text : undefined,
+  };
+}
+
+export function fromJson(input, opts = {}) {
+  const obj = typeof input === "string" ? JSON.parse(input) : input;
+  const items = Array.isArray(obj)
+    ? obj
+    : (obj?.hits || obj?.results || obj?.rows || obj?.items || obj?.events || obj?.chunks || obj?.failures || [obj]);
+  const derivedOpts = { ...opts };
+  if (!derivedOpts.mode && typeof obj === "object" && obj && !Array.isArray(obj)) {
+    if (obj.mode || obj.took_ms !== undefined) {
+      derivedOpts.mode = [obj.mode || "api", obj.took_ms !== undefined ? `${obj.took_ms}ms` : ""].filter(Boolean).join(" | ");
+    }
+    if (!derivedOpts.query && obj.query) derivedOpts.query = String(obj.query);
+    if (!derivedOpts.weakNote && Array.isArray(obj.warnings) && obj.warnings.length) {
+      derivedOpts.weakNote = obj.warnings.join("; ");
+    }
+  }
+  const records = (items || []).filter(Boolean).map(itemToRecord);
+  return encode(records, derivedOpts);
+}
+
+export function toJson(wire) {
+  const doc = decode(wire);
+  return {
+    format: "leane/1.0",
+    ctx: doc.ctx,
+    records: doc.records.map(r => ({
+      path: r.resolvedLoc,
+      ...(r.lines.length ? { lines: r.lines } : {}),
+      ...(r.lineSpec && !r.lines.length ? { page: r.lineSpec } : {}),
+      ...(r.kind ? { kind: r.kind } : {}),
+      ...(r.score !== undefined ? { score: r.score } : {}),
+      ...(r.flags.length ? { flags: r.flags } : {}),
+      ...(Object.keys(r.attrs).length ? { attrs: r.attrs } : {}),
+      ...(r.note && !Object.keys(r.attrs).length ? { note: r.note } : {}),
+      ...(r.passage.length ? { text: r.passage.join("\n") } : {}),
+    })),
+    ...(doc.abstentions.length ? { abstentions: doc.abstentions } : {}),
+    ...(doc.warnings.length ? { warnings: doc.warnings } : {}),
+    ...(doc.audits.length ? { audits: doc.audits } : {}),
+    ...(doc.modes.length ? { mode: doc.modes[doc.modes.length - 1] } : {}),
+    ...(doc.errors.length ? { errors: doc.errors } : {}),
+  };
+}
+
+export function fromJsonl(jsonl, opts = {}) {
+  const items = String(jsonl).split(/\r?\n/).map(s => s.trim()).filter(Boolean).map(l => JSON.parse(l));
+  return fromJson(items, opts);
+}
+
+function parseCsvRow(line) {
+  const out = [];
+  let cur = "", inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ",") { out.push(cur); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+export function fromCsv(csv, opts = {}) {
+  const rows = String(csv).trim().split(/\r?\n/).filter(Boolean).map(parseCsvRow);
+  if (rows.length < 2) return encode([], { query: opts.query || "csv", reason: "scope-empty", ...opts });
+  const headers = rows[0].map(h => h.trim());
+  const idIdx = opts.idCol ? headers.indexOf(opts.idCol) : 0;
+  const recs = rows.slice(1).map((cols, idx) => {
+    const loc = cols[idIdx >= 0 ? idIdx : 0] || `row_${idx + 1}`;
+    const meta = {};
+    headers.forEach((h, cIdx) => {
+      if (cIdx !== idIdx && cols[cIdx] !== undefined && cols[cIdx] !== "") meta[h] = cols[cIdx];
+    });
+    return { loc, kind: "row", meta };
+  });
+  return encode(recs, { mode: opts.mode || `csv | ${recs.length} rows`, ...opts });
+}
+
+export function fromYamlSimple(yaml, opts = {}) {
+  const items = [];
+  let cur = null;
+  for (const raw of String(yaml).split(/\r?\n/)) {
+    const line = raw.replace(/\s+#.*$/, "");
+    if (!line.trim()) continue;
+    if (/^\s*-\s+/.test(line)) {
+      if (cur) items.push(cur);
+      cur = {};
+      const rest = line.replace(/^\s*-\s+/, "");
+      const col = rest.indexOf(":");
+      if (col > 0) cur[rest.slice(0, col).trim()] = rest.slice(col + 1).trim().replace(/^["']|["']$/g, "");
+    } else if (cur && /^\s+\S+:/.test(line)) {
+      const col = line.indexOf(":");
+      cur[line.slice(0, col).trim()] = line.slice(col + 1).trim().replace(/^["']|["']$/g, "");
+    }
+  }
+  if (cur) items.push(cur);
+  return fromJson(items, { mode: opts.mode || `yaml | ${items.length} items`, ...opts });
+}
+
+export function schemaToLeanePrompt(schema, toolName = "tool") {
+  const props = schema?.properties || {};
+  const required = new Set(Array.isArray(schema?.required) ? schema.required : []);
+  const lines = [`mode schema | ${toolName}`];
+  if (schema?.description) lines.push(`ctx ${toolName}/ : ${stripCtrl(schema.description).slice(0, 200)}`);
+  for (const [k, def] of Object.entries(props)) {
+    const ty = Array.isArray(def?.type) ? def.type.join("|") : (def?.type || "any");
+    const reqTag = required.has(k) ? "required" : "optional";
+    const extras = [];
+    if (Array.isArray(def?.enum)) extras.push(`enum=${def.enum.join("|")}`);
+    if (def?.default !== undefined) extras.push(`default=${JSON.stringify(def.default)}`);
+    if (def?.description) extras.push(stripCtrl(def.description));
+    lines.push(`ok ${toolName}.${k} : ${ty} ${reqTag}${extras.length ? " | " + extras.join(" ") : ""}`);
+  }
+  return lines.join("\n");
+}
+
+export function fromXmlSimple(xml, opts = {}) {
+  const src = String(xml ?? "").trim();
+  if (!src) return encode([], { query: opts.query || "xml", reason: "scope-empty", ...opts });
+  const unescXml = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  const parseAttrs = raw => {
+    const m = {};
+    raw.replace(/([A-Za-z_][\w:.-]*)\s*=\s*"([^"]*)"/g, (_, k, v) => { m[k] = unescXml(v); });
+    raw.replace(/([A-Za-z_][\w:.-]*)\s*=\s*'([^']*)'/g, (_, k, v) => { m[k] = unescXml(v); });
+    return m;
+  };
+  const recs = [];
+  const rowRe = /<(hit|item|row|record|file|entry|doc)\b([^>]*)(?:\/>|>([\s\S]*?)<\/\1>)/gi;
+  let match;
+  while ((match = rowRe.exec(src)) !== null) {
+    const attrs = parseAttrs(match[2] || "");
+    const inner = match[3] || "";
+    const obj = { ...attrs };
+    let body = "";
+    const bodyRe = /<(body|snippet|text|content|msg|code)\b[^>]*>([\s\S]*?)<\/\1>/i;
+    const bm = inner.match(bodyRe);
+    if (bm) body = unescXml(bm[2].replace(/^\n+|\n+$/g, ""));
+    inner.replace(/<([A-Za-z_][\w:.-]*)\b[^>]*>([^<]*)<\/\1>/g, (_, k, v) => {
+      if (!/^(body|snippet|text|content|msg|code)$/i.test(k)) obj[k] = unescXml(v.trim());
+    });
+    if (body) obj.text = body;
+    else if (!Object.keys(obj).length && inner.trim()) obj.text = unescXml(inner.trim());
+    if (typeof obj.score === "string" && !Number.isNaN(Number(obj.score))) obj.score = Number(obj.score);
+    if (typeof obj.lines === "string") obj.lines = parseLinesSpec(obj.lines);
+    if (typeof obj.line === "string" && Number.isInteger(Number(obj.line))) obj.line = Number(obj.line);
+    recs.push(itemToRecord(obj, recs.length));
+  }
+  return encode(recs, { query: opts.query || "xml", mode: opts.mode || `xml | ${recs.length} items`, ...opts });
+}
+
+export function toolCallToLeane(callObj) {
+  if (!callObj || typeof callObj !== "object") return encode([], { query: "tool_call", reason: "scope-empty" });
+  const fnObj = callObj.function && typeof callObj.function === "object" ? callObj.function : callObj;
+  const name = stripCtrl(fnObj.name || "tool");
+  const rawArgs = typeof fnObj.arguments === "string"
+    ? (() => { try { return JSON.parse(fnObj.arguments); } catch { return { raw: fnObj.arguments }; } })()
+    : (fnObj.input || fnObj.arguments || {});
+  const meta = {};
+  if (callObj.id) meta.call_id = stripCtrl(callObj.id);
+  for (const [k, v] of Object.entries(rawArgs || {})) {
+    meta[k] = typeof v === "object" ? JSON.stringify(v) : v;
+  }
+  return encode([{ loc: `tool.${name}`, kind: "call", meta }], { mode: `tool_call | ${name}` });
+}
+
+export function openaiToolResult(toolCallId, records, opts = {}) {
+  return {
+    role: "tool",
+    tool_call_id: String(toolCallId),
+    content: encode(records, opts),
+  };
+}
+
+export function anthropicToolResult(toolUseId, records, opts = {}) {
+  return {
+    type: "tool_result",
+    tool_use_id: String(toolUseId),
+    content: encode(records, opts),
+  };
+}
+
+export function formatPromptContract({ role, mode = "batch", ctx = [], pitfalls = [], task, witness = "by manual", files = [] }) {
+  const out = [`mode ${mode}${role ? " | " + stripCtrl(role) : ""}`];
+  ctx.forEach(c => out.push(`ctx scope/ : ${stripCtrl(c).slice(0, 200)}`));
+  for (const f of files) {
+    const raw = f.text.replace(/\r\n/g, "\n").split("\n");
+    const start = f.startLine ?? 1;
+    out.push(`ok ${f.path}:${start}-${start + raw.length - 1}`);
+    raw.forEach((ln, idx) => out.push(` ${start + idx}\t${ln}`));
+  }
+  pitfalls.forEach(p => out.push(`pitfall ${stripCtrl(p)}`));
+  out.push(`req task : ${stripCtrl(task)} | ${stripCtrl(witness)}`);
+  return out.join("\n");
+}
+
+export function mcpTextResult(records, opts = {}) {
+  return {
+    content: [{ type: "text", text: encode(records, opts) }],
+    _meta: { format: "leane/1.0" },
+  };
+}
+
+export function httpNegotiate(acceptHeader, queryFormat) {
+  const q = String(queryFormat || "").toLowerCase();
+  if (q === "leane") return "leane";
+  if (q === "json") return "json";
+  const a = String(acceptHeader || "").toLowerCase();
+  if (a.includes("text/vnd.leane") || a.includes("application/leane")) return "leane";
+  return "json";
+}
+
+export function estimateTokens(text, mode = "leane") {
+  const s = String(text ?? "");
+  if (!s.trim()) return 0;
+  const parts = s.match(/[A-Za-z_][A-Za-z0-9_]*|\d+|\\n|\\"|[^\sA-Za-z0-9_]/g) || [];
+  return Math.max(1, Math.round(parts.length * (mode === "json" ? 0.92 : 0.78)));
+}
+
+export function sliceTruncationBenchmark(payload, wireFormat) {
+  const src = String(payload || "");
+  return [25, 50, 75, 100].map(pct => {
+    const bytes = Math.max(1, Math.floor((src.length * pct) / 100));
+    const slice = src.slice(0, bytes);
+    if (wireFormat === "json") {
+      try {
+        const parsed = JSON.parse(slice);
+        const arr = Array.isArray(parsed) ? parsed : (parsed.hits || parsed.records || parsed.rows || [parsed]);
+        return { pct, bytes, valid: true, recoveredRecords: arr.length };
+      } catch {
+        return { pct, bytes, valid: false, recoveredRecords: 0 };
+      }
+    }
+    const complete = pct === 100 ? slice : slice.slice(0, Math.max(0, slice.lastIndexOf("\n")));
+    const doc = decode(complete);
+    return { pct, bytes, valid: doc.errors.length === 0, recoveredRecords: doc.records.length };
+  });
+}

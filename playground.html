@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Workbench — Convert JSON, CSV, YAML, XML &amp; Tool Calls to LEANE</title>
+<meta name="description" content="Live browser workbench powered by leane: convert JSON, CSV, JSONL, YAML, XML, OpenAI/MCP tool schemas, and tool calls to syntax-highlighted LEANE and test 15%-100% truncation survival.">
+<link rel="canonical" href="https://leane.xerj.org/playground">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a href="/" class="logo">
+      <span class="logo-mark">λE</span>
+      <span class="logo-text">LEANE v1.0</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/" data-nav="home">Overview</a>
+      <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
+      <a href="/playground" data-nav="playground">Workbench</a>
+      <a href="/sdks" data-nav="sdks">SDKs &amp; Converters</a>
+      <a href="/examples" data-nav="examples">MCP &amp; Tool Calls</a>
+      <a href="/spec" data-nav="spec">Spec</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn" id="btnSharePitch" type="button">Copy Pitch</button>
+      <button class="btn" id="btnTheme" type="button">Day / Night</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="pill-row">
+        <span class="pill pill-brand">Live leane Engine</span>
+        <span class="pill">Syntax-Highlighted Output</span>
+      </div>
+      <h1 class="page-title">Converter &amp; <span class="hl">Truncation Workbench</span></h1>
+      <p class="hero-lead">
+        Powered directly by our zero-dependency ES module (<code>/sdk/js/src/index.mjs</code>). Edit any input format on the left to inspect highlighted LEANE output and stream-truncation resilience on the right.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="pg-shell">
+        <div class="tab-bar" role="tablist" aria-label="Converter Mode">
+          <button class="tab-btn active" type="button" data-pg-mode="json">JSON &rarr; LEANE</button>
+          <button class="tab-btn" type="button" data-pg-mode="csv">CSV &rarr; LEANE</button>
+          <button class="tab-btn" type="button" data-pg-mode="jsonl">JSONL &rarr; LEANE</button>
+          <button class="tab-btn" type="button" data-pg-mode="yaml">YAML &rarr; LEANE</button>
+          <button class="tab-btn" type="button" data-pg-mode="xml">XML &rarr; LEANE</button>
+          <button class="tab-btn" type="button" data-pg-mode="schema">OpenAI Schema &rarr; Prompt</button>
+          <button class="tab-btn" type="button" data-pg-mode="toolcall">Tool Call &rarr; LEANE</button>
+          <button class="tab-btn" type="button" data-pg-mode="decode">LEANE &rarr; JSON AST</button>
+        </div>
+
+        <div class="pg-grid">
+          <div class="pg-box">
+            <label for="pgIn">
+              <span id="pgInLabel">Editable Input Source</span>
+              <span id="pgInStat">0 B</span>
+            </label>
+            <textarea id="pgIn" spellcheck="false"></textarea>
+          </div>
+          <div class="pg-box">
+            <label>
+              <span id="pgOutLabel">Syntax-Highlighted Output</span>
+              <span>
+                <span id="pgOutStat" style="color: var(--pos); margin-right: 10px;">0 B</span>
+                <button class="copy-btn" id="btnCopyOut" type="button">Copy Output</button>
+              </span>
+            </label>
+            <pre class="pg-preview"><code id="pgOutHighlighted" class="language-leane"></code></pre>
+          </div>
+        </div>
+
+        <div class="trunc-bar">
+          <div class="trunc-top">
+            <strong style="font-family: var(--mono); font-size: 13px;">STREAM TRUNCATION SIMULATOR: <span id="truncPctLabel" style="color: var(--accent)">75%</span></strong>
+            <input id="truncSlider" type="range" min="15" max="100" step="5" value="75" aria-label="Truncate wire at percentage">
+            <span id="truncDeltaBadge" class="win-pill">Live Wire Savings</span>
+          </div>
+          <div class="trunc-cards">
+            <div class="tcard">
+              <h4>Baseline JSON.parse() at <span class="tPct">75%</span> &mdash; <span id="truncJsonStatus" class="bad-pill">FAIL</span></h4>
+              <pre><code id="truncJsonPreview" class="language-json"></code></pre>
+            </div>
+            <div class="tcard">
+              <h4>LEANE Stream Decode at <span class="tPct">75%</span> &mdash; <span id="truncLeaneStatus" class="win-pill">OK</span></h4>
+              <pre><code id="truncLeanePreview" class="language-leane"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><strong>LEANE v1.0</strong> &mdash; Interactive Converter</div>
+    <div class="foot-links">
+      <a href="/">Overview</a>
+      <a href="/benchmarks">Benchmarks</a>
+      <a href="/sdks">SDKs</a>
+      <a href="/examples">Examples</a>
+      <a href="/spec">Spec</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/leane-ui.js"></script>
+<script type="module">
+import {
+  decode, fromJson, toJson, fromJsonl, fromCsv, fromYamlSimple,
+  fromXmlSimple, schemaToLeanePrompt, toolCallToLeane, estimateTokens,
+} from "/sdk/js/src/index.mjs";
+
+const PRESETS = {
+  json: JSON.stringify({
+    query: "verify_jwt",
+    ctx: { "src/auth/": "JWT EdDSA verification & revocation blocklist" },
+    hits: [
+      { path: "src/auth/jwt.rs", lines: [42, 43, 44], kind: "fn", score: 0.94, body: 'pub fn verify_jwt(token: &str, key: &DecodingKey) -> Result<Claims, AuthErr> {\n    let mut val = Validation::new(Algorithm::EdDSA);\n    decode::<Claims>(token, key, &val).map(|d| d.claims)\n}' },
+      { path: "src/auth/middleware.rs", lines: [88, 89], kind: "fn", score: 0.88, body: 'let claims = verify_jwt(bearer, &state.jwt_key)?;\nif state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }' },
+      { path: "src/auth/keys.rs", lines: [15], kind: "fn", score: 0.61, body: "pub fn current_decoding_key(&self) -> &DecodingKey { &self.active }" },
+      { path: "src/db/sessions.rs", lines: [120], kind: "fn", score: 0.31, weak: true, note: "legacy HS256 fixture", body: "pub async fn cleanup(pool: &PgPool) -> Result<u64, Error> { Ok(0) }" }
+    ]
+  }, null, 2),
+  csv: "service_id,region,status,p99_ms,rps\nsvc_1,us-east-1,healthy,14,1200\nsvc_2,us-east-1,healthy,17,1315\nsvc_3,eu-central-1,degraded,42,980\nsvc_4,eu-central-1,healthy,19,1410",
+  jsonl: '{"path":"logs/api.rs","line":18,"kind":"warn","score":0.9,"msg":"rate limit 95% for tenant_7"}\n{"path":"logs/api.rs","line":44,"kind":"err","score":0.95,"msg":"upstream timeout 5000ms"}\n{"path":"logs/worker.rs","line":12,"kind":"info","score":0.4,"msg":"queue flushed ok"}',
+  yaml: "- path: services/billing/stripe.ts\n  kind: handler\n  score: 0.92\n  note: idempotent webhook\n- path: services/billing/refund.ts\n  kind: fn\n  score: 0.77",
+  xml: '<search>\n  <hit path="src/auth/jwt.rs" lines="42,43" kind="fn" score="0.94"><body>pub fn verify_jwt() -> Result&lt;Claims&gt; {}</body></hit>\n  <hit path="src/auth/keys.rs" lines="15" kind="fn" score="0.61"><body>pub fn current_decoding_key() {}</body></hit>\n</search>',
+  schema: JSON.stringify({
+    name: "code_search",
+    parameters: {
+      type: "object",
+      description: "Search workspace symbols and source files",
+      required: ["query", "scope"],
+      properties: {
+        query: { type: "string", description: "Symbol or regex query" },
+        scope: { type: "string", enum: ["code", "tests", "docs", "all"], default: "code", description: "Corpus scope" },
+        limit: { type: "integer", default: 8, description: "Max records" }
+      }
+    }
+  }, null, 2),
+  toolcall: JSON.stringify({
+    id: "call_9f2a",
+    type: "function",
+    function: { name: "code_search", arguments: '{"query":"verify_jwt","scope":"code","limit":4}' }
+  }, null, 2),
+  decode: "ctx src/auth/ : JWT EdDSA verification\nin src/auth/\nok jwt.rs:42 : fn #0.94\n pub fn verify_jwt() { ok(); }\nok keys.rs:15 : fn #0.61\n pub fn active_key() {}\nreq task : keep blocklist check | by test:jwt\nmode batch | 2 hits"
+};
+
+let pgMode = "json";
+let lastOut = "";
+const pgIn = document.getElementById("pgIn");
+const pgOutCode = document.getElementById("pgOutHighlighted");
+const slider = document.getElementById("truncSlider");
+
+function renderPlayground() {
+  const src = pgIn.value;
+  let baselineJson = "";
+  let outLang = "language-leane";
+  try {
+    if (pgMode === "json") { lastOut = fromJson(src); baselineJson = src; }
+    else if (pgMode === "csv") {
+      lastOut = fromCsv(src);
+      const rows = src.trim().split(/\r?\n/).slice(1).map(l => l.split(","));
+      baselineJson = JSON.stringify(rows, null, 2);
+    }
+    else if (pgMode === "jsonl") {
+      lastOut = fromJsonl(src);
+      baselineJson = JSON.stringify(src.trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l)), null, 2);
+    }
+    else if (pgMode === "yaml") { lastOut = fromYamlSimple(src); baselineJson = src; }
+    else if (pgMode === "xml") { lastOut = fromXmlSimple(src); baselineJson = src; }
+    else if (pgMode === "schema") {
+      const parsed = JSON.parse(src);
+      lastOut = schemaToLeanePrompt(parsed.parameters || parsed, parsed.name || "tool");
+      baselineJson = src;
+    }
+    else if (pgMode === "toolcall") { lastOut = toolCallToLeane(JSON.parse(src)); baselineJson = src; }
+    else {
+      lastOut = JSON.stringify(toJson(src), null, 2);
+      baselineJson = lastOut;
+      outLang = "language-json";
+    }
+  } catch (err) {
+    lastOut = "Parse error: " + err.message;
+  }
+
+  pgOutCode.className = outLang;
+  pgOutCode.innerHTML = LeaneUI.highlightCode(lastOut, outLang);
+  document.getElementById("pgInStat").textContent = src.length + " B · ~" + estimateTokens(src, "json") + " tok";
+  document.getElementById("pgOutStat").textContent = lastOut.length + " B · ~" + estimateTokens(lastOut, outLang === "language-json" ? "json" : "leane") + " tok";
+
+  const jsonWire = pgMode === "decode" ? lastOut : (baselineJson || PRESETS.json);
+  const leaneWire = pgMode === "decode" ? src : lastOut;
+  const pct = Number(slider.value);
+  document.getElementById("truncPctLabel").textContent = pct + "%";
+  document.querySelectorAll(".tPct").forEach(el => { el.textContent = pct + "%"; });
+
+  const jTok = estimateTokens(jsonWire, "json"), lTok = estimateTokens(leaneWire, "leane");
+  const diff = jTok > 0 ? Math.round((1 - lTok / jTok) * 1000) / 10 : 0;
+  document.getElementById("truncDeltaBadge").textContent = (diff >= 0 ? "-" : "+") + Math.abs(diff) + "% estTok (" + lTok + " vs " + jTok + ")";
+
+  const jCut = jsonWire.slice(0, Math.max(1, Math.floor((jsonWire.length * pct) / 100)));
+  const jStatus = document.getElementById("truncJsonStatus");
+  const jPrev = document.getElementById("truncJsonPreview");
+  try {
+    const parsedJ = JSON.parse(jCut);
+    const cntJ = Array.isArray(parsedJ) ? parsedJ.length : (parsedJ.hits || parsedJ.records || [parsedJ]).length;
+    jStatus.textContent = "OK (" + cntJ + " rec)";
+    jStatus.className = "win-pill";
+    jPrev.innerHTML = LeaneUI.highlightCode(jCut.slice(-240), "language-json");
+  } catch (e) {
+    jStatus.textContent = "0 records (SyntaxError)";
+    jStatus.className = "bad-pill";
+    jPrev.innerHTML = LeaneUI.highlightCode(e.message + "\n..." + jCut.slice(-160), "language-json");
+  }
+
+  let lCut = leaneWire.slice(0, Math.max(1, Math.floor((leaneWire.length * pct) / 100)));
+  if (pct < 100) {
+    const lastNl = lCut.lastIndexOf("\n");
+    if (lastNl > 0) lCut = lCut.slice(0, lastNl);
+  }
+  const docL = decode(lCut);
+  const lStatus = document.getElementById("truncLeaneStatus");
+  lStatus.textContent = docL.records.length + " records intact";
+  lStatus.className = "win-pill";
+  const lTxt = docL.records.map(r => "ok " + r.resolvedLoc + (r.passage.length ? "\n " + r.passage[0] : "")).join("\n") || lCut.slice(0, 200);
+  document.getElementById("truncLeanePreview").innerHTML = LeaneUI.highlightCode(lTxt, "language-leane");
+}
+
+document.querySelectorAll("[data-pg-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    pgMode = btn.getAttribute("data-pg-mode");
+    document.querySelectorAll("[data-pg-mode]").forEach(b => b.classList.toggle("active", b === btn));
+    pgIn.value = PRESETS[pgMode];
+    renderPlayground();
+  });
+});
+
+document.getElementById("btnCopyOut").addEventListener("click", () => LeaneUI.copyText(lastOut, "Output copied!"));
+pgIn.addEventListener("input", renderPlayground);
+slider.addEventListener("input", renderPlayground);
+LeaneUI.initChrome("playground");
+pgIn.value = PRESETS.json;
+renderPlayground();
+</script>
+</body>
+</html>

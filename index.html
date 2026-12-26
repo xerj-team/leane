@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEANE (LEANE) — Extended Formal Lean for AI Data Protocols, Tool Calls &amp; Prompts</title>
+<meta name="description" content="What is LEANE? Extended Formal Lean adapted into a tokenizer-native AI data protocol, MCP/tool-calling envelope, and prompt specification (-93.3% wire tokens, 0.0% BPE escape split). Zero-dep JS, Python, Rust &amp; Go SDKs.">
+<meta name="theme-color" content="#ffc400">
+<link rel="canonical" href="https://leane.xerj.org/">
+<link rel="alternate" type="text/markdown" href="/index.md" title="LEANE Specification (Markdown)">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Agent Index (llms.txt)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-512.png" sizes="512x512" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LEANE · leane.xerj.org">
+<meta property="og:title" content="LEANE: Extended Formal Lean for AI Data Protocols, Tool Calls &amp; Prompts">
+<meta property="og:description" content="One tokenizer-native wire &amp; prompt notation replacing JSON/XML boilerplate across HTTP APIs, MCP tool calls, OpenAI schemas, and agent verification (-93.3% wire tokens, 0.0% BPE drift).">
+<meta property="og:url" content="https://leane.xerj.org/">
+<meta property="og:image" content="https://leane.xerj.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image" content="https://leane.xerj.org/og-square.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LEANE — Extended Formal Lean for AI Data Protocols &amp; Tool Calls">
+<meta name="twitter:description" content="Stop feeding JSON to BPE. Dedicated wire &amp; prompt standard (-93.3% tokens, 0.0% escape splits, stream-safe) + JS, Python, Rust &amp; Go SDKs.">
+<meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a href="/" class="logo">
+      <span class="logo-mark">λE</span>
+      <span class="logo-text">LEANE v1.0</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/" data-nav="home">Overview</a>
+      <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
+      <a href="/playground" data-nav="playground">Workbench</a>
+      <a href="/sdks" data-nav="sdks">SDKs &amp; Converters</a>
+      <a href="/examples" data-nav="examples">MCP &amp; Tool Calls</a>
+      <a href="/spec" data-nav="spec">Spec</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn" id="btnSharePitch" type="button">Copy Pitch</button>
+      <button class="btn" id="btnTheme" type="button" aria-label="Toggle theme">Day / Night</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="pill-row">
+        <span class="pill pill-brand">LEANE · Extended Formal Lean for AI</span>
+        <span class="pill">MIME: text/vnd.leane</span>
+        <span class="pill">API Protocols + Tool Calls + Prompts</span>
+      </div>
+
+      <h1 class="display">JSON WAS BUILT FOR JS.<br><span class="hl">LEANE IS BUILT FOR AI.</span></h1>
+
+      <!-- Clear Top Explanation: What is LEANE? -->
+      <div class="origin-box">
+        <div class="origin-title">What is LEANE? (Extended Formal Lean &rarr; AI Data Protocol &amp; Tool Calling)</div>
+        <div class="origin-grid">
+          <div>
+            <p>
+              <strong>LEANE</strong> stands for <strong>Extended Formal Lean</strong>: it takes the clean, brace-free line syntax and explicit proof-witness discipline of formal proof assistants (<code>Lean</code>'s propositions + <code>by &lt;witness&gt;</code> / <code>sorry</code> markers) and extends them into a universal, <strong>BPE-tokenizer-native data format</strong> for AI systems.
+            </p>
+            <p>
+              Instead of stuffing raw code, API payloads, tool schemas, and reasoning rules inside brittle JSON strings (<code>\n</code>, <code>\"</code>, <code>}}]}</code>) or heavy XML tags, LEANE puts every item on its own prefix-typed frame with zero escaping and verifiable witnesses.
+            </p>
+          </div>
+          <div class="origin-pills">
+            <div class="origin-item"><strong>1. Data &amp; API Protocol</strong> (<code>text/vnd.leane</code>): Prefix-factored search hits, SQL/CSV tables, raw file slices, structured empty abstentions (<code>no</code>).</div>
+            <div class="origin-item"><strong>2. Tool Calls &amp; Schemas</strong>: Single-line MCP / OpenAI / Anthropic tool parameter contracts (<code>-61%</code> tokens) and streaming <code>tools/call</code> payloads.</div>
+            <div class="origin-item"><strong>3. Formal Audit &amp; Prompts</strong>: Line-anchored contracts with constraints (<code>pitfall</code>), invariants (<code>req</code>, <code>inv</code>, <code>flow</code>), and explicit witnesses (<code>by test:...</code> / <code>sorry</code>).</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/playground">Try Live Converter &amp; Slicer</a>
+        <a class="btn" href="/benchmarks">Explore Benchmarks (-93.3% / -75.6%)</a>
+        <a class="btn" href="/sdks">Get JS / Py / Rust / Go SDKs</a>
+        <a class="btn" href="/examples">See MCP &amp; Tool Examples</a>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-val">-93.3%</div>
+          <div class="kpi-lbl">Wire BPE Tokens</div>
+          <div class="kpi-sub">13,350 &rarr; 901 o200k tokens (XERJ rc107)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val pos">0.0%</div>
+          <div class="kpi-lbl">BPE Escape Drift</div>
+          <div class="kpi-sub">0/61 identifier splits vs 47.5% on JSON \n</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val blue">-61.0%</div>
+          <div class="kpi-lbl">Tool Schema Prompt</div>
+          <div class="kpi-sub">213 &rarr; 83 est. tokens vs JSON Schema</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-val">-75.6%</div>
+          <div class="kpi-lbl">E2E Agent Tokens</div>
+          <div class="kpi-sub">+152.7% solves/min in rflx v4.7.0 Arena</div>
+        </div>
+      </div>
+
+      <!-- Highlighted Hero Switcher -->
+      <div class="tab-bar" role="tablist" aria-label="Wire Layer Switcher">
+        <button class="tab-btn active" type="button" data-hero-tab="protocol">1. API / MCP Search Wire</button>
+        <button class="tab-btn" type="button" data-hero-tab="tools">2. Tool Call + Schema Contract</button>
+        <button class="tab-btn" type="button" data-hero-tab="audit">3. Lean-Extended Audit &amp; Prompt</button>
+      </div>
+      <div class="diff-grid">
+        <div class="pane bad">
+          <div class="pane-hdr">
+            <span id="heroBadTitle">JSON API Payload</span>
+            <span id="heroBadMetric">1,376 B · 4 escapes · fails on cut</span>
+          </div>
+          <pre><code id="heroBadCode" class="language-json"></code></pre>
+        </div>
+        <div class="pane good">
+          <div class="pane-hdr">
+            <span id="heroGoodTitle">LEANE v1.0 (text/vnd.leane)</span>
+            <span id="heroGoodMetric">-50.4% estTok · 0 escapes · stream-safe</span>
+          </div>
+          <pre><code id="heroGoodCode" class="language-leane"></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Concise Why + Dedicated Pages Hub -->
+  <section>
+    <div class="wrap">
+      <div class="sec-tag">Architecture</div>
+      <h2 class="sec-title">Focused Sections &mdash; Jump Straight Where You Need</h2>
+      <p class="sec-desc">
+        Everything is organized into dedicated pages so benchmarks, syntax-highlighted examples, SDK docs, and interactive conversion never get buried in one wall of scroll.
+      </p>
+
+      <div class="cards-3">
+        <a class="card card-link" href="/benchmarks">
+          <h3>Benchmarks &amp; Token Study <span class="badge-tag">-93.3% / -75.6%</span></h3>
+          <p>Dedicated charts and tables separating wire/BPE measurements (XERJ rc107 + Format Showdown) from end-to-end <code>rflx v4.7.0</code> Tomography Arena coding agent runs.</p>
+          <span class="cta-mini">Open /benchmarks &rarr;</span>
+        </a>
+        <a class="card card-link" href="/playground">
+          <h3>Interactive Workbench <span class="badge-tag">8 Modes</span></h3>
+          <p>Convert JSON, CSV, JSONL, YAML, XML, OpenAI/MCP tool schemas, and tool-call envelopes in real time with syntax highlighting and the <code>15%-100%</code> stream truncation slider.</p>
+          <span class="cta-mini">Open /playground &rarr;</span>
+        </a>
+        <a class="card card-link" href="/sdks">
+          <h3>Cross-Platform SDKs <span class="badge-tag">JS · Py · Rs · Go</span></h3>
+          <p>Zero-dependency libraries for Node, Deno, Bun, Browsers, Edge Workers, Python, Rust, and Go, plus CLI pipelines and downloadable <code>.tar.gz</code> bundles with SHA256 sums.</p>
+          <span class="cta-mini">Open /sdks &rarr;</span>
+        </a>
+        <a class="card card-link" href="/examples">
+          <h3>MCP, Tool Calls &amp; APIs <span class="badge-tag">Runnable</span></h3>
+          <p>Complete syntax-highlighted examples for MCP servers/clients (Cursor, Claude Desktop), OpenAI &amp; Anthropic tool adapters, FastAPI <code>Accept: text/vnd.leane</code>, and Lean-style prompts.</p>
+          <span class="cta-mini">Open /examples &rarr;</span>
+        </a>
+        <a class="card card-link" href="/spec">
+          <h3>Formal Spec &amp; Grammar <span class="badge-tag">LEANE v1.0</span></h3>
+          <p>Full frame grammar (<code>ctx</code>, <code>in</code>, <code>ok</code>, <code>no</code>, <code>weak</code>, <code>mode</code>, <code>pitfall</code>), Lean proof-witness rules (<code>req</code>/<code>inv</code>/<code>flow</code>, <code>by test:...</code>, <code>sorry</code>), and HTTP headers.</p>
+          <span class="cta-mini">Open /spec &rarr;</span>
+        </a>
+        <div class="card">
+          <h3>Machine-Readable Mirrors <span class="badge-tag">Agents / CLI</span></h3>
+          <p>Fetch plain Markdown specification at <a href="/index.md"><code>/index.md</code></a>, agent index at <a href="/llms.txt"><code>/llms.txt</code></a>, or verify downloaded archives against <a href="/dist/SHA256SUMS"><code>/dist/SHA256SUMS</code></a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><strong>LEANE v1.0</strong> &mdash; Extended Formal Lean for AI Protocols, Tool Calls &amp; Prompts &middot; Apache-2.0</div>
+    <div class="foot-links">
+      <a href="/benchmarks">Benchmarks</a>
+      <a href="/playground">Workbench</a>
+      <a href="/sdks">SDKs</a>
+      <a href="/examples">Examples</a>
+      <a href="/spec">Spec</a>
+      <a href="/index.md">index.md</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/leane-ui.js"></script>
+<script>
+(function () {
+  var HERO_DATA = {
+    protocol: {
+      badTitle: "JSON API Payload (1,376 B / 395 estTok)",
+      badMetric: "4 escapes (\\n) · 0/4 on 75% cut",
+      badLang: "language-json",
+      badCode: '{\n  "query": "verify_jwt",\n  "hits": [\n    {\n      "path": "src/auth/jwt.rs",\n      "lines": [42, 43, 44],\n      "score": 0.94,\n      "body": "pub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims> {\\n    let val = Validation::new(Algorithm::EdDSA);\\n    decode::<Claims>(tok, key, &val).map(|d| d.claims)\\n}"\n    },\n    {\n      "path": "src/auth/middleware.rs",\n      "lines": [88, 89],\n      "score": 0.88,\n      "body": "let claims = verify_jwt(bearer, &state.jwt_key)?;\\nif state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }"\n    }\n  ]\n}',
+      goodTitle: "LEANE v1.0 · text/vnd.leane (817 B / 196 estTok)",
+      goodMetric: "-50.4% estTok · 0 escapes · 3/4 intact at 75%",
+      goodCode: 'ctx src/auth/ : JWT EdDSA verification & revocation blocklist\nin src/auth/\nok jwt.rs:42,43,44 : fn #0.94\n pub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims> {\n     let val = Validation::new(Algorithm::EdDSA);\n     decode::<Claims>(tok, key, &val).map(|d| d.claims)\n }\nok middleware.rs:88,89 : fn #0.88\n let claims = verify_jwt(bearer, &state.jwt_key)?;\n if state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }'
+    },
+    tools: {
+      badTitle: "OpenAI Tool Schema + tool_calls Envelope (949 B)",
+      badMetric: "213 estTok · repeated JSON Schema scaffolding",
+      badLang: "language-json",
+      badCode: '{\n  "name": "code_search",\n  "parameters": {\n    "type": "object",\n    "required": ["query", "scope"],\n    "properties": {\n      "query": { "type": "string", "description": "Symbol or regex" },\n      "scope": { "type": "string", "enum": ["code", "tests", "all"], "default": "code" },\n      "limit": { "type": "integer", "default": 8 }\n    }\n  }\n}',
+      goodTitle: "LEANE Tool Schema + Tool Call Frame (516 B schema)",
+      goodMetric: "-61.0% estTok · direct schema & call framing",
+      goodCode: 'mode schema | code_search\nctx code_search/ : Search workspace symbols and files\nok code_search.query : string required | Symbol or regex\nok code_search.scope : string required | enum=code|tests|all default="code"\nok code_search.limit : integer optional | default=8\nok tool.code_search : call | call_id=call_9f2a query=verify_jwt scope=code\nno "missing_symbol" : zero-hits'
+    },
+    audit: {
+      badTitle: "Unverified XML + JSON Prompt Envelope (876 B)",
+      badMetric: "No line numbers · No formal proof/test witnesses",
+      badLang: "language-xml",
+      badCode: '<prompt>\n  <mode>batch: edit once and test</mode>\n  <file path="src/auth/jwt.rs" start="42">\npub fn verify_jwt(tok: &amp;str) -&gt; Result&lt;Claims&gt;\n  </file>\n  <pitfall>Never re-enable Algorithm::HS256 fallback</pitfall>\n  <task>Check jti blocklist before returning Claims</task>\n</prompt>',
+      goodTitle: "LEANE Formal Prompt Contract (Extended Lean Witnesses)",
+      goodMetric: "-29.6% estTok vs XML · Line-anchored · Witness-checked",
+      goodCode: 'mode batch | edit once, compile once, verify invariants\nctx src/auth/ : JWT EdDSA verification & revocation blocklist\nok src/auth/jwt.rs:42-44\n 42\tpub fn verify_jwt(tok: &str) -> Result<Claims> {\n 43\t    let val = Validation::new(Algorithm::EdDSA);\npitfall Never re-enable Algorithm::HS256 fallback\nreq task : Enforce jti blocklist check before returning Claims | by test:jwt_revocation\ninv auth_hs256_disabled | sorry'
+    }
+  };
+
+  function setHero(key) {
+    var d = HERO_DATA[key];
+    document.getElementById("heroBadTitle").textContent = d.badTitle;
+    document.getElementById("heroBadMetric").textContent = d.badMetric;
+    var badEl = document.getElementById("heroBadCode");
+    badEl.className = d.badLang;
+    badEl.setAttribute("data-raw", d.badCode);
+
+    document.getElementById("heroGoodTitle").textContent = d.goodTitle;
+    document.getElementById("heroGoodMetric").textContent = d.goodMetric;
+    var goodEl = document.getElementById("heroGoodCode");
+    goodEl.setAttribute("data-raw", d.goodCode);
+
+    document.querySelectorAll("[data-hero-tab]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-hero-tab") === key);
+    });
+    LeaneUI.highlightAllBlocks(document.querySelector(".diff-grid"));
+  }
+
+  document.querySelectorAll("[data-hero-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { setHero(b.getAttribute("data-hero-tab")); });
+  });
+  LeaneUI.initChrome("home");
+  setHero("protocol");
+})();
+</script>
+</body>
+</html>

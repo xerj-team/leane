@@ -1,0 +1,82 @@
+import json
+import sys
+from pathlib import Path
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from leane import (
+    LeaneRecord,
+    anthropic_tool_result,
+    decode,
+    encode,
+    format_prompt_contract,
+    from_csv,
+    from_json,
+    from_jsonl,
+    from_xml_simple,
+    from_yaml_simple,
+    http_negotiate,
+    iter_parse,
+    mcp_text_result,
+    openai_tool_result,
+    schema_to_prompt,
+    slice_truncation_benchmark,
+    starlette_or_json_response,
+    to_json,
+    tool_call_to_leane,
+)
+
+
+class LeaneWireTests(unittest.TestCase):
+    def test_encode_decode_and_weak_quartering(self):
+        wire = encode([
+            LeaneRecord(loc="src/api/auth.py", lines=[14, 29], kind="fn", score=9.5, text="def verify():\n    return True"),
+            LeaneRecord(loc="src/api/old.py", lines=[3], kind="fn", score=2.0, text="a\nb\nc\nd\ne\nf"),
+        ], mode="bm25")
+        self.assertIn("in src/api/\n", wire)
+        doc = decode(wire)
+        self.assertEqual(doc.errors, [])
+        self.assertEqual(doc.records[0].resolved_loc, "src/api/auth.py")
+        self.assertEqual(len(doc.records[1].passage), 2)
+
+    def test_stream_parser_and_truncation_survival(self):
+        big = json.dumps({"hits": [{"path": f"pkg/m{i}.py", "line": i + 1, "content": f"def f{i}(): pass"} for i in range(10)]}, indent=2)
+        wire = from_json(big)
+        frames = list(iter_parse(wire[i : i + 5] for i in range(0, len(wire), 5)))
+        self.assertTrue(any(f["kind"] == "ok" and f["resolved_loc"] == "pkg/m0.py" for f in frames))
+
+        j_res = slice_truncation_benchmark(big, "json")
+        l_res = slice_truncation_benchmark(wire, "leane")
+        self.assertFalse(j_res[0]["valid"])
+        self.assertTrue(l_res[0]["valid"])
+        self.assertGreater(l_res[0]["recovered_records"], 0)
+
+    def test_converters_and_prompt_contract(self):
+        csv_wire = from_csv("id,org,status\ninv1,acme,paid\ninv2,acme,open\n")
+        self.assertIn("status=paid", csv_wire)
+        yaml_wire = from_yaml_simple("- path: app/a.py\n  kind: fn\n- path: app/b.py\n  kind: cls\n")
+        self.assertIn("in app/", yaml_wire)
+        self.assertEqual(len(to_json(yaml_wire)["records"]), 2)
+        self.assertIn("ok a", from_jsonl('{"id":"a","msg":"x"}\n{"id":"b","msg":"y"}'))
+
+        schema_p = schema_to_prompt({"required": ["q"], "properties": {"q": {"type": "string"}}}, "search")
+        self.assertIn("ok search.q : string required", schema_p)
+        contract = format_prompt_contract("Fix hmac", pitfalls=["const-time"], files=[{"path": "a.py", "text": "x=1"}])
+        self.assertIn("req task : Fix hmac", contract)
+
+    def test_http_and_mcp(self):
+        self.assertEqual(http_negotiate("text/vnd.leane"), "leane")
+        body, ctype, _ = starlette_or_json_response([{"loc": "x.py", "note": "ok"}], accept_header="text/vnd.leane")
+        self.assertTrue(ctype.startswith("text/vnd.leane"))
+        self.assertIn("ok x.py", body)
+        self.assertEqual(mcp_text_result([])["_meta"]["format"], "leane/1.0")
+        xml_wire = from_xml_simple('<search><hit path="src/a.rs" lines="10"><body>fn ok() {}</body></hit></search>')
+        self.assertIn("ok src/a.rs:10", xml_wire)
+        tc_wire = tool_call_to_leane({"id": "call_1", "function": {"name": "search", "arguments": '{"q":"jwt"}'}})
+        self.assertIn("call_id=call_1 q=jwt", tc_wire)
+        self.assertEqual(openai_tool_result("call_1", [{"loc": "a.rs"}])["role"], "tool")
+        self.assertEqual(anthropic_tool_result("tu_1", [{"loc": "a.rs"}])["type"], "tool_result")
+
+
+if __name__ == "__main__":
+    unittest.main()

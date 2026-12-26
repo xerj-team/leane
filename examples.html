@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP, Tool Calls &amp; Prompt Contracts — LEANE Examples</title>
+<meta name="description" content="Complete syntax-highlighted examples of LEANE for MCP servers and clients (Cursor, Claude Desktop), OpenAI/Anthropic tool calls, FastAPI Accept negotiation, and formal Lean-style prompt contracts.">
+<link rel="canonical" href="https://leane.xerj.org/examples">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a href="/" class="logo">
+      <span class="logo-mark">λE</span>
+      <span class="logo-text">LEANE v1.0</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/" data-nav="home">Overview</a>
+      <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
+      <a href="/playground" data-nav="playground">Workbench</a>
+      <a href="/sdks" data-nav="sdks">SDKs &amp; Converters</a>
+      <a href="/examples" data-nav="examples">MCP &amp; Tool Calls</a>
+      <a href="/spec" data-nav="spec">Spec</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn" id="btnSharePitch" type="button">Copy Pitch</button>
+      <button class="btn" id="btnTheme" type="button">Day / Night</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="pill-row">
+        <span class="pill pill-brand">Runnable Integrations</span>
+        <span class="pill">MCP · OpenAI · Anthropic · FastAPI · Prompt Contracts</span>
+      </div>
+      <h1 class="page-title">MCP, Tool Calls &amp; <span class="hl">API Examples</span></h1>
+      <p class="hero-lead">
+        Pick a layer below to inspect full syntax-highlighted examples or run them locally from <a href="/dist/leane-examples-1.0.0.tar.gz"><code>leane-examples-1.0.0.tar.gz</code></a>.
+      </p>
+
+      <div class="tab-bar" role="tablist" aria-label="Example Switcher">
+        <button class="tab-btn active" type="button" data-ex-tab="mcp">1. MCP Server &amp; Client Config</button>
+        <button class="tab-btn" type="button" data-ex-tab="tools">2. OpenAI &amp; Anthropic Tool Calls</button>
+        <button class="tab-btn" type="button" data-ex-tab="http">3. HTTP / FastAPI Content Negotiation</button>
+        <button class="tab-btn" type="button" data-ex-tab="prompts">4. Formal Lean Audit Prompts</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. MCP -->
+  <section class="tab-panel active" id="ex-mcp">
+    <div class="wrap">
+      <div class="sec-tag">Model Context Protocol (MCP)</div>
+      <h2 class="sec-title">Zero-Dependency MCP Stdio Server + Cursor / Claude Config</h2>
+      <p class="sec-desc">Run locally with <code>node examples/mcp_server.mjs --self-test</code>. Returns <code>leane/1.0</code> inside <code>content[0].text</code> plus compact LEANE tool schemas inside <code>tools/list</code>.</p>
+
+      <div class="diff-grid">
+        <div class="code-card" id="cMcpCfg">
+          <div class="code-hdr">
+            <span>examples/mcp_client_config.json (Cursor / Claude Desktop)</span>
+            <button class="copy-btn" data-copy-target="cMcpCfg" type="button">Copy</button>
+          </div>
+          <pre><code class="language-json">{
+  "mcpServers": {
+    "leane-code-search": {
+      "command": "node",
+      "args": ["./examples/mcp_server.mjs"],
+      "env": {
+        "LEANE_FORMAT": "leane/1.0"
+      }
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="code-card" id="cMcpWire">
+          <div class="code-hdr">
+            <span>Actual MCP tools/call Wire Output (554 B vs 1,013 B JSON)</span>
+            <button class="copy-btn" data-copy-target="cMcpWire" type="button">Copy</button>
+          </div>
+          <pre><code class="language-leane">ctx src/auth/ : JWT verification, key rotation, and session revocation
+ctx src/db/ : PostgreSQL session lookup and token blocklist
+in src/auth/
+ok jwt.rs:42,43,44 : fn #0.94
+ pub fn verify_jwt(token: &amp;str, key: &amp;DecodingKey) -&gt; Result&lt;Claims, AuthErr&gt; {
+     let mut val = Validation::new(Algorithm::EdDSA);
+     decode::&lt;Claims&gt;(token, key, &amp;val).map(|d| d.claims)
+ }
+ok middleware.rs:88,89 : fn #0.88
+ let claims = verify_jwt(bearer, &amp;state.jwt_key)?;
+ if state.blocklist.contains(&amp;claims.jti).await? { return Err(AuthErr::Revoked); }
+mode mcp | 2 hits</code></pre>
+        </div>
+      </div>
+
+      <div class="code-card" id="cMcpJs">
+        <div class="code-hdr">
+          <span>examples/mcp_server.mjs (Excerpt)</span>
+          <a href="/examples/mcp_server.mjs" class="copy-btn" style="text-decoration:none;">Open Full File</a>
+        </div>
+        <pre><code class="language-js">import { mcpTextResult, schemaToLeanePrompt } from "../sdk/js/src/index.mjs";
+
+const TOOLS = [{
+  name: "code_search",
+  description: schemaToLeanePrompt(TOOL_SCHEMA, "code_search"),
+  inputSchema: TOOL_SCHEMA,
+}];
+
+// Inside tools/call handler:
+return mcpTextResult(matches, {
+  query: args.query,
+  mode: `mcp | ${matches.length} hits`,
+  ctx: SAMPLE.ctx,
+  weakNote: matches.some(m => m.weak) ? "tail hits &lt;50% top score" : undefined,
+});</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. OPENAI / ANTHROPIC TOOL CALLS -->
+  <section class="tab-panel" id="ex-tools">
+    <div class="wrap">
+      <div class="sec-tag">OpenAI · Anthropic · Gemini Tool Adapters</div>
+      <h2 class="sec-title">Convert Tool Schemas, Calls &amp; Responses Across Providers</h2>
+      <p class="sec-desc">Run locally with <code>node examples/openai_anthropic_tools.mjs</code>. Compiles bulky JSON Schemas (-61% tokens) and translates tool calls and tool results cleanly.</p>
+
+      <div class="diff-grid">
+        <div class="code-card" id="cOaiCode">
+          <div class="code-hdr">
+            <span>examples/openai_anthropic_tools.mjs</span>
+            <button class="copy-btn" data-copy-target="cOaiCode" type="button">Copy</button>
+          </div>
+          <pre><code class="language-js">import {
+  schemaToLeanePrompt, toolCallToLeane,
+  openaiToolResult, anthropicToolResult,
+} from "../sdk/js/src/index.mjs";
+
+const schemaPrompt = schemaToLeanePrompt(TOOL_SCHEMA, "code_search");
+const callFrame = toolCallToLeane({
+  id: "call_9f2a",
+  function: { name: "code_search", arguments: '{"query":"verify_jwt","scope":"code","limit":2}' },
+});
+const oaiMsg = openaiToolResult("call_9f2a", records, { ctx: SAMPLE.ctx });
+const antMsg = anthropicToolResult("toolu_01Xy", records, { ctx: SAMPLE.ctx });</code></pre>
+        </div>
+
+        <div class="code-card" id="cOaiOut">
+          <div class="code-hdr">
+            <span>Generated Tool Schema + Call Frame (LEANE)</span>
+            <button class="copy-btn" data-copy-target="cOaiOut" type="button">Copy</button>
+          </div>
+          <pre><code class="language-leane">mode schema | code_search
+ctx code_search/ : Search workspace symbols and source files
+ok code_search.query : string required | Symbol, identifier, or regex
+ok code_search.scope : string required | enum=code|tests|docs|all default="code"
+ok code_search.limit : integer optional | default=8 Max records
+ok tool.code_search : call | call_id=call_9f2a query=verify_jwt scope=code limit=2
+mode tool_call | code_search</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. HTTP / FASTAPI -->
+  <section class="tab-panel" id="ex-http">
+    <div class="wrap">
+      <div class="sec-tag">HTTP Content Negotiation</div>
+      <h2 class="sec-title">Serve Legacy Browser Clients &amp; AI Agents From One Route</h2>
+      <p class="sec-desc">Run locally with <code>python3 examples/fastapi_protocol.py --self-test</code>. Returns <code>text/vnd.leane</code> for AI agents and standard JSON for browsers with <code>Vary: Accept</code>.</p>
+
+      <div class="code-card" id="cFastApi">
+        <div class="code-hdr">
+          <span>FastAPI / Starlette Route with leane</span>
+          <a href="/examples/fastapi_protocol.py" class="copy-btn" style="text-decoration:none;">Open Full File</a>
+        </div>
+        <pre><code class="language-py">from fastapi import FastAPI, Header, Query, Response
+from leane import starlette_or_json_response
+
+app = FastAPI()
+
+@app.get("/v1/search")
+async def search(
+    q: str,
+    accept: str | None = Header(default=None),
+    format: str | None = Query(default=None),
+):
+    body, media_type, headers = starlette_or_json_response(
+        run_search(q), accept_header=accept, query_format=format, query=q
+    )
+    return Response(content=body, media_type=media_type, headers=headers)</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FORMAL PROMPTS -->
+  <section class="tab-panel" id="ex-prompts">
+    <div class="wrap">
+      <div class="sec-tag">Extended Formal Lean Contracts</div>
+      <h2 class="sec-title">Line-Anchored Prompts &amp; Verifiable Witnesses</h2>
+      <p class="sec-desc">Inspired by formal Lean proofs: every critical requirement (<code>req</code>), invariant (<code>inv</code>), or state transition (<code>flow</code>) must end with an inspectable witness or explicit <code>sorry</code>.</p>
+
+      <div class="code-card" id="cLeanPrompt">
+        <div class="code-hdr">
+          <span>LEANE Formal Prompt &amp; Verification Audit Contract</span>
+          <button class="copy-btn" data-copy-target="cLeanPrompt" type="button">Copy</button>
+        </div>
+        <pre><code class="language-leane">mode batch | edit once, compile once, verify invariants
+ctx src/auth/ : JWT EdDSA verification & revocation blocklist
+ok src/auth/jwt.rs:42-45
+ 42	pub fn verify_jwt(token: &amp;str, key: &amp;DecodingKey) -&gt; Result&lt;Claims, AuthErr&gt; {
+ 43	    let mut val = Validation::new(Algorithm::EdDSA);
+ 44	    decode::&lt;Claims&gt;(token, key, &amp;val).map(|d| d.claims)
+ 45	}
+pitfall Never re-enable Algorithm::HS256 fallback in Validation::new
+req task : Enforce jti blocklist check before returning Claims | by test:jwt_revocation
+inv eddsa_only : Algorithm::EdDSA enforced in Validation::new | by ast
+flow revocations : token_jti -> pg_blocklist -> Err(AuthErr::Revoked) | sorry</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><strong>LEANE v1.0</strong> &mdash; MCP, Tool Calls &amp; Prompt Examples</div>
+    <div class="foot-links">
+      <a href="/">Overview</a>
+      <a href="/benchmarks">Benchmarks</a>
+      <a href="/playground">Workbench</a>
+      <a href="/sdks">SDKs</a>
+      <a href="/spec">Spec</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/leane-ui.js"></script>
+<script>
+(function () {
+  function setEx(key) {
+    document.querySelectorAll("[data-ex-tab]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-ex-tab") === key);
+    });
+    ["mcp", "tools", "http", "prompts"].forEach(function (id) {
+      document.getElementById("ex-" + id).classList.toggle("active", id === key);
+    });
+  }
+  document.querySelectorAll("[data-ex-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { setEx(b.getAttribute("data-ex-tab")); });
+  });
+  LeaneUI.initChrome("examples");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leane"
+version = "1.0.0"
+description = "Zero-dependency LEANE v1.0 wire & prompt SDK, streaming parser, FastAPI/MCP/OpenAI/Anthropic adapters, and converters."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+keywords = ["leane", "llm", "mcp", "wire-protocol", "prompt", "json-alternative"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://leane.xerj.org/"
+Repository = "https://github.com/xerj-team/leane"
+
+[project.scripts]
+leane = "leane.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["leane*"]

@@ -1,0 +1,14 @@
+{
+  "name": "LEANE — AI Wire & Prompt Standard",
+  "short_name": "LEANE",
+  "description": "Tokenizer-native wire and prompt format for AI APIs, MCP tools, and coding agents.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1016",
+  "theme_color": "#ffc400",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

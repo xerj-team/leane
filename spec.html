@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formal Spec &amp; Grammar — LEANE v1.0 (text/vnd.leane)</title>
+<meta name="description" content="Complete formal specification for LEANE v1.0: Extended Formal Lean lineage, ABNF wire directives, witness verification rules, HTTP Accept negotiation, and honest format boundaries.">
+<link rel="canonical" href="https://leane.xerj.org/spec">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a href="/" class="logo">
+      <span class="logo-mark">λE</span>
+      <span class="logo-text">LEANE v1.0</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/" data-nav="home">Overview</a>
+      <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
+      <a href="/playground" data-nav="playground">Workbench</a>
+      <a href="/sdks" data-nav="sdks">SDKs &amp; Converters</a>
+      <a href="/examples" data-nav="examples">MCP &amp; Tool Calls</a>
+      <a href="/spec" data-nav="spec">Spec</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn" id="btnSharePitch" type="button">Copy Pitch</button>
+      <button class="btn" id="btnTheme" type="button">Day / Night</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="wrap">
+      <div class="pill-row">
+        <span class="pill pill-brand">Specification v1.0</span>
+        <span class="pill">MIME: text/vnd.leane · Charset: utf-8</span>
+      </div>
+      <h1 class="page-title">LEANE <span class="hl">Wire &amp; Witness Spec</span></h1>
+      <p class="hero-lead">
+        Line-oriented grammar inspired by formal proof assistants: ~120 lines to implement, zero string escaping inside code payloads, and strict audit-witness accounting.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-tag">Line Grammar Reference</div>
+      <h2 class="sec-title">Directives, Verbatim Passages &amp; Formal Witnesses</h2>
+
+      <div class="code-card" id="cSpecGrammar">
+        <div class="code-hdr">
+          <span>LEANE v1.0 Canonical Frame Types (Syntax Highlighted)</span>
+          <button class="copy-btn" data-copy-target="cSpecGrammar" type="button">Copy Spec</button>
+        </div>
+        <pre><code class="language-leane"># 1. Namespace &amp; Directory Hoisting
+ctx src/auth/ : JWT EdDSA signature validation &amp; token blocklist
+in src/auth/
+
+# 2. Positive Records + Verbatim Lines (single leading space, ZERO \n or \" escapes)
+ok jwt.rs:42,43 : fn #0.94
+ pub fn verify_jwt(tok: &amp;str, key: &amp;DecodingKey) -&gt; Result&lt;Claims, AuthErr&gt; {
+     decode::&lt;Claims&gt;(tok, key, &amp;val).map(|d| d.claims)
+ }
+ok sessions.rs:120 : fn #0.31 weak | legacy HS256 fixture
+ pub async fn cleanup(pool: &amp;PgPool) -&gt; Result&lt;u64, Error&gt; { Ok(0) }
+
+# 3. Structured Abstentions &amp; Warnings
+no "verify_ecdsa" : zero-hits
+weak tail hits &lt;50% top score | fix: refine scope to src/auth/
+
+# 4. Execution Mode, Prompt Constraints &amp; Formal Proof Witnesses
+mode batch | 2 hits
+pitfall Never re-enable Algorithm::HS256 fallback in Validation::new
+req jwt_valid : check jti blocklist before returning Claims | by test:jwt_revocation
+inv alg_eddsa : Validation::new always specifies Algorithm::EdDSA | by ast
+flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
+      </div>
+
+      <div class="cards-2" style="margin-top: 18px;">
+        <div class="card">
+          <h3>Formal Witness Semantics (Extended Lean)</h3>
+          <p>
+            Every <code>req</code> (requirement), <code>inv</code> (invariant), or <code>flow</code> (pipeline transition) must end with an explicit justification:
+            <code>by ast</code>, <code>by schema</code>, <code>by manual</code>, <code>by test:&lt;name&gt;</code>, <code>by proof:&lt;id&gt;</code>, or explicit <code>sorry</code> if unproven.
+            Linters reject naked assertions missing a witness.
+          </p>
+        </div>
+        <div class="card">
+          <h3>When to Use LEANE vs Keep JSON</h3>
+          <p>
+            <strong>Adopt LEANE</strong> for LLM search results, code/file reads, MCP tool responses, system prompt contracts, OpenAI/Anthropic tool schemas, SQL/CSV feeds, and agent telemetry.
+            <strong>Keep JSON/Binary</strong> for SPA web form bindings without LLMs, arbitrary 8-level AST persistence, or binary transport where BPE tokenization is absent.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-tag">Transport Negotiation</div>
+      <h2 class="sec-title">HTTP &amp; MCP Headers</h2>
+      <div class="code-card" id="cHttp">
+        <div class="code-hdr">
+          <span>HTTP Request / Response Negotiation</span>
+          <button class="copy-btn" data-copy-target="cHttp" type="button">Copy</button>
+        </div>
+        <pre><code class="language-bash">GET /v1/search?q=verify_jwt HTTP/1.1
+Accept: text/vnd.leane, application/json;q=0.5
+
+HTTP/1.1 200 OK
+Content-Type: text/vnd.leane; charset=utf-8
+Vary: Accept</code></pre>
+      </div>
+      <p style="margin-top: 14px;">Machine-readable specs: <a href="/index.md"><code>/index.md</code></a> &middot; <a href="/llms.txt"><code>/llms.txt</code></a></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-in">
+    <div><strong>LEANE v1.0</strong> &mdash; Formal Spec &amp; Grammar</div>
+    <div class="foot-links">
+      <a href="/">Overview</a>
+      <a href="/benchmarks">Benchmarks</a>
+      <a href="/playground">Workbench</a>
+      <a href="/sdks">SDKs</a>
+      <a href="/examples">Examples</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/leane-ui.js"></script>
+<script>LeaneUI.initChrome("spec");</script>
+</body>
+</html>
