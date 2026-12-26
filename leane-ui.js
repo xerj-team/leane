@@ -232,6 +232,44 @@
     });
 
     highlightAllBlocks(document);
+    initGitHubStars();
+  }
+
+  function initGitHubStars() {
+    var els = document.querySelectorAll("[data-gh-stars]");
+    if (!els.length) return;
+    var KEY = "leane.ghstars";
+    var TTL = 600000;
+    function fmt(n) {
+      return n < 1000 ? String(n) : (Math.floor(n / 100 + 0.5) / 10).toFixed(1).replace(/\.0$/, "") + "k";
+    }
+    function render(n) {
+      if (typeof n !== "number" || !isFinite(n) || n < 0) return;
+      var count = Math.floor(n);
+      els.forEach(function (el) {
+        el.textContent = fmt(count);
+        var a = el.closest("a");
+        if (a) a.setAttribute("aria-label", "LeanE on GitHub (" + count.toLocaleString("en-US") + " stars)");
+      });
+    }
+    try {
+      var cached = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (cached && typeof cached.n === "number") {
+        render(cached.n);
+        if (Date.now() - cached.t < TTL) return;
+      }
+    } catch (_) {}
+    if (!global.fetch) return;
+    global.fetch("https://api.github.com/repos/xerj-team/leane", {
+      headers: { Accept: "application/vnd.github+json" }
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || typeof d.stargazers_count !== "number") return;
+        render(d.stargazers_count);
+        try { localStorage.setItem(KEY, JSON.stringify({ n: d.stargazers_count, t: Date.now() })); } catch (_) {}
+      })
+      .catch(function () {});
   }
 
   global.LeaneUI = {

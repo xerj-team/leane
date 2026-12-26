@@ -50,7 +50,7 @@
   <span class="spacer"></span>
   <span class="nav-right">
     <a class="nav-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)"><img src="/lean-logo.svg" alt="Lean™" class="lean-logo-nav" width="54" height="20"></a>
-    <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
+    <a class="nav-stars" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener" aria-label="LeanE on GitHub"><svg class="gh-ico" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span><span class="nav-star-sep" aria-hidden="true"><svg class="star-ico" viewBox="0 0 16 16" width="11" height="11"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg></span><span class="nav-stars-n" data-gh-stars="0">0</span></a>
     <span class="theme-switch" aria-label="Theme">
       <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
     </span>
@@ -140,58 +140,55 @@
     </div>
   </section>
 
-  <!-- 2. WHAT WE ADDED TO LEAN FOR ALL AI DATA PAYLOADS -->
+  <!-- 2. SEE WHAT WAS ADDED TO LEAN v0.1 -->
   <section>
     <div class="lean-lineage">
       <a class="lean-logo-link" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
         <img src="/lean-logo.svg" alt="Lean™ official logo" class="lean-logo-mark" width="84" height="32">
       </a>
-      <span class="lean-lineage-note">Built on the <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean</a> language &amp; proof notation. Independent AI data protocol by XERJ.</span>
+      <span class="lean-lineage-note">Built on <a href="https://lean-lang.org/" target="_blank" rel="noopener">Lean 4</a> scoping, typed signatures, and <code>by</code> / <code>sorry</code> proof witnesses. Independent AI data protocol by XERJ.</span>
     </div>
-    <h2 class="scene">BUILT ON LEAN. EXTENDED FOR EVERY AI PAYLOAD.</h2>
-    <p class="muted-copy">
-      LEANE is a wire and prompt data transfer format, not a standalone programming language. It borrows Lean 4's blockless scoping, typed signatures, and <code>by &lt;witness&gt;</code> / <code>sorry</code> proof gates (which LLMs already know), then adds four payload extensions so any AI traffic travels unescaped and self-describing:
-    </p>
+    <h2 class="scene">SEE WHAT WAS ADDED TO LEAN <span class="accent unit-x">v0.1</span></h2>
 
     <div class="diff-grid">
       <div class="code-card" id="addSearch">
-        <div class="code-hdr">
-          <strong>1. Code, Search &amp; RAG Wire</strong>
-          <span>Added: <code>ctx</code>, <code>in dir/</code>, <code>ok</code> space, <code>no</code>, <code>weak</code></span>
+        <div class="code-hdr-stack">
+          <div class="code-hdr-main">01 &middot; ctx, in dir/, ok space, no, weak</div>
+          <div class="code-hdr-sub">Code, Search &amp; RAG Wire</div>
         </div>
         <div class="code-note">
-          <strong>From Lean <code>namespace</code> + <code>def : Type</code>:</strong> <code>ctx</code> sets module meaning once, <code>in dir/</code> hoists shared paths, raw text sits unescaped after one space (0.0% BPE drift), and <code>no</code> / <code>weak</code> prevent silent-empty or noisy tail results.
+          <strong><code>ctx dir/ : role</code></strong> states module meaning once; <strong><code>in dir/</code></strong> hoists repeating paths; <strong><code>ok file:lines : kind #score</code></strong> + leading space emits raw code verbatim (0.0% BPE drift); <strong><code>no</code></strong> makes zero hits explicit; <strong><code>weak</code></strong> quarters &lt;50% tail hits.
         </div>
-        <pre><code class="language-leane"># Added: ctx binds module meaning once; in hoists repeating paths
+        <pre><code class="language-leane"># ctx binds module meaning once; in hoists repeating paths
 ctx src/auth/ : JWT EdDSA verification and session revocation
 in src/auth/
 
-# From Lean def : Type -> ok file:lines : kind #score + raw text
+# ok file:lines : kind #score + 1 leading space for verbatim lines
 ok jwt.rs:42,43 : fn #0.94
  pub fn verify_jwt(tok: &amp;str, key: &amp;DecodingKey) -&gt; Result&lt;Claims&gt; {
      decode::&lt;Claims&gt;(tok, key, &amp;val).map(|d| d.claims)
  }
 
-# Added: explicit zero-hit abstention and &lt;50% tail noise budget
+# explicit zero hit abstention and &lt;50% tail noise budget
 no "verify_ecdsa" : zero-hits
 weak tail hits &lt;50% top score | fix: refine scope to src/auth/</code></pre>
       </div>
 
       <div class="code-card" id="addTables">
-        <div class="code-hdr">
-          <strong>2. SQL, CSV &amp; Telemetry Tables</strong>
-          <span>Added: <code>sum</code>, <code>cols=default</code>, <code>in col=val</code></span>
+        <div class="code-hdr-stack">
+          <div class="code-hdr-main">02 &middot; sum, cols=default, in col=val</div>
+          <div class="code-hdr-sub">SQL, CSV &amp; Telemetry Tables</div>
         </div>
         <div class="code-note">
-          <strong>Built for structured records:</strong> Line-1 <code>sum</code> gives row counts, category frequencies, and bounds before parsing row 1; <code>cols</code> omits modal defaults (<code>status=healthy</code>); <code>in col=val</code> hoists partitions. 6.8x fewer tokens than JSON.
+          <strong><code>sum</code></strong> puts row counts, category counts, and numeric bounds on line 1; <strong><code>cols c1\tc2=default</code></strong> omits modal cell values so anomalies stand out; <strong><code>in col=val</code></strong> hoists repeating partition keys once per group (6.8x fewer tokens than JSON).
         </div>
-        <pre><code class="language-leane"># Added: line-1 summary gives totals, distributions, and numeric ranges
+        <pre><code class="language-leane"># line 1 summary gives totals, distributions, and numeric bounds
 sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465
 
-# Added: cols defines modal defaults so matching cells stay empty
+# cols defines modal defaults so matching cells stay empty
 cols id	status=healthy	p99_ms	rps
 
-# Added: in col=val factors repeating partition keys once per group
+# in col=val factors repeating partition keys once per group
 in region=us-east-1
  svc_1		14	1200
  svc_2		17	1315
@@ -200,41 +197,41 @@ in region=eu-central-1
       </div>
 
       <div class="code-card" id="addTools">
-        <div class="code-hdr">
-          <strong>3. MCP Schemas &amp; Tool Calls</strong>
-          <span>Added: <code>mode</code>, flat <code>ok tool.arg</code>, call frames</span>
+        <div class="code-hdr-stack">
+          <div class="code-hdr-main">03 &middot; mode, ok tool.arg, ok tool : call</div>
+          <div class="code-hdr-sub">MCP Schemas &amp; Tool Calls</div>
         </div>
         <div class="code-note">
-          <strong>Built for function calling:</strong> Replaces deeply nested OpenAI/MCP JSON Schema trees (-61.0% tokens) with 1-line-per-parameter <code>ok</code> definitions and single-line <code>tool</code> call envelopes.
+          <strong><code>mode schema | mcp | tool_call</code></strong> declares envelope framing; <strong><code>ok tool.arg : type required | ...</code></strong> flattens nested JSON Schema trees onto 1 line per argument (2.6x fewer tokens); <strong><code>ok tool.fn : call</code></strong> emits flat 1 line invocations.
         </div>
-        <pre><code class="language-leane"># Added: flat tool schema (1 parameter per line, zero JSON boilerplate)
+        <pre><code class="language-leane"># flat tool schema (1 parameter per line, zero JSON boilerplate)
 mode schema | code_search
 ctx code_search/ : Search workspace symbols and source files
 ok code_search.query : string required | Symbol or regex
 ok code_search.scope : string required | enum=code|tests|all default="code"
 ok code_search.limit : integer optional | default=8
 
-# Added: single-line tool call frame + machine-readable mode tag
+# single line tool call frame + machine readable mode tag
 ok tool.code_search : call | call_id=call_9f2a query=verify_jwt scope=code
 mode mcp | 2 hits</code></pre>
       </div>
 
       <div class="code-card" id="addPrompts">
-        <div class="code-hdr">
-          <strong>4. Agent Prompts &amp; Proof Gates</strong>
-          <span>Added: <code> 42\t</code>, <code>pitfall</code>; Lean <code>by</code> / <code>sorry</code></span>
+        <div class="code-hdr-stack">
+          <div class="code-hdr-main">04 &middot;  42\t, pitfall, req / inv / flow, #</div>
+          <div class="code-hdr-sub">Prompts &amp; Proof Gates (by / sorry)</div>
         </div>
         <div class="code-note">
-          <strong>From Lean <code>by</code> / <code>sorry</code>:</strong> Replaces XML tags (-28.6% tokens) with <code>mode</code> discipline, column-1 line numbers (<code> 42\t</code>), <code>pitfall</code> warnings, and machine-checked <code>req</code> / <code>inv</code> / <code>flow</code> witness assertions.
+          <strong><code> 42\tcode</code></strong> anchors exact column 1 line numbers; <strong><code>pitfall</code></strong> pins guardrails directly in context; <strong><code>req</code></strong> / <strong><code>inv</code></strong> / <strong><code>flow</code></strong> bind claims to Lean <strong><code>by test:...</code></strong> / <strong><code>by ast</code></strong> witnesses or flag <strong><code>sorry</code></strong>; <strong><code>#</code></strong> starts ignorable wire comments.
         </div>
-        <pre><code class="language-leane"># Added: execution mode, line-anchored code ( 42\t), and safety pitfalls
+        <pre><code class="language-leane"># execution mode, line anchored code ( 42\t), and safety pitfalls
 mode batch | edit once, compile once, verify invariants
 ok src/auth/jwt.rs:42-43
  42	pub fn verify_jwt(tok: &amp;str, key: &amp;DecodingKey) -&gt; Result&lt;Claims&gt; {
  43	    let val = Validation::new(Algorithm::EdDSA);
 pitfall Never re-enable Algorithm::HS256 fallback in Validation::new
 
-# From Lean by / sorry: verifiable assertions vs explicit unproved gaps
+# verifiable assertions vs explicit unproved gaps (by / sorry)
 req jwt_valid : check jti blocklist before Claims | by test:jwt_revocation
 inv alg_eddsa : Validation::new uses Algorithm::EdDSA | by ast
 flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
