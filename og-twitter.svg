@@ -6,8 +6,8 @@
   <text x="1520" y="88" text-anchor="end" font-family="'Liberation Mono', monospace" font-size="20" fill="#90a4ae">leane.xerj.org</text>
   <line x1="80" y1="112" x2="1520" y2="112" stroke="#333333" stroke-width="1"/>
 
-  <text x="80" y="232" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="80" fill="#eeeeee" letter-spacing="-1">LEANE: <tspan fill="#3b94ff">14.8x</tspan> LESS AI TOKENS.</text>
-  <text x="80" y="294" font-family="'Lato', 'Liberation Sans', sans-serif" font-size="30" fill="#90a4ae">Extended LEAN data protocol: meaning, execution, 0.0% BPE escape drift.</text>
+  <text x="80" y="232" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="80" fill="#eeeeee" letter-spacing="-1">MEET LEANE: <tspan fill="#3b94ff">14.8x</tspan> LESS AI TOKENS.</text>
+  <text x="80" y="294" font-family="'Lato', 'Liberation Sans', sans-serif" font-size="30" fill="#90a4ae">Extended Lean as an API &amp; data protocol: meaning, execution, 0.0% BPE escape drift.</text>
 
   <g transform="translate(80, 366)">
     <rect x="0" y="0" width="700" height="310" fill="#1e1e1e" stroke="#333333" stroke-width="1"/>

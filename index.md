@@ -1,11 +1,11 @@
 ---
-title: LEANE: Extended LEAN Data Protocol to Save up to 14.8x Tokens for AI
-description: Extended LEAN as a data protocol and proof language for AI: semantic context, line-1 summaries, machine-checked by/sorry witnesses, up to 14.8x token savings, and 0.0% BPE escape drift.
+title: Meet LeanE: Extended Lean as API & Data Protocol to Save up to 14.8x Tokens
+description: Meet LeanE (Extended Lean), an API and data protocol built natively for AI: semantic context, line-1 summaries, machine-checked by/sorry witnesses, up to 14.8x token savings, and 0.0% BPE escape drift.
 canonical: https://leane.xerj.org/
 updated: 2026-12-26
 ---
 
-# LEANE (`text/vnd.leane`): Extended LEAN as Data Protocol to Save up to 14.8x Tokens for AI
+# Meet LeanE (`text/vnd.leane`): Extended Lean as API & Data Protocol for AI
 
 **LEANE** (**Extended Lean**) is the first data format and proof language built natively for AI. Concise, executable, and semantically grounded, it combines Lean 4's blockless syntax, `namespace` scoping, line-1 dataset summaries, and machine-checked `by <witness>` / `sorry` proof obligations on an unescaped wire: cutting polyglot search tokens **14.8x** (`13,350 -> 901`), SQL tables **6.8x** (`68 vs 465`), tool schemas **2.6x** (`83 vs 213`), and coding-agent tokens **4.1x** (`+152.7%` solves/min) with **0.0%** BPE escape splits.
 

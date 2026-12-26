@@ -213,8 +213,8 @@ html[data-theme="night"] .lean-logo-sm {
 h1.hero {
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(40px, 5.6vw, 74px);
-  line-height: 0.94;
+  font-size: clamp(36px, 4.7vw, 58px);
+  line-height: 0.98;
   letter-spacing: -0.015em;
   text-transform: uppercase;
   margin: 0 0 16px;
