@@ -18,3 +18,8 @@ fi
 npx --yes wrangler pages deploy "$HERE" \
   --project-name "$PROJECT" \
   --branch main
+
+if [[ -f "$HERE/../rflx/ops/check_leane_sync.py" ]]; then
+  echo "Checking sibling rflx & xerj-hub-cloud sync with leane SDK..."
+  python3 "$HERE/../rflx/ops/check_leane_sync.py" --strict-siblings
+fi
