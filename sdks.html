@@ -51,7 +51,7 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>JS / TS (<code>leane</code>)</strong></td>
+            <td><strong>JS / TS (<code>@xerj/leane</code>)</strong></td>
             <td>Node &ge;18, Deno, Bun, Chrome/Safari/Firefox, Cloudflare Workers</td>
             <td><code>encode</code>, <code>decode</code>, <code>parseStream</code>, JSON/JSONL/CSV/YAML/XML/Schema/ToolCall, MCP, HTTP</td>
             <td><a href="/dist/leane-js-1.0.0.tar.gz"><code>leane-js-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/js/src/index.mjs">source</a> &middot; <a href="/sdk/js/src/index.d.ts">d.ts</a></td>
@@ -66,13 +66,13 @@
             <td><strong>Rust (<code>leane</code> crate)</strong></td>
             <td>Linux, macOS, Windows, WASM (empty <code>[dependencies]</code>)</td>
             <td><code>encode</code>, <code>decode</code>, <code>from_csv</code>, <code>prefers_leane</code> HTTP parser, prompt contract</td>
-            <td><a href="/dist/leane-rs-1.0.0.tar.gz"><code>leane-rs-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/rs/src/lib.rs">source</a></td>
+            <td><code>cargo add leane</code> (<a href="https://crates.io/crates/leane" target="_blank" rel="noopener">crates.io</a>) &middot; <a href="/dist/leane-rs-1.0.0.tar.gz"><code>leane-rs-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/rs/src/lib.rs">source</a></td>
           </tr>
           <tr>
             <td><strong>Go (<code>xerj-team/leane/sdk/go</code>)</strong></td>
             <td>Go 1.21+ stdlib on Linux, macOS, Windows, Alpine containers</td>
             <td><code>Encode</code>, <code>DecodeReader</code> streaming reader, <code>FromCSV</code>, <code>NegotiateHTTP</code></td>
-            <td><a href="/dist/leane-go-1.0.0.tar.gz"><code>leane-go-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/go/leane.go">source</a></td>
+            <td><code>go get github.com/xerj-team/leane/sdk/go@v1.0.0</code> (<a href="https://pkg.go.dev/github.com/xerj-team/leane/sdk/go" target="_blank" rel="noopener">pkg.go.dev</a>) &middot; <a href="/dist/leane-go-1.0.0.tar.gz"><code>leane-go-1.0.0.tar.gz</code></a> &middot; <a href="/sdk/go/leane.go">source</a></td>
           </tr>
           <tr>
             <td><strong>Examples &amp; Checksums</strong></td>
@@ -157,9 +157,9 @@
 (function () {
   var SNIPPETS = {
     js: {
-      title: "JavaScript / TypeScript / Edge Workers: leane",
+      title: "JavaScript / TypeScript / Edge Workers: @xerj/leane",
       lang: "language-js",
-      code: 'import {\n  encode, decode, fromJson, fromCsv, fromXmlSimple,\n  schemaToLeanePrompt, toolCallToLeane, openaiToolResult,\n  anthropicToolResult, mcpTextResult, httpNegotiate,\n} from "leane";\n\nconst wire = fromJson(apiPayload);\nconst xmlWire = fromXmlSimple("<search><hit path=\\"src/a.rs\\" lines=\\"10\\"><body>fn ok() {}</body></hit></search>");\nconst schemaPrompt = schemaToLeanePrompt(openAiToolSchema, "code_search");\nconst mcpReply = mcpTextResult([{ loc: "src/auth/jwt.rs", lines: [42], kind: "fn", score: 0.94, text: "pub fn verify_jwt() {}" }]);'
+      code: 'import {\n  encode, decode, fromJson, fromCsv, fromXmlSimple,\n  schemaToLeanePrompt, toolCallToLeane, openaiToolResult,\n  anthropicToolResult, mcpTextResult, httpNegotiate,\n} from "@xerj/leane";\n\nconst wire = fromJson(apiPayload);\nconst xmlWire = fromXmlSimple("<search><hit path=\\"src/a.rs\\" lines=\\"10\\"><body>fn ok() {}</body></hit></search>");\nconst schemaPrompt = schemaToLeanePrompt(openAiToolSchema, "code_search");\nconst mcpReply = mcpTextResult([{ loc: "src/auth/jwt.rs", lines: [42], kind: "fn", score: 0.94, text: "pub fn verify_jwt() {}" }]);'
     },
     py: {
       title: "Python 3.10+ / FastAPI / Starlette: leane",
@@ -169,12 +169,12 @@
     rs: {
       title: "Rust Crate (Zero Dependencies): leane",
       lang: "language-rs",
-      code: 'use leane::{Record, encode, decode, from_csv, prefers_leane, prompt_contract};\n\nlet recs = [Record {\n    loc: "src/auth/jwt.rs", lines: &[42, 43],\n    kind: Some("fn"), score: Some(0.94), weak: false, note: None,\n    text: "pub fn verify_jwt(tok: &str) -> Result<Claims, Err> { Ok(claims) }",\n}];\nlet wire = encode(&recs, Some("verify_jwt"), None, Some("api"));\nassert_eq!(decode(&wire).records[0].resolved_loc, "src/auth/jwt.rs");'
+      code: '// cargo add leane\nuse leane::{Record, encode, decode, from_csv, prefers_leane, prompt_contract};\n\nlet recs = [Record {\n    loc: "src/auth/jwt.rs", lines: &[42, 43],\n    kind: Some("fn"), score: Some(0.94), weak: false, note: None,\n    text: "pub fn verify_jwt(tok: &str) -> Result<Claims, Err> { Ok(claims) }",\n}];\nlet wire = encode(&recs, Some("verify_jwt"), None, Some("api"));\nassert_eq!(decode(&wire).records[0].resolved_loc, "src/auth/jwt.rs");'
     },
     go: {
       title: "Go Stdlib Module: github.com/xerj-team/leane/sdk/go",
       lang: "language-go",
-      code: 'package main\n\nimport (\n\t"net/http"\n\t"github.com/xerj-team/leane/sdk/go"\n)\n\nfunc searchHandler(w http.ResponseWriter, r *http.Request) {\n\tif leane.NegotiateHTTP(r.Header.Get("Accept"), r.URL.Query().Get("format")) == "leane" {\n\t\twire := leane.Encode([]leane.Record{{\n\t\t\tLoc: "src/auth/jwt.rs", Lines: []int{42}, Kind: "fn", Score: 0.94, HasScore: true,\n\t\t\tText: "pub fn verify_jwt() {}",\n\t\t}}, "verify_jwt", "zero-hits", "api", nil)\n\t\tw.Header().Set("Content-Type", "text/vnd.leane; charset=utf-8")\n\t\tw.Write([]byte(wire))\n\t}\n}'
+      code: '// go get github.com/xerj-team/leane/sdk/go@v1.0.0\npackage main\n\nimport (\n\t"net/http"\n\t"github.com/xerj-team/leane/sdk/go"\n)\n\nfunc searchHandler(w http.ResponseWriter, r *http.Request) {\n\tif leane.NegotiateHTTP(r.Header.Get("Accept"), r.URL.Query().Get("format")) == "leane" {\n\t\twire := leane.Encode([]leane.Record{{\n\t\t\tLoc: "src/auth/jwt.rs", Lines: []int{42}, Kind: "fn", Score: 0.94, HasScore: true,\n\t\t\tText: "pub fn verify_jwt() {}",\n\t\t}}, "verify_jwt", "zero-hits", "api", nil)\n\t\tw.Header().Set("Content-Type", "text/vnd.leane; charset=utf-8")\n\t\tw.Write([]byte(wire))\n\t}\n}'
     },
     cli: {
       title: "Cross-Platform CLI & Archives",

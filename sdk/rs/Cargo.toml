@@ -2,12 +2,14 @@
 name = "leane"
 version = "1.0.0"
 edition = "2021"
+authors = ["XERJ Team <team@xerj.org>"]
 license = "Apache-2.0"
-description = "Zero-dependency LEANE v1.0 wire protocol and AI prompt encoder, streaming parser, CSV converter, and HTTP negotiator."
+description = "Zero-dependency LeanE (Extended Lean) wire protocol and AI prompt encoder, streaming parser, CSV converter, and HTTP negotiator."
+readme = "README.md"
 homepage = "https://leane.xerj.org/"
 documentation = "https://leane.xerj.org/spec"
 repository = "https://github.com/xerj-team/leane"
-keywords = ["leane", "llm", "mcp", "tokenizer", "wire-protocol"]
+keywords = ["leane", "lean", "llm", "mcp", "wire-protocol"]
 categories = ["encoding", "parser-implementations"]
 
 [dependencies]
