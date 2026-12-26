@@ -1,81 +1,46 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
-  <defs>
-    <pattern id="gridTw" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#1b2230" stroke-width="1"/>
-    </pattern>
-    <linearGradient id="amberTw" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ffc400"/>
-      <stop offset="100%" stop-color="#ff9900"/>
-    </linearGradient>
-  </defs>
+  <rect width="1600" height="900" fill="#0b0b0d"/>
+  <rect x="0" y="0" width="1600" height="5" fill="#ffc400"/>
 
-  <rect width="1600" height="900" fill="#0c0f16"/>
-  <rect width="1600" height="900" fill="url(#gridTw)" opacity="0.7"/>
-  <rect x="0" y="0" width="1600" height="12" fill="url(#amberTw)"/>
-  <rect x="0" y="888" width="1600" height="12" fill="url(#amberTw)"/>
+  <text x="80" y="88" font-family="'IBM Plex Sans', 'Liberation Sans', sans-serif" font-weight="600" font-size="20" fill="#a8a49d" letter-spacing="3.5">XERJ  ·  LEANE v1.0  ·  TEXT/VND.LEANE</text>
+  <text x="1520" y="88" text-anchor="end" font-family="'Liberation Mono', monospace" font-size="20" fill="#a8a49d">leane.xerj.org</text>
+  <line x1="80" y1="112" x2="1520" y2="112" stroke="#2b2a28" stroke-width="1"/>
 
-  <!-- Header -->
-  <g transform="translate(80, 62)">
-    <rect width="50" height="50" rx="8" fill="#ffc400"/>
-    <text x="25" y="34" text-anchor="middle" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="28" fill="#0c0f16">λE</text>
-    <text x="72" y="34" font-family="'Liberation Mono', monospace" font-weight="700" font-size="21" fill="#ffc400" letter-spacing="2.5">LEANE v1.0  ·  API PROTOCOLS &amp; AI PROMPTS</text>
-    <rect x="1150" y="6" width="290" height="38" rx="19" fill="#172030" stroke="#2c3a52"/>
-    <text x="1295" y="31" text-anchor="middle" font-family="'Liberation Mono', monospace" font-size="18" fill="#9fb2cc">https://leane.xerj.org</text>
+  <text x="80" y="232" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="80" fill="#f4f2ec" letter-spacing="-1">CUT AI WIRE TOKENS BY <tspan fill="#ffc400">93.3%</tspan>.</text>
+  <text x="80" y="294" font-family="'Lato', 'Liberation Sans', sans-serif" font-size="30" fill="#a8a49d">Lean Extended notation replacing JSON across AI APIs, MCP tool calls, schemas &amp; prompts.</text>
+
+  <g transform="translate(80, 366)">
+    <rect x="0" y="0" width="700" height="310" fill="#16161a" stroke="#3a3836" stroke-width="1"/>
+    <line x1="0" y1="50" x2="700" y2="50" stroke="#2b2a28" stroke-width="1"/>
+    <text x="24" y="33" font-family="'Liberation Mono', monospace" font-weight="700" font-size="17" fill="#e2767c">JSON · REPEATED KEYS &amp; ESCAPED \n</text>
+    <text x="24" y="96" font-family="'Liberation Mono', monospace" font-size="18" fill="#a8a49d">{"hits":[{"path":"src/auth/jwt.rs",</text>
+    <text x="24" y="130" font-family="'Liberation Mono', monospace" font-size="18" fill="#a8a49d">  "body":"fn check() {\n  ok(\"yes\");\n}"</text>
+    <text x="24" y="164" font-family="'Liberation Mono', monospace" font-size="18" fill="#78746d">}, {"path":"src/auth/keys.rs", ...}]}</text>
+    <text x="24" y="232" font-family="'IBM Plex Sans', sans-serif" font-size="19" fill="#e2767c">47.5% BPE split rate on \n · 0/4 recovered at 75% byte cut</text>
+
+    <rect x="740" y="0" width="700" height="310" fill="#16161a" stroke="#3a3836" stroke-width="1"/>
+    <line x1="740" y1="50" x2="1440" y2="50" stroke="#2b2a28" stroke-width="1"/>
+    <text x="764" y="33" font-family="'Liberation Mono', monospace" font-weight="700" font-size="17" fill="#6ee7b7">LEANE · PLAIN LINES &amp; ZERO ESCAPES</text>
+    <text x="764" y="94" font-family="'Liberation Mono', monospace" font-size="18" fill="#ffc400">in src/auth/</text>
+    <text x="764" y="128" font-family="'Liberation Mono', monospace" font-size="18" fill="#6ee7b7">ok jwt.rs:42 : fn #0.94</text>
+    <text x="764" y="162" font-family="'Liberation Mono', monospace" font-size="18" fill="#f4f2ec"> fn check() { ok("yes"); }</text>
+    <text x="764" y="196" font-family="'Liberation Mono', monospace" font-size="17" fill="#a5b4fc">req jwt_valid : check blocklist | by test:jwt</text>
+    <text x="764" y="252" font-family="'IBM Plex Sans', sans-serif" font-size="19" fill="#6ee7b7">0.0% BPE split · -61% schema tokens · Stream-safe</text>
   </g>
 
-  <!-- Headline -->
-  <g transform="translate(80, 204)">
-    <text x="0" y="0" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="76" fill="#ffffff" letter-spacing="-1">STOP FEEDING JSON TO BPE.</text>
-    <text x="0" y="84" font-family="'Lato', 'Liberation Sans', sans-serif" font-weight="900" font-size="76" fill="#ffc400" letter-spacing="-1">USE LEANE FOR WIRE &amp; PROMPT.</text>
-    <text x="0" y="140" font-family="'Lato', 'Liberation Sans', sans-serif" font-size="28" fill="#bcc7d6">Zero-escape verbatim payloads, prefix-factored namespaces, and truncation-safe streaming.</text>
-  </g>
+  <line x1="80" y1="736" x2="1520" y2="736" stroke="#2b2a28" stroke-width="1"/>
+  <text x="80" y="800" font-family="'Lato', sans-serif" font-weight="900" font-size="44" fill="#ffc400">-93.3%</text>
+  <text x="80" y="836" font-family="'Liberation Mono', monospace" font-size="17" fill="#a8a49d">POLYGLOT WIRE (o200k)</text>
 
-  <!-- Dual Panel -->
-  <g transform="translate(80, 396)">
-    <rect x="0" y="0" width="690" height="290" rx="12" fill="#171217" stroke="#7c2d2d" stroke-width="2"/>
-    <rect x="0" y="0" width="690" height="46" rx="12" fill="#2a1519"/>
-    <rect x="0" y="34" width="690" height="12" fill="#2a1519"/>
-    <text x="24" y="30" font-family="'Liberation Mono', monospace" font-weight="700" font-size="17" fill="#fca5a5">JSON / JSONL / XML ENVELOPES</text>
-    <text x="666" y="30" text-anchor="end" font-family="'Liberation Mono', monospace" font-weight="700" font-size="17" fill="#fca5a5">0% Truncation Survival</text>
-    <text x="24" y="86" font-family="'Liberation Mono', monospace" font-size="18" fill="#e5b3b3">{"hits":[{"path":"src/auth/jwt.rs",</text>
-    <text x="24" y="116" font-family="'Liberation Mono', monospace" font-size="18" fill="#e5b3b3">  "text":"fn check() {\n  ok(\"yes\");\n}"</text>
-    <text x="24" y="146" font-family="'Liberation Mono', monospace" font-size="18" fill="#b47e7e">}, {"path":"src/auth/keys.rs", ...}]}</text>
-    <text x="24" y="202" font-family="'Lato', sans-serif" font-size="19" fill="#fca5a5">✗ \n &amp; \" escapes corrupt 47.5% of BPE boundaries</text>
-    <text x="24" y="236" font-family="'Lato', sans-serif" font-size="19" fill="#fca5a5">✗ Cut 1 byte off the tail and JSON.parse() yields 0 hits</text>
-    <text x="24" y="270" font-family="'Lato', sans-serif" font-size="19" fill="#fca5a5">✗ OpenAI JSON Tool Schemas burn 2x prompt budget</text>
+  <line x1="440" y1="754" x2="440" y2="844" stroke="#2b2a28" stroke-width="1"/>
+  <text x="472" y="800" font-family="'Lato', sans-serif" font-weight="900" font-size="44" fill="#f4f2ec">0.0%</text>
+  <text x="472" y="836" font-family="'Liberation Mono', monospace" font-size="17" fill="#a8a49d">BPE ESCAPE DRIFT</text>
 
-    <polygon points="710,145 734,145 734,132 762,154 734,176 734,163 710,163" fill="#ffc400"/>
+  <line x1="800" y1="754" x2="800" y2="844" stroke="#2b2a28" stroke-width="1"/>
+  <text x="832" y="800" font-family="'Lato', sans-serif" font-weight="900" font-size="44" fill="#f4f2ec">-61.0%</text>
+  <text x="832" y="836" font-family="'Liberation Mono', monospace" font-size="17" fill="#a8a49d">TOOL SCHEMA PROMPTS</text>
 
-    <rect x="780" y="0" width="660" height="290" rx="12" fill="#0f1917" stroke="#2f855a" stroke-width="2.5"/>
-    <rect x="780" y="0" width="660" height="46" rx="12" fill="#132c22"/>
-    <rect x="780" y="34" width="660" height="12" fill="#132c22"/>
-    <text x="804" y="30" font-family="'Liberation Mono', monospace" font-weight="700" font-size="17" fill="#6ee7b7">LEANE v1.0 · PROTOCOL + PROMPT</text>
-    <text x="1416" y="30" text-anchor="end" font-family="'Liberation Mono', monospace" font-weight="700" font-size="17" fill="#6ee7b7">100% Stream Recoverable</text>
-    <text x="804" y="84" font-family="'Liberation Mono', monospace" font-size="18" fill="#ffc400">in src/auth/</text>
-    <text x="804" y="112" font-family="'Liberation Mono', monospace" font-size="18" fill="#6ee7b7">ok jwt.rs:42 : fn #0.94</text>
-    <text x="804" y="140" font-family="'Liberation Mono', monospace" font-size="18" fill="#f1f5f9"> fn check() { ok("yes"); }</text>
-    <text x="804" y="172" font-family="'Liberation Mono', monospace" font-size="17" fill="#93c5fd">ok tool.scope : string required | enum=code|all</text>
-    <text x="804" y="204" font-family="'Liberation Mono', monospace" font-size="17" fill="#fca5a5">no "missing_fn" : zero-hits</text>
-    <text x="804" y="246" font-family="'Lato', sans-serif" font-size="19" fill="#86efac">✓ 0.0% BPE split  ✓ HTTP Accept: text/vnd.leane</text>
-    <text x="804" y="274" font-family="'Lato', sans-serif" font-size="19" fill="#86efac">✓ Zero-dep SDKs: JS, Python, Rust &amp; Go + Converters</text>
-  </g>
-
-  <!-- KPI strip -->
-  <g transform="translate(80, 730)">
-    <rect x="0" y="0" width="336" height="106" rx="10" fill="#141a24" stroke="#283345"/>
-    <text x="24" y="48" font-family="'Lato', sans-serif" font-weight="900" font-size="40" fill="#ffc400">-93.3%</text>
-    <text x="24" y="82" font-family="'Liberation Mono', monospace" font-size="16" fill="#aebacb">POLYGLOT WIRE (o200k)</text>
-
-    <rect x="368" y="0" width="336" height="106" rx="10" fill="#141a24" stroke="#283345"/>
-    <text x="392" y="48" font-family="'Lato', sans-serif" font-weight="900" font-size="40" fill="#5ce69a">-61.0%</text>
-    <text x="392" y="82" font-family="'Liberation Mono', monospace" font-size="16" fill="#aebacb">TOOL SCHEMA PROMPTS</text>
-
-    <rect x="736" y="0" width="336" height="106" rx="10" fill="#141a24" stroke="#283345"/>
-    <text x="760" y="48" font-family="'Lato', sans-serif" font-weight="900" font-size="40" fill="#93c5fd">-75.6%</text>
-    <text x="760" y="82" font-family="'Liberation Mono', monospace" font-size="16" fill="#aebacb">E2E CODING AGENTS</text>
-
-    <rect x="1104" y="0" width="336" height="106" rx="10" fill="#141a24" stroke="#283345"/>
-    <text x="1128" y="48" font-family="'Lato', sans-serif" font-weight="900" font-size="40" fill="#ffffff">+152%</text>
-    <text x="1128" y="82" font-family="'Liberation Mono', monospace" font-size="16" fill="#ffc400">SOLVES / MINUTE</text>
-  </g>
+  <line x1="1160" y1="754" x2="1160" y2="844" stroke="#2b2a28" stroke-width="1"/>
+  <text x="1192" y="800" font-family="'Lato', sans-serif" font-weight="900" font-size="44" fill="#f4f2ec">-75.6%</text>
+  <text x="1192" y="836" font-family="'Liberation Mono', monospace" font-size="17" fill="#a8a49d">E2E AGENT TOKENS</text>
 </svg>

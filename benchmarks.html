@@ -1,78 +1,63 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benchmarks — LEANE Format Showdown, BPE Study &amp; rflx v4.7.0 Arena</title>
-<meta name="description" content="Dedicated benchmark report for LEANE: JSON/YAML/XML/Markdown wire showdown, XERJ rc107 BPE escape study (-93.3%), and rflx v4.7.0 multi-harness Tomography Arena runs (-75.6% agent tokens).">
+<meta name="description" content="Benchmark scores for LEANE: JSON/YAML/XML/Markdown showdown, XERJ rc107 BPE escape study (-93.3%), and rflx v4.7.0 multi-harness Tomography Arena (-75.6% agent tokens).">
 <link rel="canonical" href="https://leane.xerj.org/benchmarks">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a href="/" class="logo">
-      <span class="logo-mark">λE</span>
-      <span class="logo-text">LEANE v1.0</span>
-    </a>
-    <nav class="nav" aria-label="Primary">
-      <a href="/" data-nav="home">Overview</a>
-      <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
-      <a href="/playground" data-nav="playground">Workbench</a>
-      <a href="/sdks" data-nav="sdks">SDKs &amp; Converters</a>
-      <a href="/examples" data-nav="examples">MCP &amp; Tool Calls</a>
-      <a href="/spec" data-nav="spec">Spec</a>
-    </nav>
-    <div class="nav-actions">
-      <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
-      <button class="btn" id="btnSharePitch" type="button">Copy Pitch</button>
-      <button class="btn" id="btnTheme" type="button">Day / Night</button>
-    </div>
-  </div>
-</header>
+<nav class="nav" aria-label="Primary">
+  <a href="/" class="brand">LEAN<span class="acc">E</span></a>
+  <span class="nav-links">
+    <a href="/" data-nav="home">Overview</a>
+    <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
+    <a href="/playground" data-nav="playground">Workbench</a>
+    <a href="/sdks" data-nav="sdks">SDKs</a>
+    <a href="/examples" data-nav="examples">MCP &amp; Tools</a>
+    <a href="/spec" data-nav="spec">Spec</a>
+  </span>
+  <span class="spacer"></span>
+  <span class="nav-right">
+    <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
+    <span class="theme-switch" aria-label="Theme">
+      <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
+    </span>
+  </span>
+</nav>
 
 <main>
-  <section class="page-head">
-    <div class="wrap">
-      <div class="pill-row">
-        <span class="pill pill-brand">Empirical Benchmarks</span>
-        <span class="pill">Wire BPE + Live Agent Runs</span>
-      </div>
-      <h1 class="page-title">LEANE Benchmarks <span class="hl">&amp; Token Studies</span></h1>
-      <p class="hero-lead">
-        Organized into three isolated benchmark suites so wire formatting efficiency, BPE tokenizer preservation, and multi-turn coding-agent runs are never conflated.
-      </p>
+  <section>
+    <p class="kicker">EMPIRICAL MEASUREMENTS <span class="dash">&middot;</span> THREE ISOLATED SUITES</p>
+    <h1 class="page-title">LEANE BENCHMARKS <span class="accent">&amp; TOKEN STUDIES</span></h1>
+    <p class="muted-copy">
+      Wire-format comparisons, real BPE vocabulary boundary tests, and multi-turn coding-agent runs are reported in separate tabs so numbers are never conflated.
+    </p>
 
-      <div class="tab-bar" role="tablist" aria-label="Benchmark Suite Switcher">
-        <button class="tab-btn active" type="button" data-bench-tab="showdown">1. Format Showdown (Wire + Schema)</button>
-        <button class="tab-btn" type="button" data-bench-tab="rc107">2. XERJ rc107 Tokenizer Study</button>
-        <button class="tab-btn" type="button" data-bench-tab="arena">3. rflx v4.7.0 Live Agent Arena</button>
-      </div>
+    <div class="tab-bar" role="tablist" aria-label="Benchmark Suite Switcher">
+      <button class="tab-btn active" type="button" data-bench-tab="showdown">1. Format Showdown (Wire + Schema)</button>
+      <button class="tab-btn" type="button" data-bench-tab="rc107">2. XERJ rc107 Tokenizer Study</button>
+      <button class="tab-btn" type="button" data-bench-tab="arena">3. rflx v4.7.0 Live Agent Arena</button>
     </div>
-  </section>
 
-  <!-- PANEL 1: FORMAT SHOWDOWN -->
-  <section class="tab-panel active" id="panel-showdown">
-    <div class="wrap">
-      <div class="sec-tag">Suite 1 · Offline Reproducible</div>
-      <h2 class="sec-title">Format Showdown Across 4 Real AI Workloads</h2>
-      <p class="sec-desc">
-        Measured directly by running <a href="/examples/format_showdown.mjs"><code>node examples/format_showdown.mjs</code></a> against identical data across Pretty JSON, Compact JSON, JSONL, YAML, XML, Markdown, and LEANE v1.0.
-      </p>
+    <div class="tab-panel active" id="panel-showdown">
+      <h2 class="scene">FORMAT SHOWDOWN ACROSS 4 WORKLOADS</h2>
+      <p class="muted-copy">Reproduced offline via <a href="/examples/format_showdown.mjs"><code>node examples/format_showdown.mjs</code></a>.</p>
 
-      <div class="card" style="margin-bottom: 18px;">
-        <h3 style="margin-bottom: 10px;">Visual Token Comparison (Lower is Better)</h3>
+      <div class="chart-group">
         <div class="bar-row"><span>Code API · Pretty JSON</span><div class="bar-track"><div class="bar-fill base" style="width: 85%"></div></div><span>395 estTok</span></div>
         <div class="bar-row"><span>Code API · XML</span><div class="bar-track"><div class="bar-fill base" style="width: 63%"></div></div><span>294 estTok</span></div>
         <div class="bar-row"><span>Code API · Markdown</span><div class="bar-track"><div class="bar-fill base" style="width: 49%"></div></div><span>227 estTok</span></div>
-        <div class="bar-row"><span>Code API · LEANE v1.0</span><div class="bar-track"><div class="bar-fill" style="width: 42%"></div></div><span class="win-pill">196 (-50.4%)</span></div>
+        <div class="bar-row"><span>Code API · LEANE</span><div class="bar-track"><div class="bar-fill" style="width: 42%"></div></div><span class="delta-ok">196 (-50.4%)</span></div>
         <div class="bar-row"><span>Tool Schema · JSON</span><div class="bar-track"><div class="bar-fill base" style="width: 46%"></div></div><span>213 estTok</span></div>
-        <div class="bar-row"><span>Tool Schema · LEANE</span><div class="bar-track"><div class="bar-fill" style="width: 18%"></div></div><span class="win-pill">83 (-61.0%)</span></div>
+        <div class="bar-row"><span>Tool Schema · LEANE</span><div class="bar-track"><div class="bar-fill" style="width: 18%"></div></div><span class="delta-ok">83 (-61.0%)</span></div>
         <div class="bar-row"><span>SQL 12 Rows · JSON</span><div class="bar-track"><div class="bar-fill base" style="width: 100%"></div></div><span>465 estTok</span></div>
-        <div class="bar-row"><span>SQL 12 Rows · LEANE</span><div class="bar-track"><div class="bar-fill" style="width: 43%"></div></div><span class="win-pill">200 (-57.0%)</span></div>
+        <div class="bar-row"><span>SQL 12 Rows · LEANE</span><div class="bar-track"><div class="bar-fill" style="width: 43%"></div></div><span class="delta-ok">200 (-57.0%)</span></div>
       </div>
 
       <div class="tbl-wrap">
@@ -89,67 +74,52 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>Code Search API (4 hits)</td><td>Pretty JSON</td><td class="num">1,376 B</td><td class="num">395</td><td class="num">baseline</td><td class="num">4</td><td><span class="bad-pill">0 / 4 records</span></td></tr>
-            <tr><td>Code Search API (4 hits)</td><td>Compact JSON</td><td class="num">1,034 B</td><td class="num">395</td><td class="num">0.0% tok</td><td class="num">4</td><td><span class="bad-pill">0 / 4 records</span></td></tr>
-            <tr><td>Code Search API (4 hits)</td><td>JSONL</td><td class="num">844 B</td><td class="num">329</td><td class="num">-16.7%</td><td class="num">4</td><td><span class="bad-pill">Escaped code</span></td></tr>
-            <tr><td>Code Search API (4 hits)</td><td>YAML</td><td class="num">922 B</td><td class="num">211</td><td class="num">-46.6%</td><td class="num">0</td><td><span class="bad-pill">Indent ambiguity</span></td></tr>
-            <tr><td>Code Search API (4 hits)</td><td>XML</td><td class="num">947 B</td><td class="num">294</td><td class="num">-25.6%</td><td class="num">0</td><td><span class="bad-pill">Unclosed tags</span></td></tr>
-            <tr><td>Code Search API (4 hits)</td><td>Markdown</td><td class="num">782 B</td><td class="num">227</td><td class="num">-42.5%</td><td class="num">0</td><td><span class="bad-pill">No abstention/dir</span></td></tr>
-            <tr class="row-win"><td>Code Search API (4 hits)</td><td>LEANE v1.0</td><td class="num">817 B</td><td class="num">196</td><td class="num"><span class="win-pill">-50.4%</span></td><td class="num">0</td><td><span class="win-pill">3 / 4 records intact</span></td></tr>
-            <tr><td>SQL Telemetry (12 rows)</td><td>Pretty JSON</td><td class="num">1,392 B</td><td class="num">465</td><td class="num">baseline</td><td class="num">0</td><td><span class="bad-pill">0 / 12 rows</span></td></tr>
-            <tr class="row-win"><td>SQL Telemetry (12 rows)</td><td>LEANE v1.0</td><td class="num">856 B</td><td class="num">200</td><td class="num"><span class="win-pill">-57.0%</span></td><td class="num">0</td><td><span class="win-pill">Row-by-row intact</span></td></tr>
-            <tr><td>OpenAI Tool Schema</td><td>Pretty JSON Schema</td><td class="num">949 B</td><td class="num">213</td><td class="num">baseline</td><td class="num">0</td><td>Bracket &amp; key bloat</td></tr>
-            <tr class="row-win"><td>OpenAI Tool Schema</td><td>LEANE Schema</td><td class="num">516 B</td><td class="num">83</td><td class="num"><span class="win-pill">-61.0%</span></td><td class="num">0</td><td><span class="win-pill">1 param per line</span></td></tr>
-            <tr><td>Prompt File Contract</td><td>XML Prompt Tags</td><td class="num">876 B</td><td class="num">213</td><td class="num">baseline</td><td class="num">0</td><td>No line anchors/witnesses</td></tr>
-            <tr class="row-win"><td>Prompt File Contract</td><td>LEANE Contract</td><td class="num">718 B</td><td class="num">150</td><td class="num"><span class="win-pill">-29.6%</span></td><td class="num">0</td><td><span class="win-pill">Line-anchored + witness</span></td></tr>
+            <tr><td>Code Search API (4 hits)</td><td>Pretty JSON</td><td class="num">1,376 B</td><td class="num">395</td><td class="num">baseline</td><td class="num">4</td><td class="delta-bad">0 / 4 records</td></tr>
+            <tr><td>Code Search API (4 hits)</td><td>Compact JSON</td><td class="num">1,034 B</td><td class="num">395</td><td class="num">0.0% tok</td><td class="num">4</td><td class="delta-bad">0 / 4 records</td></tr>
+            <tr><td>Code Search API (4 hits)</td><td>JSONL</td><td class="num">844 B</td><td class="num">329</td><td class="num">-16.7%</td><td class="num">4</td><td class="delta-bad">Escaped strings</td></tr>
+            <tr><td>Code Search API (4 hits)</td><td>YAML</td><td class="num">922 B</td><td class="num">211</td><td class="num">-46.6%</td><td class="num">0</td><td class="delta-bad">Indent state risk</td></tr>
+            <tr><td>Code Search API (4 hits)</td><td>XML</td><td class="num">947 B</td><td class="num">294</td><td class="num">-25.6%</td><td class="num">0</td><td class="delta-bad">Unclosed tags</td></tr>
+            <tr><td>Code Search API (4 hits)</td><td>Markdown</td><td class="num">782 B</td><td class="num">227</td><td class="num">-42.5%</td><td class="num">0</td><td class="delta-bad">No prefix factoring</td></tr>
+            <tr class="row-win"><td>Code Search API (4 hits)</td><td>LEANE v1.0</td><td class="num">817 B</td><td class="num">196</td><td class="num delta-ok">-50.4%</td><td class="num">0</td><td class="delta-ok">3 / 4 records intact</td></tr>
+            <tr><td>SQL Telemetry (12 rows)</td><td>Pretty JSON</td><td class="num">1,392 B</td><td class="num">465</td><td class="num">baseline</td><td class="num">0</td><td class="delta-bad">0 / 12 rows</td></tr>
+            <tr class="row-win"><td>SQL Telemetry (12 rows)</td><td>LEANE v1.0</td><td class="num">856 B</td><td class="num">200</td><td class="num delta-ok">-57.0%</td><td class="num">0</td><td class="delta-ok">Row-by-row intact</td></tr>
+            <tr><td>OpenAI Tool Schema</td><td>Pretty JSON Schema</td><td class="num">949 B</td><td class="num">213</td><td class="num">baseline</td><td class="num">0</td><td class="delta-bad">Schema key bloat</td></tr>
+            <tr class="row-win"><td>OpenAI Tool Schema</td><td>LEANE Schema</td><td class="num">516 B</td><td class="num">83</td><td class="num delta-ok">-61.0%</td><td class="num">0</td><td class="delta-ok">1 param per line</td></tr>
+            <tr><td>Prompt File Contract</td><td>XML Prompt Tags</td><td class="num">876 B</td><td class="num">213</td><td class="num">baseline</td><td class="num">0</td><td class="delta-bad">No line/witness anchors</td></tr>
+            <tr class="row-win"><td>Prompt File Contract</td><td>LEANE Contract</td><td class="num">718 B</td><td class="num">150</td><td class="num delta-ok">-29.6%</td><td class="num">0</td><td class="delta-ok">Line-anchored + witness</td></tr>
           </tbody>
         </table>
       </div>
     </div>
-  </section>
 
-  <!-- PANEL 2: XERJ RC107 -->
-  <section class="tab-panel" id="panel-rc107">
-    <div class="wrap">
-      <div class="sec-tag">Suite 2 · XERJ rc107 Real Tokenizer Benchmark</div>
-      <h2 class="sec-title">XERJ rc107 Wire Compression &amp; BPE Boundary Study</h2>
-      <p class="sec-desc">
-        Evaluated with real BPE vocabularies (<code>o200k</code>, <code>cl100k</code>, <code>Qwen2.5-Coder</code>, <code>MiniLM</code>) across polyglot search results and head-to-head security auditing.
-      </p>
-
+    <div class="tab-panel" id="panel-rc107">
+      <h2 class="scene">XERJ RC107 REAL TOKENIZER STUDY</h2>
+      <p class="muted-copy">Measured directly against <code>o200k</code>, <code>cl100k</code>, <code>Qwen2.5-Coder</code>, and <code>MiniLM</code> vocabularies.</p>
       <div class="tbl-wrap">
         <table>
           <thead>
-            <tr><th>Experiment</th><th>Baseline</th><th>LEANE</th><th>Verified Outcome</th></tr>
+            <tr><th>Experiment</th><th class="num">Baseline</th><th class="num">LEANE</th><th>Verified Outcome</th></tr>
           </thead>
           <tbody>
-            <tr class="row-win"><td>10-Query Polyglot Code Search (<code>o200k</code>)</td><td class="num">13,350 tok</td><td class="num">901 tok</td><td><span class="win-pill">-93.3% wire tokens</span> (locators 293 tok, -97.8%)</td></tr>
-            <tr class="row-win"><td>16x10 Multi-Language Release Gate</td><td class="num">5,785 tok</td><td class="num">686 tok</td><td><span class="win-pill">-88.1% wire tokens</span> (16 / 16 passing)</td></tr>
-            <tr class="row-win"><td>Escaped Newline Identifier Split (61 IDs, 4 tokenizers)</td><td class="num">47.5% drifted (29/61)</td><td class="num">0.0% drifted (0/61)</td><td><span class="win-pill">Zero BPE corruption</span> on raw passage lines</td></tr>
-            <tr class="row-win"><td>6-Task Security Audit Head-to-Head</td><td class="num">1,214 wire / 8,162 out</td><td class="num">952 wire / 6,704 out</td><td><span class="win-pill">-21.6% wire · -17.9% out</span> · 4 vs 5 turns · 4/4 vs 0/4 <code>sorry</code> catches</td></tr>
+            <tr class="row-win"><td>10-Query Polyglot Code Search (<code>o200k</code>)</td><td class="num">13,350 tok</td><td class="num">901 tok</td><td class="delta-ok">-93.3% wire tokens (-97.8% locators at 293 tok)</td></tr>
+            <tr class="row-win"><td>16x10 Multi-Language Release Gate</td><td class="num">5,785 tok</td><td class="num">686 tok</td><td class="delta-ok">-88.1% wire tokens (16 / 16 passing)</td></tr>
+            <tr class="row-win"><td>Escaped Newline Split (61 IDs, 4 tokenizers)</td><td class="num">47.5% (29/61)</td><td class="num">0.0% (0/61)</td><td class="delta-ok">Zero BPE boundary corruption</td></tr>
+            <tr class="row-win"><td>6-Task Security Audit Head-to-Head</td><td class="num">1,214 / 8,162</td><td class="num">952 / 6,704</td><td class="delta-ok">-21.6% wire · -17.9% out · 4 vs 5 turns · 4/4 sorry catches</td></tr>
           </tbody>
         </table>
       </div>
     </div>
-  </section>
 
-  <!-- PANEL 3: RFLX ARENA -->
-  <section class="tab-panel" id="panel-arena">
-    <div class="wrap">
-      <div class="sec-tag">Suite 3 · rflx v4.7.0 Tomography Arena</div>
-      <h2 class="sec-title">End-to-End Multi-Harness Coding Agent Benchmarks</h2>
-      <p class="sec-desc">
-        Full multi-turn agent benchmarks measuring billed tokens, task completion rate, and solve throughput when LEANE wire formatting and context pruning are enabled inside <code>rflx v4.7.0</code>.
-      </p>
-
-      <div class="card" style="margin-bottom: 18px;">
-        <h3 style="margin-bottom: 10px;">Agent Token Usage: Baseline vs LEANE + rflx v4.7.0</h3>
-        <div class="bar-row"><span>RFLX Native Domains (8)</span><div class="bar-track"><div class="bar-fill base" style="width: 100%"></div></div><span>675,735 tok</span></div>
-        <div class="bar-row"><span>+ LEANE (v4.7.0)</span><div class="bar-track"><div class="bar-fill" style="width: 24.4%"></div></div><span class="win-pill">164,738 (-75.6%)</span></div>
-        <div class="bar-row"><span>RFLX Native Verify (4)</span><div class="bar-track"><div class="bar-fill base" style="width: 50.7%"></div></div><span>342,953 tok</span></div>
-        <div class="bar-row"><span>+ LEANE (v4.7.0)</span><div class="bar-track"><div class="bar-fill" style="width: 12%"></div></div><span class="win-pill">81,186 (-76.3%)</span></div>
-        <div class="bar-row"><span>Antigravity Starter (3)</span><div class="bar-track"><div class="bar-fill base" style="width: 36.5%"></div></div><span>246,799 tok</span></div>
-        <div class="bar-row"><span>+ LEANE (v4.7.0)</span><div class="bar-track"><div class="bar-fill" style="width: 16.6%"></div></div><span class="win-pill">112,240 (-54.5%)</span></div>
+    <div class="tab-panel" id="panel-arena">
+      <h2 class="scene">RFLX V4.7.0 TOMOGRAPHY ARENA</h2>
+      <p class="muted-copy">Multi-turn coding-agent tasks measuring billed tokens, pass rate, and solve speed with LEANE enabled inside <code>rflx v4.7.0</code>.</p>
+      <div class="chart-group">
+        <div class="bar-row"><span>RFLX Domains (8) Base</span><div class="bar-track"><div class="bar-fill base" style="width: 100%"></div></div><span>675,735 tok</span></div>
+        <div class="bar-row"><span>+ LEANE (v4.7.0)</span><div class="bar-track"><div class="bar-fill" style="width: 24.4%"></div></div><span class="delta-ok">164,738 (-75.6%)</span></div>
+        <div class="bar-row"><span>RFLX Verify (4) Base</span><div class="bar-track"><div class="bar-fill base" style="width: 50.7%"></div></div><span>342,953 tok</span></div>
+        <div class="bar-row"><span>+ LEANE (v4.7.0)</span><div class="bar-track"><div class="bar-fill" style="width: 12%"></div></div><span class="delta-ok">81,186 (-76.3%)</span></div>
+        <div class="bar-row"><span>Antigravity Starter</span><div class="bar-track"><div class="bar-fill base" style="width: 36.5%"></div></div><span>246,799 tok</span></div>
+        <div class="bar-row"><span>+ LEANE (v4.7.0)</span><div class="bar-track"><div class="bar-fill" style="width: 16.6%"></div></div><span class="delta-ok">112,240 (-54.5%)</span></div>
       </div>
 
       <div class="tbl-wrap">
@@ -158,20 +128,20 @@
             <tr>
               <th>Harness &amp; Suite</th>
               <th class="num">Baseline Tokens</th>
-              <th class="num">With LEANE + rflx</th>
+              <th class="num">LEANE + rflx</th>
               <th class="num">Delta</th>
               <th>Pass Rate</th>
-              <th>Speed / Notes</th>
+              <th>Throughput</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="row-win"><td>RFLX Native &mdash; Starter 3</td><td class="num">217,124</td><td class="num">48,187</td><td class="num"><span class="win-pill">-77.8%</span></td><td>3/3 &rarr; 3/3</td><td>+92.5% solves/min</td></tr>
-            <tr class="row-win"><td>RFLX Native &mdash; Multi-file Domains (8)</td><td class="num">675,735</td><td class="num">164,738</td><td class="num"><span class="win-pill">-75.6%</span></td><td>7/8 &rarr; 8/8</td><td>+152.7% solves/min</td></tr>
-            <tr class="row-win"><td>RFLX Native &mdash; Final 4-Task Verify</td><td class="num">342,953</td><td class="num">81,186</td><td class="num"><span class="win-pill">-76.3%</span></td><td>4/4 &rarr; 4/4</td><td>96.1s &rarr; 38.2s (+151.6%/min)</td></tr>
-            <tr><td>Antigravity &mdash; Starter 3</td><td class="num">246,799</td><td class="num">112,240</td><td class="num"><span class="win-pill">-54.5%</span></td><td>3/3 &rarr; 3/3</td><td>Cross-harness verified</td></tr>
-            <tr><td>Antigravity &mdash; Final 4-Task Verify</td><td class="num">284,354</td><td class="num">190,594</td><td class="num"><span class="win-pill">-33.0%</span></td><td>3/4 &rarr; 3/4</td><td>Cross-harness verified</td></tr>
-            <tr><td>OpenCode &mdash; Final 4-Task Verify</td><td class="num">412,002</td><td class="num">298,259</td><td class="num"><span class="win-pill">-27.6%</span></td><td>2/4 &rarr; 3/4</td><td>microblog -82.9% · log_policy -25.9%</td></tr>
-            <tr><td>Codex &mdash; Final 4-Task Verify</td><td class="num">185,805</td><td class="num">149,902</td><td class="num"><span class="win-pill">-19.3%</span></td><td>2/4 &rarr; 2/4</td><td>scheduler -37.4% · log_policy -24.6%</td></tr>
+            <tr class="row-win"><td>RFLX Native &mdash; Starter 3</td><td class="num">217,124</td><td class="num">48,187</td><td class="num delta-ok">-77.8%</td><td>3/3 &rarr; 3/3</td><td>+92.5% solves/min</td></tr>
+            <tr class="row-win"><td>RFLX Native &mdash; Multi-file Domains (8)</td><td class="num">675,735</td><td class="num">164,738</td><td class="num delta-ok">-75.6%</td><td>7/8 &rarr; 8/8</td><td>+152.7% solves/min</td></tr>
+            <tr class="row-win"><td>RFLX Native &mdash; Final 4-Task Verify</td><td class="num">342,953</td><td class="num">81,186</td><td class="num delta-ok">-76.3%</td><td>4/4 &rarr; 4/4</td><td>96.1s &rarr; 38.2s (+151.6%/min)</td></tr>
+            <tr><td>Antigravity &mdash; Starter 3</td><td class="num">246,799</td><td class="num">112,240</td><td class="num delta-ok">-54.5%</td><td>3/3 &rarr; 3/3</td><td>Verified cross-harness</td></tr>
+            <tr><td>Antigravity &mdash; Final 4-Task Verify</td><td class="num">284,354</td><td class="num">190,594</td><td class="num delta-ok">-33.0%</td><td>3/4 &rarr; 3/4</td><td>Verified cross-harness</td></tr>
+            <tr><td>OpenCode &mdash; Final 4-Task Verify</td><td class="num">412,002</td><td class="num">298,259</td><td class="num delta-ok">-27.6%</td><td>2/4 &rarr; 3/4</td><td>microblog -82.9% · log_policy -25.9%</td></tr>
+            <tr><td>Codex &mdash; Final 4-Task Verify</td><td class="num">185,805</td><td class="num">149,902</td><td class="num delta-ok">-19.3%</td><td>2/4 &rarr; 2/4</td><td>scheduler -37.4% · log_policy -24.6%</td></tr>
           </tbody>
         </table>
       </div>
@@ -180,14 +150,15 @@
 </main>
 
 <footer>
-  <div class="wrap foot-in">
-    <div><strong>LEANE v1.0</strong> &mdash; Benchmarks Page</div>
+  <div class="foot-in">
+    <div><strong>XERJ &middot; LEANE</strong> &mdash; Benchmarks &middot; Apache-2.0</div>
     <div class="foot-links">
       <a href="/">Overview</a>
       <a href="/playground">Workbench</a>
       <a href="/sdks">SDKs</a>
       <a href="/examples">Examples</a>
       <a href="/spec">Spec</a>
+      <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </footer>

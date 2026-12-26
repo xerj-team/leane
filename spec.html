@@ -1,64 +1,50 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Formal Spec &amp; Grammar — LEANE v1.0 (text/vnd.leane)</title>
-<meta name="description" content="Complete formal specification for LEANE v1.0: Extended Formal Lean lineage, ABNF wire directives, witness verification rules, HTTP Accept negotiation, and honest format boundaries.">
+<title>Formal Wire &amp; Witness Spec — LEANE v1.0</title>
+<meta name="description" content="LEANE v1.0 specification: line frames, directory hoisting, raw unescaped passage syntax, Lean witness checking, and HTTP Accept: text/vnd.leane.">
 <link rel="canonical" href="https://leane.xerj.org/spec">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a href="/" class="logo">
-      <span class="logo-mark">λE</span>
-      <span class="logo-text">LEANE v1.0</span>
-    </a>
-    <nav class="nav" aria-label="Primary">
-      <a href="/" data-nav="home">Overview</a>
-      <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
-      <a href="/playground" data-nav="playground">Workbench</a>
-      <a href="/sdks" data-nav="sdks">SDKs &amp; Converters</a>
-      <a href="/examples" data-nav="examples">MCP &amp; Tool Calls</a>
-      <a href="/spec" data-nav="spec">Spec</a>
-    </nav>
-    <div class="nav-actions">
-      <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
-      <button class="btn" id="btnSharePitch" type="button">Copy Pitch</button>
-      <button class="btn" id="btnTheme" type="button">Day / Night</button>
-    </div>
-  </div>
-</header>
+<nav class="nav" aria-label="Primary">
+  <a href="/" class="brand">LEAN<span class="acc">E</span></a>
+  <span class="nav-links">
+    <a href="/" data-nav="home">Overview</a>
+    <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
+    <a href="/playground" data-nav="playground">Workbench</a>
+    <a href="/sdks" data-nav="sdks">SDKs</a>
+    <a href="/examples" data-nav="examples">MCP &amp; Tools</a>
+    <a href="/spec" data-nav="spec">Spec</a>
+  </span>
+  <span class="spacer"></span>
+  <span class="nav-right">
+    <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
+    <span class="theme-switch" aria-label="Theme">
+      <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
+    </span>
+  </span>
+</nav>
 
 <main>
-  <section class="page-head">
-    <div class="wrap">
-      <div class="pill-row">
-        <span class="pill pill-brand">Specification v1.0</span>
-        <span class="pill">MIME: text/vnd.leane · Charset: utf-8</span>
-      </div>
-      <h1 class="page-title">LEANE <span class="hl">Wire &amp; Witness Spec</span></h1>
-      <p class="hero-lead">
-        Line-oriented grammar inspired by formal proof assistants: ~120 lines to implement, zero string escaping inside code payloads, and strict audit-witness accounting.
-      </p>
-    </div>
-  </section>
-
   <section>
-    <div class="wrap">
-      <div class="sec-tag">Line Grammar Reference</div>
-      <h2 class="sec-title">Directives, Verbatim Passages &amp; Formal Witnesses</h2>
+    <p class="kicker">SPECIFICATION V1.0 <span class="dash">&middot;</span> TEXT/VND.LEANE</p>
+    <h1 class="page-title">WIRE &amp; <span class="accent">WITNESS SPEC</span></h1>
+    <p class="muted-copy">
+      Line-oriented format (~120 lines to implement): zero string escaping inside code payloads and mandatory witness justification for critical claims.
+    </p>
 
-      <div class="code-card" id="cSpecGrammar">
-        <div class="code-hdr">
-          <span>LEANE v1.0 Canonical Frame Types (Syntax Highlighted)</span>
-          <button class="copy-btn" data-copy-target="cSpecGrammar" type="button">Copy Spec</button>
-        </div>
-        <pre><code class="language-leane"># 1. Namespace &amp; Directory Hoisting
+    <div class="code-card" id="cSpecGrammar">
+      <div class="code-hdr">
+        <span>LEANE v1.0 Canonical Frames</span>
+        <button class="copy-btn" data-copy-target="cSpecGrammar" type="button">Copy Spec</button>
+      </div>
+      <pre><code class="language-leane"># 1. Namespace &amp; Directory Hoisting
 ctx src/auth/ : JWT EdDSA signature validation &amp; token blocklist
 in src/auth/
 
@@ -74,64 +60,55 @@ ok sessions.rs:120 : fn #0.31 weak | legacy HS256 fixture
 no "verify_ecdsa" : zero-hits
 weak tail hits &lt;50% top score | fix: refine scope to src/auth/
 
-# 4. Execution Mode, Prompt Constraints &amp; Formal Proof Witnesses
+# 4. Execution Mode, Prompt Constraints &amp; Formal Witnesses
 mode batch | 2 hits
 pitfall Never re-enable Algorithm::HS256 fallback in Validation::new
 req jwt_valid : check jti blocklist before returning Claims | by test:jwt_revocation
 inv alg_eddsa : Validation::new always specifies Algorithm::EdDSA | by ast
 flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
-      </div>
+    </div>
 
-      <div class="cards-2" style="margin-top: 18px;">
-        <div class="card">
-          <h3>Formal Witness Semantics (Extended Lean)</h3>
-          <p>
-            Every <code>req</code> (requirement), <code>inv</code> (invariant), or <code>flow</code> (pipeline transition) must end with an explicit justification:
-            <code>by ast</code>, <code>by schema</code>, <code>by manual</code>, <code>by test:&lt;name&gt;</code>, <code>by proof:&lt;id&gt;</code>, or explicit <code>sorry</code> if unproven.
-            Linters reject naked assertions missing a witness.
-          </p>
-        </div>
-        <div class="card">
-          <h3>When to Use LEANE vs Keep JSON</h3>
-          <p>
-            <strong>Adopt LEANE</strong> for LLM search results, code/file reads, MCP tool responses, system prompt contracts, OpenAI/Anthropic tool schemas, SQL/CSV feeds, and agent telemetry.
-            <strong>Keep JSON/Binary</strong> for SPA web form bindings without LLMs, arbitrary 8-level AST persistence, or binary transport where BPE tokenization is absent.
-          </p>
-        </div>
+    <div class="grid-2" style="margin-top: 28px;">
+      <div class="spec-col">
+        <h3>Witness Semantics</h3>
+        <p>Every <code>req</code>, <code>inv</code>, or <code>flow</code> line ends with an inspectable justification: <code>by ast</code>, <code>by schema</code>, <code>by manual</code>, <code>by test:&lt;name&gt;</code>, <code>by proof:&lt;id&gt;</code>, or <code>sorry</code> when unproven.</p>
+      </div>
+      <div class="spec-col">
+        <h3>When to Use LEANE vs Keep JSON</h3>
+        <p>Use LEANE whenever an LLM consumes, edits, streams, or verifies code, search hits, MCP tool responses, tabular rows, tool schemas, or prompt contracts. Keep JSON/binary for SPA browser UIs or deep AST persistence without LLM tokens.</p>
       </div>
     </div>
   </section>
 
   <section>
-    <div class="wrap">
-      <div class="sec-tag">Transport Negotiation</div>
-      <h2 class="sec-title">HTTP &amp; MCP Headers</h2>
-      <div class="code-card" id="cHttp">
-        <div class="code-hdr">
-          <span>HTTP Request / Response Negotiation</span>
-          <button class="copy-btn" data-copy-target="cHttp" type="button">Copy</button>
-        </div>
-        <pre><code class="language-bash">GET /v1/search?q=verify_jwt HTTP/1.1
+    <p class="kicker">TRANSPORT</p>
+    <h2 class="scene">HTTP NEGOTIATION</h2>
+    <div class="code-card" id="cHttp">
+      <div class="code-hdr">
+        <span>Request / Response Headers</span>
+        <button class="copy-btn" data-copy-target="cHttp" type="button">Copy</button>
+      </div>
+      <pre><code class="language-bash">GET /v1/search?q=verify_jwt HTTP/1.1
 Accept: text/vnd.leane, application/json;q=0.5
 
 HTTP/1.1 200 OK
 Content-Type: text/vnd.leane; charset=utf-8
 Vary: Accept</code></pre>
-      </div>
-      <p style="margin-top: 14px;">Machine-readable specs: <a href="/index.md"><code>/index.md</code></a> &middot; <a href="/llms.txt"><code>/llms.txt</code></a></p>
     </div>
+    <p class="muted-copy">Machine mirrors: <a href="/index.md"><code>/index.md</code></a> &middot; <a href="/llms.txt"><code>/llms.txt</code></a></p>
   </section>
 </main>
 
 <footer>
-  <div class="wrap foot-in">
-    <div><strong>LEANE v1.0</strong> &mdash; Formal Spec &amp; Grammar</div>
+  <div class="foot-in">
+    <div><strong>XERJ &middot; LEANE</strong> &mdash; Spec v1.0 &middot; Apache-2.0</div>
     <div class="foot-links">
       <a href="/">Overview</a>
       <a href="/benchmarks">Benchmarks</a>
       <a href="/playground">Workbench</a>
       <a href="/sdks">SDKs</a>
       <a href="/examples">Examples</a>
+      <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </footer>

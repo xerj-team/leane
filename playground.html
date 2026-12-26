@@ -1,103 +1,95 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interactive Workbench — Convert JSON, CSV, YAML, XML &amp; Tool Calls to LEANE</title>
-<meta name="description" content="Live browser workbench powered by leane: convert JSON, CSV, JSONL, YAML, XML, OpenAI/MCP tool schemas, and tool calls to syntax-highlighted LEANE and test 15%-100% truncation survival.">
+<title>Workbench — Convert JSON, CSV, YAML, XML &amp; Tool Calls to LEANE</title>
+<meta name="description" content="Live browser workbench powered by /sdk/js/src/index.mjs: convert JSON, CSV, JSONL, YAML, XML, OpenAI/MCP tool schemas, and tool calls to syntax-highlighted LEANE and test stream truncation.">
 <link rel="canonical" href="https://leane.xerj.org/playground">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="wrap topbar-in">
-    <a href="/" class="logo">
-      <span class="logo-mark">λE</span>
-      <span class="logo-text">LEANE v1.0</span>
-    </a>
-    <nav class="nav" aria-label="Primary">
-      <a href="/" data-nav="home">Overview</a>
-      <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
-      <a href="/playground" data-nav="playground">Workbench</a>
-      <a href="/sdks" data-nav="sdks">SDKs &amp; Converters</a>
-      <a href="/examples" data-nav="examples">MCP &amp; Tool Calls</a>
-      <a href="/spec" data-nav="spec">Spec</a>
-    </nav>
-    <div class="nav-actions">
-      <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
-      <button class="btn" id="btnSharePitch" type="button">Copy Pitch</button>
-      <button class="btn" id="btnTheme" type="button">Day / Night</button>
-    </div>
-  </div>
-</header>
+<nav class="nav" aria-label="Primary">
+  <a href="/" class="brand">LEAN<span class="acc">E</span></a>
+  <span class="nav-links">
+    <a href="/" data-nav="home">Overview</a>
+    <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
+    <a href="/playground" data-nav="playground">Workbench</a>
+    <a href="/sdks" data-nav="sdks">SDKs</a>
+    <a href="/examples" data-nav="examples">MCP &amp; Tools</a>
+    <a href="/spec" data-nav="spec">Spec</a>
+  </span>
+  <span class="spacer"></span>
+  <span class="nav-right">
+    <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
+    <span class="theme-switch" aria-label="Theme">
+      <button type="button" data-theme="day">Day</button><span>&middot;</span><button type="button" data-theme="night">Night</button>
+    </span>
+  </span>
+</nav>
 
 <main>
-  <section class="page-head">
-    <div class="wrap">
-      <div class="pill-row">
-        <span class="pill pill-brand">Live leane Engine</span>
-        <span class="pill">Syntax-Highlighted Output</span>
-      </div>
-      <h1 class="page-title">Converter &amp; <span class="hl">Truncation Workbench</span></h1>
-      <p class="hero-lead">
-        Powered directly by our zero-dependency ES module (<code>/sdk/js/src/index.mjs</code>). Edit any input format on the left to inspect highlighted LEANE output and stream-truncation resilience on the right.
-      </p>
-    </div>
-  </section>
-
   <section>
-    <div class="wrap">
-      <div class="pg-shell">
-        <div class="tab-bar" role="tablist" aria-label="Converter Mode">
-          <button class="tab-btn active" type="button" data-pg-mode="json">JSON &rarr; LEANE</button>
-          <button class="tab-btn" type="button" data-pg-mode="csv">CSV &rarr; LEANE</button>
-          <button class="tab-btn" type="button" data-pg-mode="jsonl">JSONL &rarr; LEANE</button>
-          <button class="tab-btn" type="button" data-pg-mode="yaml">YAML &rarr; LEANE</button>
-          <button class="tab-btn" type="button" data-pg-mode="xml">XML &rarr; LEANE</button>
-          <button class="tab-btn" type="button" data-pg-mode="schema">OpenAI Schema &rarr; Prompt</button>
-          <button class="tab-btn" type="button" data-pg-mode="toolcall">Tool Call &rarr; LEANE</button>
-          <button class="tab-btn" type="button" data-pg-mode="decode">LEANE &rarr; JSON AST</button>
-        </div>
+    <p class="kicker">BROWSER CONVERTER <span class="dash">&middot;</span> POWERED BY /SDK/JS/SRC/INDEX.MJS</p>
+    <h1 class="page-title">CONVERTER &amp; <span class="accent">TRUNCATION SLICER</span></h1>
+    <p class="muted-copy">
+      Select any input format, edit on the left, and scrub the byte-cut slider below 100% to see <code>JSON.parse()</code> fail while LEANE records stay intact.
+    </p>
 
-        <div class="pg-grid">
-          <div class="pg-box">
-            <label for="pgIn">
-              <span id="pgInLabel">Editable Input Source</span>
-              <span id="pgInStat">0 B</span>
-            </label>
-            <textarea id="pgIn" spellcheck="false"></textarea>
-          </div>
-          <div class="pg-box">
-            <label>
-              <span id="pgOutLabel">Syntax-Highlighted Output</span>
-              <span>
-                <span id="pgOutStat" style="color: var(--pos); margin-right: 10px;">0 B</span>
-                <button class="copy-btn" id="btnCopyOut" type="button">Copy Output</button>
-              </span>
-            </label>
-            <pre class="pg-preview"><code id="pgOutHighlighted" class="language-leane"></code></pre>
-          </div>
-        </div>
+    <div class="tab-bar" role="tablist" aria-label="Converter Mode">
+      <button class="tab-btn active" type="button" data-pg-mode="json">JSON &rarr; LEANE</button>
+      <button class="tab-btn" type="button" data-pg-mode="csv">CSV &rarr; LEANE</button>
+      <button class="tab-btn" type="button" data-pg-mode="jsonl">JSONL &rarr; LEANE</button>
+      <button class="tab-btn" type="button" data-pg-mode="yaml">YAML &rarr; LEANE</button>
+      <button class="tab-btn" type="button" data-pg-mode="xml">XML &rarr; LEANE</button>
+      <button class="tab-btn" type="button" data-pg-mode="schema">OpenAI Schema &rarr; Prompt</button>
+      <button class="tab-btn" type="button" data-pg-mode="toolcall">Tool Call &rarr; LEANE</button>
+      <button class="tab-btn" type="button" data-pg-mode="decode">LEANE &rarr; JSON AST</button>
+    </div>
 
-        <div class="trunc-bar">
-          <div class="trunc-top">
-            <strong style="font-family: var(--mono); font-size: 13px;">STREAM TRUNCATION SIMULATOR: <span id="truncPctLabel" style="color: var(--accent)">75%</span></strong>
-            <input id="truncSlider" type="range" min="15" max="100" step="5" value="75" aria-label="Truncate wire at percentage">
-            <span id="truncDeltaBadge" class="win-pill">Live Wire Savings</span>
+    <div class="pg-grid">
+      <div class="pg-box">
+        <label for="pgIn">
+          <span>Input Source</span>
+          <span id="pgInStat">0 B</span>
+        </label>
+        <textarea id="pgIn" spellcheck="false"></textarea>
+      </div>
+      <div class="pg-box">
+        <label>
+          <span>Syntax-Highlighted Output</span>
+          <span>
+            <span id="pgOutStat" class="delta-ok" style="margin-right: 10px;">0 B</span>
+            <button class="copy-btn" id="btnCopyOut" type="button">Copy Output</button>
+          </span>
+        </label>
+        <pre class="pg-preview"><code id="pgOutHighlighted" class="language-leane"></code></pre>
+      </div>
+    </div>
+
+    <div class="trunc-bar">
+      <div class="trunc-top">
+        <strong style="font-family: var(--font-mono); font-size: 13px;">STREAM TRUNCATION: <span id="truncPctLabel" class="accent">75%</span></strong>
+        <input id="truncSlider" type="range" min="15" max="100" step="5" value="75" aria-label="Truncate wire at percentage">
+        <span id="truncDeltaBadge" class="delta-ok">Live Savings</span>
+      </div>
+      <div class="diff-grid">
+        <div class="code-card">
+          <div class="code-hdr">
+            <span>JSON.parse() at <span class="tPct">75%</span></span>
+            <span id="truncJsonStatus" class="delta-bad">FAIL</span>
           </div>
-          <div class="trunc-cards">
-            <div class="tcard">
-              <h4>Baseline JSON.parse() at <span class="tPct">75%</span> &mdash; <span id="truncJsonStatus" class="bad-pill">FAIL</span></h4>
-              <pre><code id="truncJsonPreview" class="language-json"></code></pre>
-            </div>
-            <div class="tcard">
-              <h4>LEANE Stream Decode at <span class="tPct">75%</span> &mdash; <span id="truncLeaneStatus" class="win-pill">OK</span></h4>
-              <pre><code id="truncLeanePreview" class="language-leane"></code></pre>
-            </div>
+          <pre><code id="truncJsonPreview" class="language-json"></code></pre>
+        </div>
+        <div class="code-card">
+          <div class="code-hdr">
+            <span>LEANE Decode at <span class="tPct">75%</span></span>
+            <span id="truncLeaneStatus" class="delta-ok">OK</span>
           </div>
+          <pre><code id="truncLeanePreview" class="language-leane"></code></pre>
         </div>
       </div>
     </div>
@@ -105,14 +97,15 @@
 </main>
 
 <footer>
-  <div class="wrap foot-in">
-    <div><strong>LEANE v1.0</strong> &mdash; Interactive Converter</div>
+  <div class="foot-in">
+    <div><strong>XERJ &middot; LEANE</strong> &mdash; Workbench &middot; Apache-2.0</div>
     <div class="foot-links">
       <a href="/">Overview</a>
       <a href="/benchmarks">Benchmarks</a>
       <a href="/sdks">SDKs</a>
       <a href="/examples">Examples</a>
       <a href="/spec">Spec</a>
+      <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>
 </footer>
@@ -220,11 +213,11 @@ function renderPlayground() {
     const parsedJ = JSON.parse(jCut);
     const cntJ = Array.isArray(parsedJ) ? parsedJ.length : (parsedJ.hits || parsedJ.records || [parsedJ]).length;
     jStatus.textContent = "OK (" + cntJ + " rec)";
-    jStatus.className = "win-pill";
+    jStatus.className = "delta-ok";
     jPrev.innerHTML = LeaneUI.highlightCode(jCut.slice(-240), "language-json");
   } catch (e) {
     jStatus.textContent = "0 records (SyntaxError)";
-    jStatus.className = "bad-pill";
+    jStatus.className = "delta-bad";
     jPrev.innerHTML = LeaneUI.highlightCode(e.message + "\n..." + jCut.slice(-160), "language-json");
   }
 
@@ -236,7 +229,7 @@ function renderPlayground() {
   const docL = decode(lCut);
   const lStatus = document.getElementById("truncLeaneStatus");
   lStatus.textContent = docL.records.length + " records intact";
-  lStatus.className = "win-pill";
+  lStatus.className = "delta-ok";
   const lTxt = docL.records.map(r => "ok " + r.resolvedLoc + (r.passage.length ? "\n " + r.passage[0] : "")).join("\n") || lCut.slice(0, 200);
   document.getElementById("truncLeanePreview").innerHTML = LeaneUI.highlightCode(lTxt, "language-leane");
 }
@@ -250,7 +243,7 @@ document.querySelectorAll("[data-pg-mode]").forEach(btn => {
   });
 });
 
-document.getElementById("btnCopyOut").addEventListener("click", () => LeaneUI.copyText(lastOut, "Output copied!"));
+document.getElementById("btnCopyOut").addEventListener("click", () => LeaneUI.copyText(lastOut, "Copied output."));
 pgIn.addEventListener("input", renderPlayground);
 slider.addEventListener("input", renderPlayground);
 LeaneUI.initChrome("playground");

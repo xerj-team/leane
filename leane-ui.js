@@ -1,4 +1,4 @@
-/* Zero-dependency UI chrome + full Syntax Highlighter for LEANE, JSON, XML, YAML, JS, Python, Rust, Go, Bash */
+/* Shared navigation chrome, Day/Night theme (Day default per xerj.org/brand), & Syntax Highlighter */
 (function (global) {
   function escHtml(s) {
     return String(s == null ? "" : s)
@@ -62,18 +62,10 @@
         var metaHtml = notePart ? ' <span class="tk-jpunc">|</span> <span class="tk-meta">' + escHtml(notePart.slice(3)) + "</span>" : "";
         return '<span class="tk-ok">ok</span> ' + locHtml + (tail.length ? " " + tail.join(" ") : "") + metaHtml;
       }
-      if (line.startsWith("no ")) {
-        return '<span class="tk-no">no</span> ' + escHtml(line.slice(3));
-      }
-      if (line.startsWith("weak ")) {
-        return '<span class="tk-flag">weak</span> ' + escHtml(line.slice(5));
-      }
-      if (line.startsWith("mode ")) {
-        return '<span class="tk-mode">mode</span> <span class="tk-meta">' + escHtml(line.slice(5)) + "</span>";
-      }
-      if (line.startsWith("pitfall ")) {
-        return '<span class="tk-pitfall">pitfall</span> <span class="tk-jstr">' + escHtml(line.slice(8)) + "</span>";
-      }
+      if (line.startsWith("no ")) return '<span class="tk-no">no</span> ' + escHtml(line.slice(3));
+      if (line.startsWith("weak ")) return '<span class="tk-flag">weak</span> ' + escHtml(line.slice(5));
+      if (line.startsWith("mode ")) return '<span class="tk-mode">mode</span> <span class="tk-meta">' + escHtml(line.slice(5)) + "</span>";
+      if (line.startsWith("pitfall ")) return '<span class="tk-pitfall">pitfall</span> <span class="tk-jstr">' + escHtml(line.slice(8)) + "</span>";
       var am = line.match(/^(req|inv|flow)\s+([\s\S]*)$/);
       if (am) {
         var restA = escHtml(am[2]).replace(
@@ -90,8 +82,7 @@
   }
 
   function highlightJson(text) {
-    var src = String(text || "");
-    var out = "", i = 0;
+    var src = String(text || ""), out = "", i = 0;
     var re = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[{}\[\],:]|\/\/[^\n]*/g;
     var m;
     while ((m = re.exec(src)) !== null) {
@@ -119,8 +110,7 @@
   }
 
   function highlightXml(text) {
-    var src = String(text || "");
-    return escHtml(src)
+    return escHtml(String(text || ""))
       .replace(/(&lt;\/?[A-Za-z_][\w:.-]*)/g, '<span class="tk-tag">$1</span>')
       .replace(/(\s)([A-Za-z_][\w:.-]*)(=)(&quot;[^&]*&quot;)/g, '$1<span class="tk-attr">$2</span><span class="tk-jpunc">$3</span><span class="tk-jstr">$4</span>')
       .replace(/(\/?&gt;)/g, '<span class="tk-tag">$1</span>');
@@ -143,9 +133,8 @@
     if (l === "json" || l === "jsonl" || l === "json5") return highlightJson(text);
     if (l === "xml" || l === "html" || l === "svg") return highlightXml(text);
     if (l === "yaml" || l === "yml") return highlightYaml(text);
-    var src = String(text || "");
-    var out = "", i = 0;
-    var re = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)|(\/\/[^\n]*|#[^\n]*)|\b(import|from|export|const|let|var|async|await|function|return|def|class|fn|use|let|pub|mut|impl|struct|func|package|if|else|for|while|in|assert|type|interface|true|false|null|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/g;
+    var src = String(text || ""), out = "", i = 0;
+    var re = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`[^`]*`)|(\/\/[^\n]*|#[^\n]*)|\b(import|from|export|const|let|var|async|await|function|return|def|class|fn|use|pub|mut|impl|struct|func|package|if|else|for|while|in|assert|type|interface|true|false|null|None|True|False)\b|\b(\d+(?:\.\d+)?)\b/g;
     var m;
     while ((m = re.exec(src)) !== null) {
       out += escHtml(src.slice(i, m.index));
@@ -176,9 +165,9 @@
 
   function copyText(txt, label) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () { showToast(label || "Copied!"); }).catch(function () { showToast(label || "Copied!"); });
+      navigator.clipboard.writeText(txt).then(function () { showToast(label || "Copied."); }).catch(function () { showToast(label || "Copied."); });
     } else {
-      showToast(label || "Copied!");
+      showToast(label || "Copied.");
     }
   }
 
@@ -191,19 +180,25 @@
     });
   }
 
-  function initChrome(activePath) {
-    var htmlEl = document.documentElement;
-    var saved = localStorage.getItem("leane-theme");
-    if (saved === "day" || saved === "night") htmlEl.setAttribute("data-theme", saved);
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.querySelectorAll("button[data-theme]").forEach(function (btn) {
+      btn.classList.toggle("active", btn.getAttribute("data-theme") === theme);
+    });
+  }
 
-    var themeBtn = document.getElementById("btnTheme");
-    if (themeBtn) {
-      themeBtn.addEventListener("click", function () {
-        var next = htmlEl.getAttribute("data-theme") === "night" ? "day" : "night";
-        htmlEl.setAttribute("data-theme", next);
-        localStorage.setItem("leane-theme", next);
+  function initChrome(activePath) {
+    var saved = null;
+    try { saved = localStorage.getItem("xerj.theme"); } catch (_) {}
+    applyTheme(saved === "night" ? "night" : "day");
+
+    document.querySelectorAll("button[data-theme]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var next = btn.getAttribute("data-theme");
+        applyTheme(next);
+        try { localStorage.setItem("xerj.theme", next); } catch (_) {}
       });
-    }
+    });
 
     document.querySelectorAll(".nav a[data-nav]").forEach(function (a) {
       if (a.getAttribute("data-nav") === activePath) a.classList.add("active");
@@ -215,16 +210,9 @@
         if (!target) return;
         var code = target.querySelector("code");
         var txt = (code && code.getAttribute("data-raw")) || target.value || target.textContent;
-        copyText(txt, btn.getAttribute("data-copy-label") || "Copied to clipboard!");
+        copyText(txt, btn.getAttribute("data-copy-label") || "Copied to clipboard.");
       });
     });
-
-    var pitchBtn = document.getElementById("btnSharePitch");
-    if (pitchBtn) {
-      pitchBtn.addEventListener("click", function () {
-        copyText("LEANE extends Formal Lean into a tokenizer-native AI data & tool-calling protocol (text/vnd.leane): zero escapes, shared dir factoring, formal witnesses, -93.3% wire tokens, & zero-dep JS/Py/Rust/Go SDKs: https://leane.xerj.org/", "Share pitch copied!");
-      });
-    }
 
     highlightAllBlocks(document);
   }

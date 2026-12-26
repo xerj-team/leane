@@ -1,10 +1,10 @@
 {
-  "name": "LEANE — AI Wire & Prompt Standard",
+  "name": "LEANE — Lean Extended AI Wire & Prompt Standard",
   "short_name": "LEANE",
-  "description": "Tokenizer-native wire and prompt format for AI APIs, MCP tools, and coding agents.",
+  "description": "Lean Extended wire and prompt format replacing JSON in AI protocols, MCP tool calls, schemas, and prompts.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d1016",
+  "background_color": "#fafaf7",
   "theme_color": "#ffc400",
   "icons": [
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
