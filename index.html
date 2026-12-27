@@ -65,69 +65,51 @@
       <strong>LeanE</strong> is a compact, human-readable serialization protocol for AI APIs, tables, tool schemas, and prompts. It cuts tokens up to <strong>14.8x</strong> with <strong>0.0%</strong> escape drift, and converts deterministically back into structured JSON or plain-English text (<code>toText</code>) at zero LLM cost.
     </p>
 
-    <div class="card-grid" style="margin-bottom: 24px;">
-      <div class="ed-card">
-        <div class="ed-tag">Token Efficiency</div>
-        <h3>Up to 14.8x Fewer AI Tokens</h3>
-        <p>Hoists repeated folder paths, column defaults, and table groups while emitting code without <code>\n</code> escapes.</p>
-      </div>
-      <div class="ed-card">
-        <div class="ed-tag">Human-Readable Serialization</div>
-        <h3>Deterministic Plain English (toText)</h3>
-        <p>Switch any compact LeanE payload into clean human-readable text or structured JSON locally with zero LLM calls.</p>
-      </div>
-      <div class="ed-card">
-        <div class="ed-tag">Stream-Safe &amp; Audited</div>
-        <h3>Explicit by / sorry Checks</h3>
-        <p>Line-by-line framing survives mid-stream cutoffs, and requirements carry proof labels or flag unverified <code>sorry</code> gaps.</p>
-      </div>
-    </div>
-
-    <div class="uc-cards" role="tablist" aria-label="LeanE Top 5 Use Cases">
+    <div class="uc-cards" role="tablist" aria-label="LeanE Core Benefits and Use Cases">
       <button class="uc-card active" type="button" role="tab" aria-selected="true" aria-controls="ucStage" data-uc="search">
         <div class="uc-card-top">
           <span class="uc-num">01</span>
-          <span class="uc-tag">4-hit sample</span>
+          <span class="uc-tag">0% \n escapes</span>
         </div>
         <div class="uc-card-val">2.0<span class="unit-x">x</span></div>
-        <div class="uc-card-title">JSON API &amp; Code Search</div>
-        <div class="uc-card-sub">395 &rarr; 196 estTok (-50.4%) &middot; 0.0% BPE drift</div>
-      </button>
-      <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="mcp">
-        <div class="uc-card-top">
-          <span class="uc-num">02</span>
-          <span class="uc-tag">schemas &amp; calls</span>
-        </div>
-        <div class="uc-card-val">2.6<span class="unit-x">x</span></div>
-        <div class="uc-card-title">API &amp; Tool Schemas</div>
-        <div class="uc-card-sub">83 vs 213 tok (-61.0%) &middot; explicit &ldquo;no results&rdquo;</div>
+        <div class="uc-card-title">API &amp; Code Search</div>
+        <div class="uc-card-sub">395 &rarr; 196 tok (-50.4%, up to 14.8x) &middot; raw lines</div>
       </button>
       <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="tables">
         <div class="uc-card-top">
-          <span class="uc-num">03</span>
-          <span class="uc-tag">sql &amp; telemetry</span>
+          <span class="uc-num">02</span>
+          <span class="uc-tag">sum + cols + in</span>
         </div>
         <div class="uc-card-val">6.8<span class="unit-x">x</span></div>
-        <div class="uc-card-title">SQL Tables &amp; CSV/TSV</div>
+        <div class="uc-card-title">SQL Tables &amp; CSV</div>
         <div class="uc-card-sub">68 vs 465 JSON &middot; 134 TOON &middot; 88 TSV</div>
       </button>
-      <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="prompts">
+      <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="humantext">
+        <div class="uc-card-top">
+          <span class="uc-num">03</span>
+          <span class="uc-tag">human-readable</span>
+        </div>
+        <div class="uc-card-val">0 LLM</div>
+        <div class="uc-card-title">Plain-English (toText)</div>
+        <div class="uc-card-sub">Deterministic serialization for UIs, logs &amp; reviews</div>
+      </button>
+      <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="mcp">
         <div class="uc-card-top">
           <span class="uc-num">04</span>
-          <span class="uc-tag">rflx v4.7.0</span>
+          <span class="uc-tag">1-line params</span>
         </div>
-        <div class="uc-card-val">4.1<span class="unit-x">x</span></div>
-        <div class="uc-card-title">Prompt Contracts</div>
-        <div class="uc-card-sub">-75.6% agent tok &middot; +152.7% solves/min</div>
+        <div class="uc-card-val">2.6<span class="unit-x">x</span></div>
+        <div class="uc-card-title">API &amp; Tool Schemas</div>
+        <div class="uc-card-sub">83 vs 213 tok (-61.0%) &middot; explicit &ldquo;no&rdquo; checks</div>
       </button>
       <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="audits">
         <div class="uc-card-top">
           <span class="uc-num">05</span>
-          <span class="uc-tag">by / sorry</span>
+          <span class="uc-tag">stream-safe</span>
         </div>
         <div class="uc-card-val">4/4</div>
-        <div class="uc-card-title">Verified Agent Audits</div>
-        <div class="uc-card-sub">caught 4/4 unproven claims vs 0/4 &middot; -21.6% wire</div>
+        <div class="uc-card-title">Audited by / sorry</div>
+        <div class="uc-card-sub">4/4 proof catches &middot; survives cuts &middot; 4.1x in rflx</div>
       </button>
     </div>
 
@@ -334,9 +316,9 @@ import { toText } from "/sdk/js/src/index.mjs";
       goodCode: 'ctx src/auth/ : JWT EdDSA verification & revocation blocklist\nin src/auth/\nok jwt.rs:42,43,44 : fn #0.94\n pub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims> {\n     let val = Validation::new(Algorithm::EdDSA);\n     decode::<Claims>(tok, key, &val).map(|d| d.claims)\n }\nok middleware.rs:88,89 : fn #0.88\n let claims = verify_jwt(bearer, &state.jwt_key)?;\n if state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }'
     },
     mcp: {
-      detailTitle: "02 · Tool Schemas & Call Payloads",
+      detailTitle: "04 · API & Tool Schemas",
       detailHtml: "Single-line parameter schemas and flat <code>tool</code> call envelopes cut schema tokens 2.6x (-61.0%), with explicit <code>no \"q\" : zero-hits</code> abstentions.",
-      badTitle: "OpenAI / MCP Schema (949 B / 213 estTok)",
+      badTitle: "OpenAI Tool Schema (949 B / 213 estTok)",
       badMetric: "Nested JSON boilerplate",
       badLang: "language-json",
       badCode: '{\n  "name": "code_search",\n  "parameters": {\n    "type": "object",\n    "required": ["query", "scope"],\n    "properties": {\n      "query": { "type": "string", "description": "Symbol or regex" },\n      "scope": { "type": "string", "enum": ["code", "tests", "all"], "default": "code" },\n      "limit": { "type": "integer", "default": 8 }\n    }\n  }\n}',
@@ -345,7 +327,7 @@ import { toText } from "/sdk/js/src/index.mjs";
       goodCode: 'mode schema | code_search\nctx code_search/ : Search workspace symbols and files\nok code_search.query : string required | Symbol or regex\nok code_search.scope : string required | enum=code|tests|all default="code"\nok code_search.limit : integer optional | default=8\nok tool.code_search : call | call_id=call_9f2a query=verify_jwt scope=code\nno "missing_symbol" : zero-hits'
     },
     tables: {
-      detailTitle: "03 · SQL Tables & CSV/TSV Feeds",
+      detailTitle: "02 · SQL Tables & CSV Feeds",
       detailHtml: "Summary header (<code>sum</code>) + modal defaults (<code>status=healthy</code>) + partition hoisting (<code>in region=...</code>) beat Pretty JSON 6.8x and TOON by 49.3%.",
       badTitle: "TOON Table (12 rows: 468 B / 134 estTok)",
       badMetric: "Pretty JSON: 1,392 B / 465 tok · TSV: 88 tok",
@@ -355,27 +337,28 @@ import { toText } from "/sdk/js/src/index.mjs";
       goodMetric: "-49.3% vs TOON · -85.4% vs Pretty JSON",
       goodCode: 'sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465\ncols id\tstatus=healthy\tp99_ms\trps\nin region=us-east-1\n svc_1\t\t14\t1200\n svc_2\t\t17\t1315\n svc_3\t\t20\t1430\n svc_4\t\t23\t1545\n svc_5\t\t26\t1660\n svc_6\t\t29\t1775\nin region=eu-central-1\n svc_7\t\t32\t1890\n svc_8\t\t35\t2005\n svc_9\t\t38\t2120\n svc_10\tdegraded\t41\t2235\n svc_11\t\t44\t2350\n svc_12\t\t47\t2465'
     },
-    prompts: {
-      detailTitle: "04 · Prompt Contracts & Coding Agents",
-      detailHtml: "Column-1 line anchors (<code> 42\\tcode</code>), <code>mode</code> framing, and explicit <code>pitfall</code> warnings replace XML tags (-28.6%) and cut end-to-end agent tokens 4.1x.",
-      badTitle: "XML Prompt (876 B / 213 estTok)",
-      badMetric: "No line anchors · verbose tags",
-      badLang: "language-xml",
-      badCode: '<prompt>\n  <mode>batch: edit once and verify</mode>\n  <file path="src/auth/jwt.rs" start="42">\npub fn verify_jwt(tok: &amp;str) -&gt; Result&lt;Claims&gt;\n  </file>\n  <pitfall>Never re-enable HS256 fallback</pitfall>\n  <task>Check jti blocklist before returning Claims</task>\n</prompt>',
-      goodTitle: "LeanE Prompt (730 B / 152 estTok)",
-      goodMetric: "-28.6% vs XML · 4.1x fewer E2E tokens",
-      goodCode: 'mode batch | edit once, compile once, verify invariants\nctx src/auth/ : JWT EdDSA verification & revocation blocklist\nok src/auth/jwt.rs:42-44\n 42\tpub fn verify_jwt(tok: &str) -> Result<Claims> {\n 43\t    let val = Validation::new(Algorithm::EdDSA);\npitfall Never re-enable Algorithm::HS256 fallback\nreq task : Enforce jti blocklist check | by test:jwt_revocation'
+    humantext: {
+      detailTitle: "03 · Human-Readable Serialization (toText)",
+      detailHtml: "Send compact LeanE notation over the wire to LLMs, then expand any payload into structured plain English locally with zero LLM calls via <code>toText()</code> or <code>leane2text</code>.",
+      badTitle: "Compact LeanE Wire (Sent to AI)",
+      badMetric: "Sparse, token-minimal wire",
+      badLang: "language-leane",
+      badCode: 'ctx billing/ : Stripe tax and refund math\nin billing/\nok tax.py:12,13 : fn #0.96\n def apply_tax(subtotal, rate):\n     return round(subtotal * (1 + rate), 2)\npitfall Never use float division for cents\nreq tax_ok : subtotal stays >= 0 | by test:tax_rounding\nflow fx_conv : eur_to_usd -> cents | sorry',
+      goodTitle: "Human-Readable Text (toText)",
+      goodMetric: "0 LLM tokens · deterministic",
+      defaultHuman: true,
+      goodCode: 'ctx billing/ : Stripe tax and refund math\nin billing/\nok tax.py:12,13 : fn #0.96\n def apply_tax(subtotal, rate):\n     return round(subtotal * (1 + rate), 2)\npitfall Never use float division for cents\nreq tax_ok : subtotal stays >= 0 | by test:tax_rounding\nflow fx_conv : eur_to_usd -> cents | sorry'
     },
     audits: {
-      detailTitle: "05 · Verified Agent Audits",
-      detailHtml: "Requirement annotations (<code>req</code>, <code>inv</code>, <code>flow</code>) bind claims to explicit witnesses (<code>by test:...</code>, <code>by ast</code>) or flag unproven <code>sorry</code> gaps.",
+      detailTitle: "05 · Stream-Safe Prompts & Audited Contracts (by / sorry)",
+      detailHtml: "Line-by-line framing survives 75% cuts (3/4 intact vs 0/4 JSON), cuts agent runs 4.1x in <code>rflx v4.7.0</code>, and separates proved witnesses (<code>by</code>) from unverified <code>sorry</code> gaps.",
       badTitle: "Unverified Free-Text Claim",
-      badMetric: "0/4 sorry catches · unchecked",
+      badMetric: "0/4 sorry catches · 0/4 on cut",
       badLang: "language-json",
       badCode: '{\n  "status": "verified",\n  "notes": [\n    "JWT verification checks EdDSA signature",\n    "Refresh rotation assumed working"\n  ]\n}',
-      goodTitle: "LeanE Witness Audit",
-      goodMetric: "4/4 unproven catches · lintable",
-      goodCode: 'req jwt_valid : check jti blocklist before Claims | by test:jwt_revocation\ninv alg_eddsa : Validation::new uses Algorithm::EdDSA | by ast\nflow refresh_rotation : check_exp -> rotate_token | sorry'
+      goodTitle: "LeanE Prompt & Audit Contract",
+      goodMetric: "4/4 catches · stream-safe · 4.1x in rflx",
+      goodCode: 'mode batch | edit once, compile once, verify invariants\nctx src/auth/ : JWT EdDSA verification & revocation blocklist\nok src/auth/jwt.rs:42-43\n 42\tpub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims> {\n 43\t    let val = Validation::new(Algorithm::EdDSA);\npitfall Never re-enable Algorithm::HS256 fallback\nreq jwt_valid : check jti blocklist before Claims | by test:jwt_revocation\ninv alg_eddsa : Validation::new uses Algorithm::EdDSA | by ast\nflow refresh_rotation : check_exp -> rotate_token | sorry'
     }
   };
 
@@ -395,11 +378,12 @@ import { toText } from "/sdk/js/src/index.mjs";
     badEl.className = d.badLang;
     badEl.setAttribute("data-raw", d.badCode);
 
-    document.getElementById("ucGoodTitle").textContent = homeView === "text" ? "Human-Readable Text (toText)" : d.goodTitle;
-    document.getElementById("ucGoodMetric").textContent = homeView === "text" ? "0 LLM tokens" : d.goodMetric;
+    var viewAsText = homeView === "text" || Boolean(d.defaultHuman && homeView === "text");
+    document.getElementById("ucGoodTitle").textContent = viewAsText ? "Human-Readable Text (toText)" : (d.defaultHuman ? "LeanE Wire (Compact)" : d.goodTitle);
+    document.getElementById("ucGoodMetric").textContent = viewAsText ? "0 LLM tokens · deterministic" : d.goodMetric;
     var goodEl = document.getElementById("ucGoodCode");
-    goodEl.className = homeView === "text" ? "language-txt" : "language-leane";
-    goodEl.setAttribute("data-raw", homeView === "text" ? toText(d.goodCode) : d.goodCode);
+    goodEl.className = viewAsText ? "language-txt" : "language-leane";
+    goodEl.setAttribute("data-raw", viewAsText ? toText(d.goodCode) : d.goodCode);
 
     tabs.forEach(function (b) {
       var on = b.getAttribute("data-uc") === key;
@@ -419,8 +403,23 @@ import { toText } from "/sdk/js/src/index.mjs";
     });
   });
 
+  function selectUcKey(k) {
+    if (CASES[k] && CASES[k].defaultHuman) {
+      homeView = "text";
+      document.querySelectorAll("[data-home-view]").forEach(function (v) {
+        v.classList.toggle("active", v.getAttribute("data-home-view") === "text");
+      });
+    } else if (CASES[currentUcKey] && CASES[currentUcKey].defaultHuman && k !== currentUcKey) {
+      homeView = "leane";
+      document.querySelectorAll("[data-home-view]").forEach(function (v) {
+        v.classList.toggle("active", v.getAttribute("data-home-view") === "leane");
+      });
+    }
+    setUc(k);
+  }
+
   tabs.forEach(function (b, idx) {
-    b.addEventListener("click", function () { setUc(b.getAttribute("data-uc")); });
+    b.addEventListener("click", function () { selectUcKey(b.getAttribute("data-uc")); });
     b.addEventListener("keydown", function (e) {
       var next = null;
       if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
@@ -428,7 +427,7 @@ import { toText } from "/sdk/js/src/index.mjs";
       if (next !== null) {
         e.preventDefault();
         tabs[next].focus();
-        setUc(tabs[next].getAttribute("data-uc"));
+        selectUcKey(tabs[next].getAttribute("data-uc"));
       }
     });
   });
