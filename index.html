@@ -62,12 +62,31 @@
   <section>
     <h1 class="hero"><span class="accent">MEET LEANE.</span> EXTENDED LEAN AS API/DATA PROTOCOL<br>TO SAVE UP TO <span class="accent">14.8<span class="unit-x">x</span></span> TOKENS FOR AI.</h1>
     <p class="lead">
-      <strong>LeanE</strong> is a JSON-like line protocol for data that AI models read and write: REST API responses, SQL/CSV tables, streaming logs, tool schemas, and prompt contracts. It keeps JSON structure with far fewer tokens using Lean 4 scoping (<code>ctx</code>, <code>in</code>), dataset summaries (<code>sum</code>, <code>cols</code>), unescaped payloads, and explicit <code>by</code> / <code>sorry</code> witness annotations, cutting 10-query polyglot search wires <strong>14.8x</strong> (13,350 to 901 tokens), SQL tables <strong>6.8x</strong> (68 vs 465), tool schemas <strong>2.6x</strong> (83 vs 213), and multi-file agent runs <strong>4.1x</strong> at <strong>0.0%</strong> BPE escape drift.
+      <strong>LeanE</strong> is a compact, human-readable serialization protocol for AI APIs, tables, tool schemas, and prompts. It cuts tokens up to <strong>14.8x</strong> with <strong>0.0%</strong> escape drift, and converts deterministically back into structured JSON or plain-English text (<code>toText</code>) at zero LLM cost.
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="/playground">Try the playground</a>
+      <a class="btn" href="/examples">See examples</a>
       <a class="btn" href="/sdks">Install the SDK</a>
       <a class="btn" href="https://github.com/xerj-team/leane" target="_blank" rel="noopener">View on GitHub</a>
+    </div>
+
+    <div class="card-grid" style="margin-bottom: 24px;">
+      <div class="ed-card">
+        <div class="ed-tag">Token Efficiency</div>
+        <h3>Up to 14.8x Fewer AI Tokens</h3>
+        <p>Hoists repeated folder paths, column defaults, and table groups while emitting code without <code>\n</code> escapes.</p>
+      </div>
+      <div class="ed-card">
+        <div class="ed-tag">Human-Readable Serialization</div>
+        <h3>Deterministic Plain English (toText)</h3>
+        <p>Switch any compact LeanE payload into clean human-readable text or structured JSON locally with zero LLM calls.</p>
+      </div>
+      <div class="ed-card">
+        <div class="ed-tag">Stream-Safe &amp; Audited</div>
+        <h3>Explicit by / sorry Checks</h3>
+        <p>Line-by-line framing survives mid-stream cutoffs, and requirements carry proof labels or flag unverified <code>sorry</code> gaps.</p>
+      </div>
     </div>
 
     <div class="uc-cards" role="tablist" aria-label="LeanE Top 5 Use Cases">
@@ -134,8 +153,12 @@
         <div class="code-card" id="ucGoodCard">
           <div class="code-hdr">
             <strong class="ok-lbl" id="ucGoodTitle">LeanE (text/vnd.leane)</strong>
-            <span>
-              <span id="ucGoodMetric" style="margin-right: 10px;">817 B &middot; 196 estTok (-50.4%) &middot; 3/4 intact</span>
+            <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="ucGoodMetric">817 B &middot; 196 estTok (-50.4%) &middot; 3/4 intact</span>
+              <span class="seg-switch" role="group" aria-label="Output format">
+                <button class="seg-btn active" type="button" data-home-view="leane">LeanE</button>
+                <button class="seg-btn" type="button" data-home-view="text">Human Text</button>
+              </span>
               <button class="copy-btn" data-copy-target="ucGoodCard" type="button">Copy</button>
             </span>
           </div>
@@ -162,7 +185,7 @@
           <div class="code-hdr-sub">Code, Search &amp; RAG Wire</div>
         </div>
         <div class="code-note">
-          <strong><code>ctx dir/ : role</code></strong> states module meaning once; <strong><code>in dir/</code></strong> hoists repeating paths; <strong><code>ok file:lines : kind #score</code></strong> + leading space emits raw code verbatim (0.0% BPE drift); <strong><code>no</code></strong> makes zero hits explicit; <strong><code>weak</code></strong> marks low-scoring tail hits (below 50% of the top score).
+          Hoists directory prefixes once, prints raw lines behind one space, and marks zero hits or low-scoring tail matches explicitly.
         </div>
         <pre class="wrap-mobile"><code class="language-leane"># ctx binds module meaning once; in hoists repeating paths
 ctx src/auth/ : JWT EdDSA verification and session revocation
@@ -185,7 +208,7 @@ weak tail hits &lt;50% top score | fix: refine scope to src/auth/</code></pre>
           <div class="code-hdr-sub">SQL, CSV &amp; Telemetry Tables</div>
         </div>
         <div class="code-note">
-          <strong><code>sum</code></strong> puts row counts, category counts, and numeric bounds on line 1; <strong><code>cols c1\tc2=default</code></strong> omits modal cell values so anomalies stand out; <strong><code>in col=val</code></strong> hoists repeating partition keys once per group (6.8x fewer tokens than JSON).
+          Summarizes counts and ranges on line 1, skips modal defaults in <code>cols</code>, and groups repeating partition columns under <code>in</code>.
         </div>
         <pre class="wrap-mobile"><code class="language-leane"># line 1 summary gives totals, distributions, and numeric bounds
 sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465
@@ -207,7 +230,7 @@ in region=eu-central-1
           <div class="code-hdr-sub">Function Schemas &amp; Tool Calls</div>
         </div>
         <div class="code-note">
-          <strong><code>mode schema | tool_call | api</code></strong> declares envelope framing; <strong><code>ok tool.arg : type required | ...</code></strong> flattens nested JSON Schema trees onto 1 line per argument (2.6x fewer tokens); <strong><code>ok tool.fn : call</code></strong> emits flat 1 line invocations.
+          Flattens nested JSON Schemas onto one line per parameter (2.6x smaller) alongside flat single-line tool calls.
         </div>
         <pre class="wrap-mobile"><code class="language-leane"># flat tool schema (1 parameter per line, zero JSON boilerplate)
 mode schema | code_search
@@ -227,7 +250,7 @@ mode tool_call | code_search</code></pre>
           <div class="code-hdr-sub">Prompts &amp; Proof Gates (by / sorry)</div>
         </div>
         <div class="code-note">
-          <strong><code> 42\tcode</code></strong> anchors exact column 1 line numbers; <strong><code>pitfall</code></strong> pins guardrails directly in context; <strong><code>req</code></strong> / <strong><code>inv</code></strong> / <strong><code>flow</code></strong> bind claims to Lean <strong><code>by test:...</code></strong> / <strong><code>by ast</code></strong> witnesses or flag <strong><code>sorry</code></strong>; <strong><code>#</code></strong> starts ignorable wire comments.
+          Anchors exact line numbers (<code> 42\t</code>), pins pitfalls, ignores <code>#</code> comments, and binds checks to <code>by</code> witnesses or <code>sorry</code>.
         </div>
         <pre class="wrap-mobile"><code class="language-leane"># execution mode, line anchored code ( 42\t), and safety pitfalls
 mode batch | edit once, compile once, verify invariants
@@ -255,7 +278,7 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
       </a>
       <a class="row-item" href="/playground">
         <span class="row-k">Playground</span>
-        <p class="row-v">Interactive converter (JSON, CSV, TSV, JSONL, YAML, XML, Schema, Tool Call) with 15% to 100% truncation simulator.</p>
+        <p class="row-v">Serialization viewer: edit JSON or CSV on the left, see LeanE notation, and toggle to Human-Readable Text (toText).</p>
         <span class="row-go">/playground &rarr;</span>
       </a>
       <a class="row-item" href="/sdks">
@@ -301,7 +324,8 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
 </footer>
 
 <script src="/leane-ui.js"></script>
-<script>
+<script type="module">
+import { toText } from "/sdk/js/src/index.mjs";
 (function () {
   var CASES = {
     search: {
@@ -362,8 +386,11 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
   };
 
   var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-uc]"));
+  var currentUcKey = "search";
+  var homeView = "leane";
 
   function setUc(key) {
+    currentUcKey = key;
     var d = CASES[key];
     document.getElementById("ucDetailTitle").textContent = d.detailTitle;
     document.getElementById("ucDetailDesc").innerHTML = d.detailHtml;
@@ -374,10 +401,11 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
     badEl.className = d.badLang;
     badEl.setAttribute("data-raw", d.badCode);
 
-    document.getElementById("ucGoodTitle").textContent = d.goodTitle;
-    document.getElementById("ucGoodMetric").textContent = d.goodMetric;
+    document.getElementById("ucGoodTitle").textContent = homeView === "text" ? "Human-Readable Text (toText)" : d.goodTitle;
+    document.getElementById("ucGoodMetric").textContent = homeView === "text" ? "0 LLM tokens" : d.goodMetric;
     var goodEl = document.getElementById("ucGoodCode");
-    goodEl.setAttribute("data-raw", d.goodCode);
+    goodEl.className = homeView === "text" ? "language-txt" : "language-leane";
+    goodEl.setAttribute("data-raw", homeView === "text" ? toText(d.goodCode) : d.goodCode);
 
     tabs.forEach(function (b) {
       var on = b.getAttribute("data-uc") === key;
@@ -386,6 +414,16 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
     });
     LeaneUI.highlightAllBlocks(document.getElementById("ucStage"));
   }
+
+  document.querySelectorAll("[data-home-view]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      homeView = btn.getAttribute("data-home-view");
+      document.querySelectorAll("[data-home-view]").forEach(function (b) {
+        b.classList.toggle("active", b === btn);
+      });
+      setUc(currentUcKey);
+    });
+  });
 
   tabs.forEach(function (b, idx) {
     b.addEventListener("click", function () { setUc(b.getAttribute("data-uc")); });

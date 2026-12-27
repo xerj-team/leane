@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live Playground | LeanE</title>
-<meta name="description" content="Paste any JSON or CSV, convert to LeanE live, view token savings, read plain English toText output, and test mid-stream cutoff recovery.">
+<title>Serialization Playground | LeanE</title>
+<meta name="description" content="Pick an example payload or edit your own JSON, CSV, or Schema data on the left and switch between serialized LeanE notation and deterministic Human-Readable Text.">
 <link rel="canonical" href="https://leane.xerj.org/playground">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XERJ · LEANE">
-<meta property="og:title" content="Live Playground | LeanE">
-<meta property="og:description" content="Paste JSON or CSV and instantly convert to LeanE format, plain English summary, or decoded JSON with mid-stream cutoff testing.">
+<meta property="og:title" content="Serialization Playground | LeanE">
+<meta property="og:description" content="Interactive LeanE serialization workbench: convert JSON or CSV into compact LeanE notation and switch to Human-Readable Text with one click.">
 <meta property="og:url" content="https://leane.xerj.org/playground">
 <meta property="og:image" content="https://leane.xerj.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Live Playground | LeanE">
-<meta name="twitter:description" content="Interactive JSON and CSV to LeanE converter running locally in your browser.">
+<meta name="twitter:title" content="Serialization Playground | LeanE">
+<meta name="twitter:description" content="Serialize JSON or CSV into LeanE notation and switch seamlessly to deterministic Human-Readable Text.">
 <meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -46,56 +46,21 @@
 
 <main>
   <section>
-    <h1 class="page-title">LIVE <span class="accent">PLAYGROUND</span></h1>
+    <h1 class="page-title">SERIALIZATION <span class="accent">PLAYGROUND</span></h1>
     <p class="muted-copy">
-      Paste your own data on the left to measure token savings in real time, convert to plain English, or test stream cutoffs. Need inspiration first? <a href="/examples">Browse the Cookbook Examples</a>.
+      Pick a data example or edit freely on the left to serialize into compact <strong>LeanE Notation</strong>, then click the switch on the right to view deterministic <strong>Human-Readable Text</strong> or decoded JSON.
     </p>
 
-    <div class="stat-band" style="margin: 18px 0 24px;">
-      <div class="stat-cell">
-        <div class="stat-v" id="pgMetricIn">0</div>
-        <div class="stat-k">Input Tokens</div>
-        <div class="stat-s" id="pgMetricInBytes">0 bytes</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-v pos" id="pgMetricOut">0</div>
-        <div class="stat-k">LeanE Tokens</div>
-        <div class="stat-s" id="pgMetricOutBytes">0 bytes</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-v pos" id="pgMetricSave">0%</div>
-        <div class="stat-k">Saved</div>
-        <div class="stat-s" id="pgMetricFactor">1.0x smaller</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-v" id="pgMetricEsc">0</div>
-        <div class="stat-k">Escaped \n Removed</div>
-        <div class="stat-s">0 escapes in LeanE output</div>
-      </div>
-    </div>
-
     <div class="pg-toolbar">
-      <div class="tab-bar" role="tablist" aria-label="Input Type">
-        <button class="tab-btn active" type="button" data-pg-mode="json">1. Paste JSON</button>
-        <button class="tab-btn" type="button" data-pg-mode="csv">2. Paste CSV</button>
-        <button class="tab-btn" type="button" data-pg-mode="schema">3. Tool Schema</button>
-        <button class="tab-btn" type="button" data-pg-mode="leane">4. Decode LeanE</button>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-family:var(--font-data);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--z-mute);margin-left:6px;">
-          Other:
-          <select id="pgOtherMode" aria-label="More input formats" style="padding:3px 6px;border:1px solid var(--z-line);background:var(--z-bg);color:var(--z-ink);font-family:var(--font-mono);font-size:11px;">
-            <option value="">Choose...</option>
-            <option value="tsv">TSV (Tab Table)</option>
-            <option value="jsonl">JSONL (Log Stream)</option>
-            <option value="yaml">YAML List</option>
-            <option value="xml">XML Records</option>
-            <option value="toolcall">Tool Call JSON</option>
-          </select>
-        </label>
+      <div class="tab-bar" role="tablist" aria-label="Data Examples">
+        <button class="tab-btn active" type="button" data-sample="config">1. App Config (JSON)</button>
+        <button class="tab-btn" type="button" data-sample="users">2. User Table (JSON)</button>
+        <button class="tab-btn" type="button" data-sample="code">3. Code Search (JSON)</button>
+        <button class="tab-btn" type="button" data-sample="csv">4. Server Metrics (CSV)</button>
+        <button class="tab-btn" type="button" data-sample="schema">5. Tool Schema</button>
+        <button class="tab-btn" type="button" data-sample="leane">6. LeanE Wire Input</button>
       </div>
       <div class="pg-actions">
-        <button class="copy-btn" id="btnSampleConfig" type="button">Sample: App Config</button>
-        <button class="copy-btn" id="btnSampleCsv" type="button">Sample: Server CSV</button>
-        <button class="copy-btn" id="btnSampleSearch" type="button">Sample: Code API</button>
         <button class="copy-btn" id="btnReset" type="button">Reset</button>
       </div>
     </div>
@@ -103,58 +68,29 @@
     <div class="pg-grid">
       <div class="pg-box">
         <div class="pg-box-hdr">
-          <strong id="pgInTitle">1. Paste Your JSON</strong>
+          <strong id="pgInTitle">Source Data (JSON)</strong>
           <span id="pgInStat">0 B</span>
         </div>
-        <div class="pg-editor-wrap" id="pgEditorWrap">
-          <div class="pg-gutter" id="pgGutter" aria-hidden="true"><span>1</span></div>
-          <div class="pg-layers">
-            <pre class="pg-hi" id="pgInPre" aria-hidden="true"><code id="pgInHi" class="language-json"></code></pre>
-            <textarea class="pg-ta" id="pgIn" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Paste JSON, CSV, or LeanE text"></textarea>
-          </div>
-        </div>
+        <textarea class="pg-ta-native" id="pgIn" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Editable input data"></textarea>
         <div class="pg-err-bar" id="pgErrBar" role="alert"></div>
       </div>
 
       <div class="pg-box">
         <div class="pg-box-hdr">
-          <strong id="pgOutTitle">2. LeanE Output</strong>
+          <div class="seg-switch" role="tablist" aria-label="Serialization View">
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-view="wire">LeanE Notation</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-view="text">Human-Readable Text</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-view="json">JSON Roundtrip</button>
+          </div>
           <span>
             <span id="pgOutStat" class="delta-ok" style="margin-right: 10px;">0 B</span>
-            <button class="copy-btn active" type="button" data-out-view="wire" style="margin-right: 4px;">LeanE</button>
-            <button class="copy-btn" type="button" data-out-view="text" style="margin-right: 4px;">Plain English</button>
-            <button class="copy-btn" type="button" data-out-view="json" style="margin-right: 4px;">Roundtrip JSON</button>
             <button class="copy-btn" id="btnCopyOut" type="button">Copy</button>
           </span>
         </div>
-        <pre class="pg-preview" id="pgOutWrap"><code id="pgOutHighlighted" class="language-leane"></code></pre>
-      </div>
-    </div>
-
-    <div class="trunc-bar">
-      <div class="trunc-top">
-        <strong style="font-family: var(--font-data); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;">What Happens If Cut Off Early? <span id="truncPctLabel" class="accent">75%</span></strong>
-        <input id="truncSlider" type="range" min="20" max="100" step="5" value="75" aria-label="Truncate wire at percentage">
-        <span id="truncDeltaBadge" class="delta-ok">Live comparison</span>
-      </div>
-
-      <div class="diff-grid">
-        <div class="code-card" style="margin-bottom: 0;">
-          <div class="code-hdr">
-            <strong class="bad-lbl" id="truncBaseHdr">Baseline at <span class="tPct">75%</span></strong>
-            <span id="truncJsonStatus" class="delta-bad">FAIL</span>
-          </div>
-          <div class="trunc-meter"><div id="truncJsonMeter" class="trunc-meter-fill bad" style="width: 75%"></div></div>
-          <div id="truncJsonMaterial" class="trunc-fail-box"></div>
+        <div class="code-note" id="pgViewNote">
+          Compact AI wire notation: unescaped lines, repeated keys removed, same data structure.
         </div>
-        <div class="code-card" style="margin-bottom: 0;">
-          <div class="code-hdr">
-            <strong class="ok-lbl">LeanE at <span class="tPct">75%</span></strong>
-            <span id="truncLeaneStatus" class="delta-ok">OK</span>
-          </div>
-          <div class="trunc-meter"><div id="truncLeaneMeter" class="trunc-meter-fill ok" style="width: 75%"></div></div>
-          <div id="truncLeaneMaterial" class="trunc-rec-list"></div>
-        </div>
+        <pre class="pg-preview" id="pgOutWrap" style="height: 318px;"><code id="pgOutHighlighted" class="language-leane"></code></pre>
       </div>
     </div>
   </section>
@@ -163,7 +99,7 @@
 <footer>
   <div class="foot-in">
     <div class="foot-brand">
-      <span><strong>XERJ &middot; LEANE</strong> &middot; Live Playground &middot; Apache-2.0</span>
+      <span><strong>XERJ &middot; LEANE</strong> &middot; Serialization Playground &middot; Apache-2.0</span>
       <a class="foot-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
         <span>Built on</span>
         <img src="/lean-logo.svg" alt="Lean™" class="lean-logo-sm" width="54" height="20">
@@ -185,436 +121,259 @@
 <script type="module">
 import {
   decode, fromJson, toJson, toText, fromJsonl, fromCsv, fromTsv, fromYamlSimple,
-  fromXmlSimple, schemaToLeanePrompt, toolCallToLeane, estimateTokens,
+  fromXmlSimple, schemaToLeanePrompt, estimateTokens,
 } from "/sdk/js/src/index.mjs";
 
 const SAMPLES = {
-  users: JSON.stringify({
-    users: [
-      { id: "u_1", name: "Alice", role: "admin", plan: "pro", region: "us-east" },
-      { id: "u_2", name: "Bob", role: "member", plan: "pro", region: "us-east" },
-      { id: "u_3", name: "Carol", role: "member", plan: "pro", region: "us-east" },
-      { id: "u_4", name: "Dave", role: "member", plan: "pro", region: "eu-west" },
-      { id: "u_5", name: "Eve", role: "viewer", plan: "free", region: "eu-west" },
-      { id: "u_6", name: "Frank", role: "member", plan: "pro", region: "eu-west" }
-    ]
-  }, null, 2),
-  config: JSON.stringify({
-    service: "billing-api",
-    environment: "production",
-    limits: { rpm: 1200, burst: 50, timeout_ms: 4000 },
-    features: ["eddsa_jwt", "rate_limit", "audit_log"]
-  }, null, 2),
-  search: JSON.stringify({
-    query: "apply_tax",
-    ctx: { "billing/": "Checkout tax and coupon rules" },
-    hits: [
-      { path: "billing/tax.py", lines: [12, 13], score: 0.96, body: "def apply_tax(subtotal, rate):\n    return round(subtotal * (1 + rate), 2)" },
-      { path: "billing/coupon.py", lines: [8], score: 0.88, body: "def apply_coupon(amount, pct):\n    return round(amount * (100 - pct) / 100, 2)" }
-    ]
-  }, null, 2)
-};
-
-const PRESETS = {
-  json: SAMPLES.config,
-  csv: "id,region,status,p99_ms,rps\nsvc_1,us-east-1,healthy,14,1200\nsvc_2,us-east-1,healthy,17,1315\nsvc_3,us-east-1,healthy,20,1430\nsvc_4,eu-central-1,degraded,42,980\nsvc_5,eu-central-1,healthy,19,1410\nsvc_6,eu-central-1,healthy,21,1520",
-  tsv: "id\tregion\tstatus\tp99_ms\trps\nsvc_1\tus-east-1\thealthy\t14\t1200\nsvc_2\tus-east-1\thealthy\t17\t1315\nsvc_3\tus-east-1\thealthy\t20\t1430\nsvc_4\teu-central-1\tdegraded\t42\t980\nsvc_5\teu-central-1\thealthy\t19\t1410\nsvc_6\teu-central-1\thealthy\t21\t1520",
-  jsonl: '{"path":"logs/api.rs","line":18,"kind":"warn","msg":"rate limit 95% for tenant_7"}\n{"path":"logs/api.rs","line":44,"kind":"err","msg":"upstream timeout 5000ms"}\n{"path":"logs/worker.rs","line":12,"kind":"info","msg":"queue flushed ok"}',
-  yaml: "- path: services/billing/stripe.ts\n  kind: handler\n  score: 0.92\n  note: idempotent webhook\n- path: services/billing/refund.ts\n  kind: fn\n  score: 0.77",
-  xml: '<search>\n  <hit path="src/auth/jwt.rs" lines="42,43" kind="fn" score="0.94"><body>pub fn verify_jwt() -> Result&lt;Claims&gt; {}</body></hit>\n  <hit path="src/auth/keys.rs" lines="15" kind="fn" score="0.61"><body>pub fn current_decoding_key() {}</body></hit>\n</search>',
-  schema: JSON.stringify({
-    name: "search_docs",
-    parameters: {
-      type: "object",
-      description: "Find documentation pages",
-      required: ["query"],
-      properties: {
-        query: { type: "string", description: "Keywords to look for" },
-        section: { type: "string", enum: ["api", "guides", "sdk"], default: "guides" },
-        limit: { type: "integer", default: 5, description: "Max pages" }
+  config: {
+    mode: "json",
+    label: "Source Data (JSON)",
+    text: JSON.stringify({
+      service: "billing-api",
+      environment: "production",
+      limits: { rpm: 1200, burst: 50, timeout_ms: 4000 },
+      features: ["eddsa_jwt", "rate_limit", "audit_log"]
+    }, null, 2)
+  },
+  users: {
+    mode: "json",
+    label: "Source Data (JSON List)",
+    text: JSON.stringify({
+      users: [
+        { id: "u_1", name: "Alice", role: "admin", plan: "pro", region: "us-east" },
+        { id: "u_2", name: "Bob", role: "member", plan: "pro", region: "us-east" },
+        { id: "u_3", name: "Carol", role: "member", plan: "pro", region: "us-east" },
+        { id: "u_4", name: "Dave", role: "member", plan: "pro", region: "eu-west" },
+        { id: "u_5", name: "Eve", role: "viewer", plan: "free", region: "eu-west" },
+        { id: "u_6", name: "Frank", role: "member", plan: "pro", region: "eu-west" }
+      ]
+    }, null, 2)
+  },
+  code: {
+    mode: "json",
+    label: "Source Data (Code Search JSON)",
+    text: JSON.stringify({
+      query: "apply_tax",
+      ctx: { "billing/": "Checkout tax and coupon rules" },
+      hits: [
+        { path: "billing/tax.py", lines: [12, 13], score: 0.96, body: "def apply_tax(subtotal, rate):\n    return round(subtotal * (1 + rate), 2)" },
+        { path: "billing/coupon.py", lines: [8], score: 0.88, body: "def apply_coupon(amount, pct):\n    return round(amount * (100 - pct) / 100, 2)" }
+      ]
+    }, null, 2)
+  },
+  csv: {
+    mode: "csv",
+    label: "Source Data (CSV Table)",
+    text: [
+      "id,region,status,p99_ms,rps",
+      "svc_1,us-east-1,healthy,14,1200",
+      "svc_2,us-east-1,healthy,17,1315",
+      "svc_3,us-east-1,healthy,20,1430",
+      "svc_4,eu-central-1,degraded,42,980",
+      "svc_5,eu-central-1,healthy,19,1410",
+      "svc_6,eu-central-1,healthy,21,1520"
+    ].join("\n")
+  },
+  schema: {
+    mode: "schema",
+    label: "Source Data (JSON Tool Schema)",
+    text: JSON.stringify({
+      name: "search_docs",
+      parameters: {
+        type: "object",
+        description: "Find documentation pages by keyword",
+        required: ["query"],
+        properties: {
+          query: { type: "string", description: "Keywords to search" },
+          section: { type: "string", enum: ["api", "guides", "sdk"], default: "guides" },
+          limit: { type: "integer", default: 5, description: "Max pages returned" }
+        }
       }
-    }
-  }, null, 2),
-  toolcall: JSON.stringify({
-    id: "call_9f2a",
-    type: "function",
-    function: { name: "search_docs", arguments: '{"query":"rate limit","section":"guides","limit":5}' }
-  }, null, 2),
-  leane: [
-    "sum 6 rows | role=admin:1,member:4,viewer:1 | plan=pro:5,free:1",
-    "cols id\tname\trole=member\tplan=pro",
-    "in region=us-east",
-    " u_1\tAlice\tadmin\t",
-    " u_2\tBob\t\t",
-    " u_3\tCarol\t\t",
-    "in region=eu-west",
-    " u_4\tDave\t\t",
-    " u_5\tEve\tviewer\tfree",
-    " u_6\tFrank\t\t"
-  ].join("\n")
+    }, null, 2)
+  },
+  leane: {
+    mode: "leane",
+    label: "Source Data (Raw LeanE Notation)",
+    text: [
+      "ctx billing/ : Tax and coupon helpers",
+      "in billing/",
+      "ok tax.py:12,13 : fn #0.96",
+      " def apply_tax(subtotal, rate):",
+      "     return round(subtotal * (1 + rate), 2)",
+      "pitfall Never round currency with binary float truncation",
+      "req tax_non_negative : tax stays >= 0 | by test:tax_rounding",
+      "flow currency_fx : eur_to_usd -> round_cents | sorry"
+    ].join("\n")
+  }
 };
 
-PRESETS.text = PRESETS.leane;
-PRESETS.decode = PRESETS.leane;
-
-const MODE_META = {
-  json: { inLang: "language-json", inTitle: "1. Paste Your JSON", tab: "  " },
-  csv: { inLang: "language-csv", inTitle: "1. Paste Your CSV", tab: "," },
-  tsv: { inLang: "language-tsv", inTitle: "1. Paste Your TSV", tab: "\t" },
-  jsonl: { inLang: "language-jsonl", inTitle: "1. Paste Your JSONL Logs", tab: "  " },
-  yaml: { inLang: "language-yaml", inTitle: "1. Paste Your YAML", tab: "  " },
-  xml: { inLang: "language-xml", inTitle: "1. Paste Your XML", tab: "  " },
-  schema: { inLang: "language-json", inTitle: "1. Paste JSON Schema", tab: "  " },
-  toolcall: { inLang: "language-json", inTitle: "1. Paste Tool Call JSON", tab: "  " },
-  leane: { inLang: "language-leane", inTitle: "1. Paste LeanE Text", tab: "\t" }
+const VIEW_NOTES = {
+  wire: "Compact AI wire notation: unescaped lines, repeated keys removed, same data structure.",
+  text: "Human-readable serialization via toText(): deterministic plain English at zero LLM cost.",
+  json: "Structured JSON decoded back from LeanE wire via toJson()."
 };
 
-let pgMode = "json";
-let outView = "wire";
+let activeSample = "config";
+let inputMode = "json";
+let viewMode = "wire";
 let lastOut = "";
-let lastValidLeane = "";
-let lastBaseWire = "";
-let lastBaseLang = "json";
 
 const pgIn = document.getElementById("pgIn");
-const pgInHi = document.getElementById("pgInHi");
-const pgInPre = document.getElementById("pgInPre");
-const pgGutter = document.getElementById("pgGutter");
-const pgEditorWrap = document.getElementById("pgEditorWrap");
 const pgErrBar = document.getElementById("pgErrBar");
 const pgOutWrap = document.getElementById("pgOutWrap");
 const pgOutCode = document.getElementById("pgOutHighlighted");
-const pgOtherMode = document.getElementById("pgOtherMode");
-const slider = document.getElementById("truncSlider");
 
-function escHtml(s) {
-  return String(s == null ? "" : s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function findJsonErrorLine(text, err) {
-  const msg = String(err?.message || err || "Invalid JSON");
-  const lm = msg.match(/line\s+(\d+)/i);
-  if (lm) return Number(lm[1]);
-  const pm = msg.match(/position\s+(\d+)/i);
-  if (pm) return text.slice(0, Number(pm[1])).split("\n").length;
-  return 1;
-}
-
-function parseDelimitedStrict(src, sep, label) {
-  const lines = src.trim().split(/\r?\n/).filter(Boolean);
-  if (lines.length < 2) return { error: `Line 1: ${label} needs a header line and at least 1 row`, errLine: 1 };
-  const hdr = lines[0].split(sep).map(s => s.trim());
-  const rows = [];
-  for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(sep);
-    if (cols.length !== hdr.length) return { error: `Line ${i + 1}: expected ${hdr.length} columns, got ${cols.length}`, errLine: i + 1 };
-    const obj = {};
-    hdr.forEach((h, ci) => { obj[h] = cols[ci]; });
-    rows.push(obj);
+function detectInputKind(src) {
+  const s = String(src || "").trim();
+  if (!s) return "empty";
+  if (s[0] === "{" || s[0] === "[") return inputMode === "schema" ? "schema" : "json";
+  if (s[0] === "<") return "xml";
+  if (/^(ctx|in|ok|sum|cols|no|weak|mode|pitfall|req|inv|flow|#)\b/m.test(s.split("\n")[0])) return "leane";
+  if (/^\s*-\s+\w+:/.test(s)) return "yaml";
+  const lines = s.split(/\r?\n/).filter(Boolean);
+  if (lines.length >= 2) {
+    if (lines[0].includes("\t")) return "tsv";
+    if (lines[0].includes(",")) return "csv";
+    if (lines[0].trim().startsWith("{")) return "jsonl";
   }
-  return { rows };
+  return inputMode;
 }
 
-function compileInput(mode, src) {
-  const errors = [];
-  let errLine = null;
-  let wire = "";
-  let baseWire = "";
-  let baseLang = "json";
-
-  if (!src.trim()) return { errors: ["Paste some JSON, CSV, or LeanE text to convert."], errLine: 1, wire: "", baseWire: "", baseLang: "json" };
-
+function serialize(src) {
+  const kind = detectInputKind(src);
+  if (kind === "empty") return { err: "Paste JSON, CSV, Schema, or LeanE text on the left.", wire: "", kind: "json" };
   try {
-    if (mode === "json") {
-      JSON.parse(src);
-      wire = fromJson(src);
-      baseWire = src;
-    } else if (mode === "csv") {
-      const p = parseDelimitedStrict(src, ",", "CSV");
-      if (p.error) { errors.push(p.error); errLine = p.errLine; }
-      else { wire = fromCsv(src); baseWire = JSON.stringify(p.rows, null, 2); }
-    } else if (mode === "tsv") {
-      const p = parseDelimitedStrict(src, "\t", "TSV");
-      if (p.error) { errors.push(p.error); errLine = p.errLine; }
-      else { wire = fromTsv(src); baseWire = JSON.stringify(p.rows, null, 2); }
-    } else if (mode === "jsonl") {
-      const items = [];
-      src.split(/\r?\n/).forEach((ln, idx) => {
-        if (!ln.trim()) return;
-        try { items.push(JSON.parse(ln)); }
-        catch (e) { if (!errors.length) { errors.push(`Line ${idx + 1}: ${e.message}`); errLine = idx + 1; } }
-      });
-      if (!errors.length) { wire = fromJsonl(src); baseWire = JSON.stringify(items, null, 2); }
-    } else if (mode === "yaml") {
-      wire = fromYamlSimple(src);
-      const doc = decode(wire);
-      baseWire = JSON.stringify(doc.records.map(r => ({ path: r.resolvedLoc, kind: r.kind, score: r.score, ...(r.attrs || {}) })), null, 2);
-    } else if (mode === "xml") {
-      const dom = new DOMParser().parseFromString(src, "application/xml");
-      const perr = dom.querySelector("parsererror");
-      if (perr) { errors.push("Invalid XML syntax"); errLine = 1; }
-      else { wire = fromXmlSimple(src); baseWire = src; baseLang = "xml"; }
-    } else if (mode === "schema") {
+    if (kind === "json" || kind === "schema") {
       const parsed = JSON.parse(src);
-      const root = parsed.parameters || parsed;
-      if (!root || !root.properties) { errors.push('Schema needs a "properties" object'); errLine = 1; }
-      else { wire = schemaToLeanePrompt(root, parsed.name || "tool"); baseWire = src; }
-    } else if (mode === "toolcall") {
-      const parsed = JSON.parse(src);
-      wire = toolCallToLeane(parsed);
-      baseWire = src;
-    } else {
-      const doc = decode(src);
-      wire = src;
-      baseWire = JSON.stringify(toJson(src), null, 2);
-      if (doc.errors.length) {
-        doc.errors.forEach(e => errors.push(e));
-        const lm = doc.errors[0].match(/^L(\d+):/);
-        if (lm) errLine = Number(lm[1]);
+      const schemaRoot = parsed?.parameters?.properties ? parsed.parameters : (parsed?.properties && parsed?.type === "object" ? parsed : null);
+      if (schemaRoot && (inputMode === "schema" || parsed?.parameters?.properties)) {
+        return { err: "", wire: schemaToLeanePrompt(schemaRoot, parsed.name || "tool"), kind: "json", srcLabel: "Source Data (JSON Tool Schema)" };
       }
+      return { err: "", wire: fromJson(parsed), kind: "json", srcLabel: "Source Data (JSON)" };
     }
+    if (kind === "csv") return { err: "", wire: fromCsv(src), kind: "csv", srcLabel: "Source Data (CSV)" };
+    if (kind === "tsv") return { err: "", wire: fromTsv(src), kind: "tsv", srcLabel: "Source Data (TSV)" };
+    if (kind === "jsonl") return { err: "", wire: fromJsonl(src), kind: "json", srcLabel: "Source Data (JSONL)" };
+    if (kind === "yaml") return { err: "", wire: fromYamlSimple(src), kind: "yaml", srcLabel: "Source Data (YAML)" };
+    if (kind === "xml") return { err: "", wire: fromXmlSimple(src), kind: "xml", srcLabel: "Source Data (XML)" };
+    const doc = decode(src);
+    return { err: doc.errors.length ? doc.errors.join("; ") : "", wire: src, kind: "leane", srcLabel: "Source Data (LeanE)" };
   } catch (e) {
-    errLine = findJsonErrorLine(src, e);
-    errors.push(`Line ${errLine}: ${e.message}`);
-  }
-  return { errors, errLine, wire, baseWire, baseLang };
-}
-
-function renderEditorHighlight(src, lang, errLine) {
-  const lines = src.split("\n");
-  pgGutter.innerHTML = lines.map((_, idx) => `<span class="${errLine === idx + 1 ? "err-ln" : ""}">${idx + 1}</span>`).join("");
-  pgInHi.className = lang;
-  pgInHi.innerHTML = LeaneUI.highlightCode(src, lang) + "\n";
-}
-
-function countBaselineItems(text, lang) {
-  try {
-    if (lang === "xml") {
-      const dom = new DOMParser().parseFromString(text, "application/xml");
-      if (dom.querySelector("parsererror")) return { ok: false, count: 0, error: "Syntax broken before closing tag" };
-      const nodes = dom.querySelectorAll("hit,item,row,record,file,entry,doc");
-      return { ok: true, count: nodes.length || 1 };
-    }
-    const obj = JSON.parse(text);
-    const arr = Array.isArray(obj) ? obj : (obj.orders || obj.users || obj.hits || obj.rows || obj.items || [obj]);
-    return { ok: true, count: arr.length };
-  } catch (e) {
-    return { ok: false, count: 0, error: e.message };
+    return { err: e.message || String(e), wire: "", kind, srcLabel: "Source Data" };
   }
 }
 
-function renderCutoff(baseWire, baseLang, leaneWire) {
-  const pct = Number(slider.value);
-  document.getElementById("truncPctLabel").textContent = pct + "%";
-  document.querySelectorAll(".tPct").forEach(el => { el.textContent = pct + "%"; });
-
-  const fullCount = Math.max(countBaselineItems(baseWire, baseLang).count, decode(leaneWire).records.length, 1);
-  const bCut = baseWire.slice(0, Math.max(1, Math.floor((baseWire.length * pct) / 100)));
-  const bStatus = countBaselineItems(bCut, baseLang);
-
-  const lRaw = leaneWire.slice(0, Math.max(1, Math.floor((leaneWire.length * pct) / 100)));
-  const lastNl = pct < 100 ? lRaw.lastIndexOf("\n") : lRaw.length;
-  const lCut = lastNl > 0 ? lRaw.slice(0, lastNl) : lRaw;
-  const lDoc = decode(lCut);
-
-  document.getElementById("truncBaseHdr").innerHTML = `${baseLang.toUpperCase()} cut at <span class="tPct">${pct}%</span>`;
-  const jStatusEl = document.getElementById("truncJsonStatus");
-  const jMeterEl = document.getElementById("truncJsonMeter");
-  const jBox = document.getElementById("truncJsonMaterial");
-
-  if (bStatus.ok) {
-    jStatusEl.textContent = `OK (${bStatus.count} of ${fullCount} readable)`;
-    jStatusEl.className = "delta-ok";
-    jMeterEl.style.width = "100%";
-    jMeterEl.className = "trunc-meter-fill ok";
-    jBox.innerHTML = `<div class="trunc-rec"><div class="trunc-rec-hdr"><span>Parsed completely (${bCut.length} B)</span></div></div>`;
-  } else {
-    jStatusEl.textContent = `BROKEN (0 of ${fullCount} readable)`;
-    jStatusEl.className = "delta-bad";
-    jMeterEl.style.width = "0%";
-    jMeterEl.className = "trunc-meter-fill bad";
-    jBox.innerHTML = `<div class="trunc-fail-msg">Crash: ${escHtml(bStatus.error)}</div><div style="color:var(--z-mute)">Standard parsers reject incomplete JSON, so nothing gets read until the final byte arrives.</div>`;
-  }
-
-  const lStatusEl = document.getElementById("truncLeaneStatus");
-  const lMeterEl = document.getElementById("truncLeaneMeter");
-  const lBox = document.getElementById("truncLeaneMaterial");
-  const recCount = lDoc.records.length;
-  lStatusEl.textContent = `${recCount > 0 ? "WORKING" : "EMPTY"} (${recCount} of ${fullCount} readable)`;
-  lStatusEl.className = recCount > 0 ? "delta-ok" : "delta-bad";
-  lMeterEl.style.width = Math.min(100, Math.round((recCount / fullCount) * 100)) + "%";
-  lMeterEl.className = "trunc-meter-fill " + (recCount > 0 ? "ok" : "bad");
-
-  const cards = lDoc.records.slice(0, 6).map((r, i) => {
-    const info = r.passage.length ? r.passage[0] : (Object.entries(r.attrs || {}).map(([k, v]) => `${k}=${v}`).join(", ") || r.note || "");
-    return `<div class="trunc-rec"><div class="trunc-rec-hdr"><span>[${i + 1}] ${escHtml(r.resolvedLoc)}</span></div>${info ? `<div class="trunc-rec-body">${escHtml(info)}</div>` : ""}</div>`;
-  });
-  if (lDoc.records.length > 6) cards.push(`<div class="trunc-rec"><div class="trunc-rec-hdr"><span>+${lDoc.records.length - 6} more items readable</span></div></div>`);
-  lBox.innerHTML = cards.join("") || '<div class="trunc-rec warn"><div class="trunc-rec-hdr"><span>Move slider right to include the first complete line</span></div></div>';
-
-  const badge = document.getElementById("truncDeltaBadge");
-  badge.textContent = bStatus.ok ? "Both parse completely at this cut" : `LeanE still reads ${recCount} items while JSON crashes`;
-  badge.className = recCount > 0 ? "delta-ok" : "delta-bad";
-}
-
-function renderPlayground() {
+function render() {
   const src = pgIn.value;
-  const meta = MODE_META[pgMode] || MODE_META.json;
-  document.getElementById("pgInTitle").textContent = meta.inTitle;
+  const res = serialize(src);
+  if (res.srcLabel) document.getElementById("pgInTitle").textContent = res.srcLabel;
 
-  const res = compileInput(pgMode, src);
-  renderEditorHighlight(src, meta.inLang, res.errLine);
+  const inTok = estimateTokens(src, res.kind === "leane" ? "leane" : "json");
+  document.getElementById("pgInStat").textContent = `${src.length} B · ~${inTok} tok`;
 
-  const hasErr = res.errors.length > 0 && pgMode !== "leane";
-  pgEditorWrap.classList.toggle("has-error", res.errors.length > 0);
+  const hasErr = Boolean(res.err) && res.kind !== "leane";
+  pgIn.classList.toggle("has-error", Boolean(res.err));
   pgOutWrap.classList.toggle("has-error", hasErr);
-  if (res.errors.length) {
-    pgErrBar.innerHTML = res.errors.map(e => escHtml(e)).join("<br>");
+
+  if (res.err) {
+    pgErrBar.textContent = res.err;
     pgErrBar.classList.add("show");
   } else {
     pgErrBar.textContent = "";
     pgErrBar.classList.remove("show");
   }
 
-  let effectiveLang = "language-leane";
-  let title = "2. LeanE Output";
+  let lang = "language-leane";
   if (hasErr) {
-    lastOut = "# Fix the syntax error on the left:\n# " + res.errors.join("\n# ");
-  } else if (outView === "text") {
+    lastOut = "# Fix input syntax on the left:\n# " + res.err;
+  } else if (viewMode === "text") {
     lastOut = toText(res.wire);
-    effectiveLang = "language-txt";
-    title = "2. Plain English Summary (toText)";
-  } else if (outView === "json") {
+    lang = "language-txt";
+  } else if (viewMode === "json") {
     lastOut = JSON.stringify(toJson(res.wire), null, 2);
-    effectiveLang = "language-json";
-    title = "2. Decoded Back to JSON";
+    lang = "language-json";
   } else {
     lastOut = res.wire;
   }
 
-  document.getElementById("pgOutTitle").textContent = title;
-  pgOutCode.className = effectiveLang;
-  pgOutCode.innerHTML = LeaneUI.highlightCode(lastOut, effectiveLang);
+  document.getElementById("pgViewNote").textContent = VIEW_NOTES[viewMode];
+  pgOutCode.className = lang;
+  pgOutCode.innerHTML = LeaneUI.highlightCode(lastOut, lang);
 
-  const inTok = estimateTokens(src, meta.inLang === "language-json" ? "json" : "leane");
-  const outTok = estimateTokens(lastOut, effectiveLang === "language-json" ? "json" : "leane");
-  document.getElementById("pgInStat").textContent = `${src.length} B · ~${inTok} tok`;
   const statEl = document.getElementById("pgOutStat");
   if (hasErr) {
-    statEl.textContent = "Check input";
+    statEl.textContent = "Syntax error";
     statEl.className = "delta-bad";
-    document.getElementById("pgMetricIn").textContent = String(inTok);
-    document.getElementById("pgMetricInBytes").textContent = src.length + " bytes";
-    document.getElementById("pgMetricOut").textContent = "0";
-    document.getElementById("pgMetricOutBytes").textContent = "Fix input error";
-    document.getElementById("pgMetricSave").textContent = "n/a";
-    document.getElementById("pgMetricFactor").textContent = "Waiting on valid input";
-    document.getElementById("pgMetricEsc").textContent = "0";
-    return;
+  } else {
+    const outTok = estimateTokens(lastOut, lang === "language-json" ? "json" : "leane");
+    const delta = inTok > 0 && viewMode === "wire" && res.kind !== "leane" ? Math.round((1 - outTok / inTok) * 100) : null;
+    statEl.textContent = `${lastOut.length} B · ~${outTok} tok` + (delta !== null ? ` (${delta >= 0 ? "-" : "+"}${Math.abs(delta)}%)` : "");
+    statEl.className = "delta-ok";
   }
-  const baseWireStr = res.baseWire || src;
-  const baseTok = estimateTokens(baseWireStr, "json");
-  const wireTok = estimateTokens(res.wire, "leane");
-  const savePct = baseTok > 0 ? Math.round((1 - wireTok / baseTok) * 100) : 0;
-  const factor = wireTok > 0 ? (baseTok / wireTok).toFixed(1) : "1.0";
-  const escCount = (src.match(/\\n|\\"|\\t/g) || []).length;
-
-  document.getElementById("pgMetricIn").textContent = String(baseTok);
-  document.getElementById("pgMetricInBytes").textContent = baseWireStr.length + " bytes";
-  document.getElementById("pgMetricOut").textContent = String(wireTok);
-  document.getElementById("pgMetricOutBytes").textContent = res.wire.length + " bytes";
-  document.getElementById("pgMetricSave").textContent = (savePct >= 0 ? "-" : "+") + Math.abs(savePct) + "%";
-  document.getElementById("pgMetricFactor").textContent = factor + "x smaller";
-  document.getElementById("pgMetricEsc").textContent = String(escCount);
-
-  const viewTok = estimateTokens(lastOut, effectiveLang === "language-json" ? "json" : "leane");
-  const viewSavePct = baseTok > 0 && outView === "wire" ? savePct : null;
-  statEl.textContent = `${lastOut.length} B · ~${viewTok} tok` + (viewSavePct !== null ? ` (${viewSavePct >= 0 ? "-" : "+"}${Math.abs(viewSavePct)}%)` : "");
-  statEl.className = "delta-ok";
-
-  lastValidLeane = res.wire;
-  lastBaseWire = baseWireStr;
-  lastBaseLang = res.baseLang || "json";
-  renderCutoff(lastBaseWire, lastBaseLang, lastValidLeane);
 }
 
-function setMode(next) {
-  pgMode = MODE_META[next] ? next : "json";
-  document.querySelectorAll("[data-pg-mode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-pg-mode") === pgMode));
-  pgOtherMode.value = ["tsv", "jsonl", "yaml", "xml", "toolcall"].includes(pgMode) ? pgMode : "";
+function selectSample(key) {
+  const s = SAMPLES[key] || SAMPLES.config;
+  activeSample = key;
+  inputMode = s.mode;
+  pgIn.value = s.text;
+  document.getElementById("pgInTitle").textContent = s.label;
+  document.querySelectorAll("[data-sample]").forEach(b => b.classList.toggle("active", b.getAttribute("data-sample") === key));
+  render();
 }
-
-pgIn.addEventListener("scroll", () => {
-  pgInPre.scrollTop = pgIn.scrollTop;
-  pgInPre.scrollLeft = pgIn.scrollLeft;
-  pgGutter.scrollTop = pgIn.scrollTop;
-});
 
 pgIn.addEventListener("keydown", e => {
   if (e.key === "Tab") {
     e.preventDefault();
     const s = pgIn.selectionStart, en = pgIn.selectionEnd;
-    const ins = (MODE_META[pgMode] || MODE_META.json).tab;
-    pgIn.value = pgIn.value.slice(0, s) + ins + pgIn.value.slice(en);
-    pgIn.selectionStart = pgIn.selectionEnd = s + ins.length;
-    renderPlayground();
+    pgIn.setRangeText("  ", s, en, "end");
+    render();
   }
 });
 
-document.querySelectorAll("[data-pg-mode]").forEach(btn => {
+document.querySelectorAll("[data-sample]").forEach(btn => {
+  btn.addEventListener("click", () => selectSample(btn.getAttribute("data-sample")));
+});
+
+document.querySelectorAll("[data-view]").forEach(btn => {
   btn.addEventListener("click", () => {
-    setMode(btn.getAttribute("data-pg-mode"));
-    pgIn.value = PRESETS[pgMode];
-    renderPlayground();
+    viewMode = btn.getAttribute("data-view");
+    document.querySelectorAll("[data-view]").forEach(b => {
+      const on = b === btn;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    render();
   });
 });
 
-pgOtherMode.addEventListener("change", () => {
-  if (!pgOtherMode.value) return;
-  setMode(pgOtherMode.value);
-  pgIn.value = PRESETS[pgMode];
-  renderPlayground();
-});
-
-document.querySelectorAll("[data-out-view]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    outView = btn.getAttribute("data-out-view");
-    document.querySelectorAll("[data-out-view]").forEach(b => b.classList.toggle("active", b === btn));
-    renderPlayground();
-  });
-});
-
-document.getElementById("btnSampleConfig").addEventListener("click", () => { setMode("json"); pgIn.value = SAMPLES.config; renderPlayground(); });
-document.getElementById("btnSampleCsv").addEventListener("click", () => { setMode("csv"); pgIn.value = PRESETS.csv; renderPlayground(); });
-document.getElementById("btnSampleSearch").addEventListener("click", () => { setMode("json"); pgIn.value = SAMPLES.search; renderPlayground(); });
-document.getElementById("btnReset").addEventListener("click", () => { pgIn.value = PRESETS[pgMode]; renderPlayground(); });
-document.getElementById("btnCopyOut").addEventListener("click", () => LeaneUI.copyText(lastOut, "Copied output."));
-pgIn.addEventListener("input", renderPlayground);
-slider.addEventListener("input", () => renderCutoff(lastBaseWire, lastBaseLang, lastValidLeane));
+document.getElementById("btnReset").addEventListener("click", () => selectSample(activeSample));
+document.getElementById("btnCopyOut").addEventListener("click", () => LeaneUI.copyText(lastOut, "Copied serialized output."));
+pgIn.addEventListener("input", render);
 
 LeaneUI.initChrome("playground");
 (function init() {
-  const reqMode = new URLSearchParams(window.location.search).get("mode");
-  if (reqMode === "text" || reqMode === "decode") {
-    setMode("leane");
-    outView = reqMode === "text" ? "text" : "json";
-    document.querySelectorAll("[data-out-view]").forEach(b => b.classList.toggle("active", b.getAttribute("data-out-view") === outView));
-  } else if (reqMode && MODE_META[reqMode]) {
-    setMode(reqMode);
+  const params = new URLSearchParams(window.location.search);
+  const reqMode = params.get("mode");
+  if (reqMode === "csv") selectSample("csv");
+  else if (reqMode === "schema") selectSample("schema");
+  else if (reqMode === "leane" || reqMode === "text" || reqMode === "decode") {
+    selectSample("leane");
+    if (reqMode === "text") {
+      viewMode = "text";
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.getAttribute("data-view") === "text"));
+    }
   } else {
-    setMode("json");
+    selectSample("config");
   }
-  let handed = null;
   try {
-    handed = sessionStorage.getItem("leane.handoff");
-    if (handed) sessionStorage.removeItem("leane.handoff");
+    const handed = sessionStorage.getItem("leane.handoff");
+    if (handed) {
+      sessionStorage.removeItem("leane.handoff");
+      pgIn.value = handed;
+      render();
+    }
   } catch (_) {}
-  pgIn.value = handed || PRESETS[pgMode];
-  renderPlayground();
 })();
 </script>
 </body>
