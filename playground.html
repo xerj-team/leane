@@ -71,7 +71,12 @@
           <strong id="pgInTitle">Source Data (JSON)</strong>
           <span id="pgInStat">0 B</span>
         </div>
-        <textarea class="pg-ta-native" id="pgIn" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Editable input data"></textarea>
+        <div class="pg-editor-wrap" id="pgEditorWrap">
+          <div class="pg-layers">
+            <pre class="pg-hi" id="pgInPre" aria-hidden="true"></pre>
+            <textarea class="pg-ta" id="pgIn" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Editable input data"></textarea>
+          </div>
+        </div>
         <div class="pg-err-bar" id="pgErrBar" role="alert"></div>
       </div>
 
@@ -219,6 +224,8 @@ let viewMode = "wire";
 let lastOut = "";
 
 const pgIn = document.getElementById("pgIn");
+const pgInPre = document.getElementById("pgInPre");
+const pgEditorWrap = document.getElementById("pgEditorWrap");
 const pgErrBar = document.getElementById("pgErrBar");
 const pgOutWrap = document.getElementById("pgOutWrap");
 const pgOutCode = document.getElementById("pgOutHighlighted");
@@ -272,8 +279,12 @@ function render() {
   document.getElementById("pgInStat").textContent = `${src.length} B · ~${inTok} tok`;
 
   const hasErr = Boolean(res.err) && res.kind !== "leane";
-  pgIn.classList.toggle("has-error", Boolean(res.err));
+  pgEditorWrap.classList.toggle("has-error", Boolean(res.err));
   pgOutWrap.classList.toggle("has-error", hasErr);
+
+  const hlLang = "language-" + (res.kind === "leane" ? "leane" : (res.kind === "xml" ? "xml" : (res.kind === "yaml" ? "yaml" : (res.kind === "csv" || res.kind === "tsv" ? res.kind : "json"))));
+  pgInPre.innerHTML = LeaneUI.highlightCode(src, hlLang) + "\n";
+  syncScroll();
 
   if (res.err) {
     pgErrBar.textContent = res.err;
@@ -322,6 +333,15 @@ function selectSample(key) {
   render();
 }
 
+function syncScroll() {
+  pgInPre.scrollTop = pgIn.scrollTop;
+  pgInPre.scrollLeft = pgIn.scrollLeft;
+}
+
+pgIn.addEventListener("scroll", syncScroll);
+pgIn.addEventListener("keyup", () => { syncScroll(); requestAnimationFrame(syncScroll); });
+pgIn.addEventListener("click", syncScroll);
+
 pgIn.addEventListener("keydown", e => {
   if (e.key === "Tab") {
     e.preventDefault();
@@ -329,6 +349,7 @@ pgIn.addEventListener("keydown", e => {
     pgIn.setRangeText("  ", s, en, "end");
     render();
   }
+  requestAnimationFrame(syncScroll);
 });
 
 document.querySelectorAll("[data-sample]").forEach(btn => {
