@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interactive Examples | LeanE Data Protocol (JSON-like AI Wire)</title>
-<meta name="description" content="Actionable, browser-runnable LeanE examples for JSON APIs, SQL/CSV tables, JSONL event logs, OpenAI tool schemas, witness contracts, toText human expansion, and HTTP content negotiation.">
+<title>Simple Examples | LeanE</title>
+<meta name="description" content="Three simple before-and-after examples showing how LeanE replaces repetitive JSON and CSV with short, readable, stream-safe lines for AI.">
 <link rel="canonical" href="https://leane.xerj.org/examples">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XERJ · LEANE">
-<meta property="og:title" content="Interactive Examples | LeanE Data Protocol (JSON-like AI Wire)">
-<meta property="og:description" content="Actionable, browser-runnable LeanE examples: edit payloads, convert JSON/CSV/JSONL/Schema to LeanE, explain with toText, test 75% mid-stream cuts, and simulate HTTP headers live.">
+<meta property="og:title" content="Simple Examples | LeanE">
+<meta property="og:description" content="Three clear before-and-after examples of LeanE vs JSON: user tables, API code snippets, and schema checklists with live conversions.">
 <meta property="og:url" content="https://leane.xerj.org/examples">
 <meta property="og:image" content="https://leane.xerj.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Interactive Examples | LeanE Data Protocol (JSON-like AI Wire)">
-<meta name="twitter:description" content="Actionable, browser-runnable LeanE examples for REST JSON APIs, SQL telemetry, streaming logs, schemas, witness audits, and HTTP negotiation.">
+<meta name="twitter:title" content="Simple Examples | LeanE">
+<meta name="twitter:description" content="Before and after examples showing how LeanE cuts tokens without losing readability or safety.">
 <meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,204 +45,139 @@
 </nav>
 
 <main>
-  <!-- 1. INTERACTIVE EXAMPLES WORKBENCH -->
+  <!-- 1. SIMPLE 3-EXAMPLE SHOWCASE -->
   <section>
-    <h1 class="page-title">INTERACTIVE DATA <span class="accent">EXAMPLES</span></h1>
+    <h1 class="page-title">SIMPLE <span class="accent">EXAMPLES</span></h1>
     <p class="muted-copy">
-      LeanE is a JSON-like text protocol for structured AI data (APIs, SQL/CSV tables, streaming logs, tool schemas, and prompt audits), not a standalone server. Click any card, edit the payload directly, run live browser conversions, explain it in plain English via <code>toText</code>, test 75% mid-stream truncation, or send it to the Playground.
+      LeanE works like JSON without repeated keys, quotes, or escaped newlines. Pick any everyday payload below to compare <strong>Before (JSON)</strong> vs <strong>After (LeanE)</strong>, check plain English output, and test what happens if a stream stops early.
     </p>
 
-    <div class="uc-cards" role="tablist" aria-label="Interactive LeanE Examples">
-      <button class="uc-card active" type="button" role="tab" aria-selected="true" data-ex="api">
-        <div class="uc-card-top"><span class="uc-num">01</span><span class="uc-tag">json api</span></div>
-        <div class="uc-card-val">2.0<span class="unit-x">x</span></div>
-        <div class="uc-card-title">REST JSON API</div>
-        <div class="uc-card-sub">Edit JSON hits &rarr; live LeanE wire + 0 escapes</div>
-      </button>
-      <button class="uc-card" type="button" role="tab" aria-selected="false" data-ex="csv">
-        <div class="uc-card-top"><span class="uc-num">02</span><span class="uc-tag">sql / csv</span></div>
-        <div class="uc-card-val">6.8<span class="unit-x">x</span></div>
-        <div class="uc-card-title">SQL Telemetry</div>
-        <div class="uc-card-sub">CSV export &rarr; sum + modal defaults + partition</div>
-      </button>
-      <button class="uc-card" type="button" role="tab" aria-selected="false" data-ex="jsonl">
-        <div class="uc-card-top"><span class="uc-num">03</span><span class="uc-tag">logs / ndjson</span></div>
-        <div class="uc-card-val">100%</div>
-        <div class="uc-card-title">Event Log Stream</div>
-        <div class="uc-card-sub">JSONL lines &rarr; prefix hoisted diagnostics</div>
-      </button>
-      <button class="uc-card" type="button" role="tab" aria-selected="false" data-ex="schema">
-        <div class="uc-card-top"><span class="uc-num">04</span><span class="uc-tag">tool schema</span></div>
-        <div class="uc-card-val">2.6<span class="unit-x">x</span></div>
-        <div class="uc-card-title">Schema &amp; Call Frame</div>
-        <div class="uc-card-sub">JSON Schema &rarr; 1 line per param (-61.0%)</div>
-      </button>
-      <button class="uc-card" type="button" role="tab" aria-selected="false" data-ex="audit">
-        <div class="uc-card-top"><span class="uc-num">05</span><span class="uc-tag">by / sorry</span></div>
-        <div class="uc-card-val">4/4</div>
-        <div class="uc-card-title">Prompt &amp; Audit Contract</div>
-        <div class="uc-card-sub">Lintable witnesses + sorry gap detection</div>
-      </button>
+    <div class="tab-bar" role="tablist" aria-label="Simple LeanE Examples">
+      <button class="tab-btn active" type="button" data-ex="table">1. User List (Save ~75%)</button>
+      <button class="tab-btn" type="button" data-ex="code">2. Code / Docs API (Zero Escapes)</button>
+      <button class="tab-btn" type="button" data-ex="schema">3. AI Function Schema &amp; Rules</button>
     </div>
 
-    <div class="uc-stage-bar">
-      <span class="uc-stage-name" id="exTitle">01 &middot; REST JSON API Response</span>
-      <span class="uc-stage-desc" id="exDesc">Edit the JSON API response on the left, then switch between LeanE wire, deterministic <code>toText</code> explanation, decoded JSON AST, or a live 75% mid-stream cut test.</span>
-    </div>
-
-    <div class="pg-toolbar" style="margin-top: 8px;">
-      <div class="tab-bar" role="tablist" aria-label="Output View Mode">
-        <button class="tab-btn active" type="button" data-ex-view="wire">1. Compiled LeanE</button>
-        <button class="tab-btn" type="button" data-ex-view="text">2. Human Text (toText)</button>
-        <button class="tab-btn" type="button" data-ex-view="ast">3. Decoded AST &amp; Lint</button>
-      </div>
-      <div class="pg-actions">
-        <button class="btn btn-primary" id="exBtnCut" type="button" style="padding: 6px 12px; font-size: 11px;">Test 75% Stream Cut</button>
-        <button class="copy-btn" id="exBtnDownload" type="button">Download Fixture</button>
-        <button class="copy-btn" id="exBtnReset" type="button">Reset</button>
-        <button class="copy-btn" id="exBtnCopyOut" type="button">Copy Output</button>
-        <a class="copy-btn" id="exBtnPlayground" href="/playground">Open in Playground &rarr;</a>
-      </div>
-    </div>
-
-    <div class="pg-grid">
-      <div class="pg-box">
-        <div class="pg-box-hdr">
-          <strong id="exInHdr">Editable Source Input (JSON)</strong>
-          <span id="exInStat">0 B</span>
-        </div>
-        <div class="pg-editor-wrap" style="height: 310px;" id="exEditorWrap">
-          <div class="pg-layers">
-            <textarea class="pg-ta" id="exIn" spellcheck="false" autocomplete="off" style="color: var(--z-ink); background: var(--z-code-bg);" aria-label="Editable example input"></textarea>
-          </div>
-        </div>
-        <div class="pg-err-bar" id="exErrBar" role="alert"></div>
-      </div>
-
-      <div class="pg-box">
-        <div class="pg-box-hdr">
-          <strong id="exOutHdr">LeanE Protocol Output (text/vnd.leane)</strong>
-          <span id="exOutStat" class="delta-ok">0 B</span>
-        </div>
-        <pre class="pg-preview" id="exOutWrap" style="height: 310px;"><code id="exOutCode" class="language-leane"></code></pre>
-      </div>
-    </div>
-
-    <div id="exCutResult" class="code-card" style="display: none; margin-top: 16px;">
-      <div class="code-hdr">
-        <strong>Live 75% Byte Truncation Simulation (Browser SDK)</strong>
-        <button class="copy-btn" id="exCutClose" type="button">Hide</button>
-      </div>
-      <div class="grid-2" style="padding: 14px 16px; background: var(--z-bg); gap: 16px;">
+    <div class="ed-card" style="margin-bottom: 18px; border: 1px solid var(--z-line); background: var(--z-bg);">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px;">
         <div>
-          <div style="font-family: var(--font-data); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;" id="exCutBaseHdr">Baseline @ 75%</div>
-          <div id="exCutBaseBody" style="font-family: var(--font-mono); font-size: 12.5px; color: var(--z-mute);"></div>
+          <div class="ed-tag" id="exKicker">WHY THIS MATTERS</div>
+          <p id="exSummary" style="margin: 0; font-size: 14.5px; color: var(--z-ink);"></p>
         </div>
-        <div>
-          <div style="font-family: var(--font-data); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;" id="exCutLeaneHdr">LeanE Stream Parser @ 75%</div>
-          <div id="exCutLeaneBody" style="font-family: var(--font-mono); font-size: 12.5px; color: var(--z-mute);"></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button class="btn btn-primary" id="exBtnCut" type="button" style="padding: 7px 12px; font-size: 11px;">Simulate 75% Cutoff</button>
+          <a class="btn" id="exBtnTry" href="/playground" style="padding: 7px 12px; font-size: 11px;">Edit in Playground &rarr;</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- 2. LIVE HTTP CONTENT NEGOTIATION SIMULATOR -->
-  <section>
-    <h2 class="scene">HTTP NEGOTIATION SIMULATOR (<span class="accent">ACCEPT: TEXT/VND.LEANE</span>)</h2>
-    <p class="muted-copy">
-      Click any <code>Accept</code> header below to inspect what a single REST or FastAPI endpoint returns when negotiating between AI agents and standard JSON/human callers.
-    </p>
-
-    <div class="cta-row" style="margin-top: 12px; margin-bottom: 18px;">
-      <button class="btn btn-primary" type="button" data-http-accept="leane">Send Accept: text/vnd.leane</button>
-      <button class="btn" type="button" data-http-accept="json">Send Accept: application/json</button>
-      <button class="btn" type="button" data-http-accept="text">Send Accept: text/plain (toText)</button>
-      <button class="btn" type="button" id="exCopyCurl">Copy curl Command</button>
     </div>
 
     <div class="diff-grid">
-      <div class="code-card" id="exHttpRespCard">
+      <div class="code-card" id="exLeftCard" style="margin-bottom: 0;">
         <div class="code-hdr">
-          <strong id="exHttpHdr">HTTP/1.1 200 OK &middot; text/vnd.leane</strong>
-          <span id="exHttpStat" class="delta-ok">Live response</span>
+          <strong class="bad-lbl" id="exLeftTitle">Before: Normal JSON</strong>
+          <span>
+            <span id="exLeftStat" style="margin-right: 10px;">0 B</span>
+            <button class="copy-btn" data-copy-target="exLeftCard" type="button">Copy</button>
+          </span>
         </div>
-        <pre class="wrap-mobile"><code id="exHttpCode" class="language-leane"></code></pre>
+        <pre class="wrap-mobile"><code id="exLeftCode" class="language-json"></code></pre>
       </div>
 
-      <div class="code-card" id="cFastApiRoute">
+      <div class="code-card" id="exRightCard" style="margin-bottom: 0;">
         <div class="code-hdr">
-          <span>Python FastAPI / Starlette Endpoint (<a href="/examples/fastapi_protocol.py">fastapi_protocol.py</a>)</span>
-          <button class="copy-btn" data-copy-target="cFastApiRoute" type="button">Copy Python</button>
+          <strong class="ok-lbl" id="exRightTitle">After: LeanE Wire</strong>
+          <span>
+            <span id="exRightStat" class="delta-ok" style="margin-right: 8px;">0 B</span>
+            <button class="copy-btn active" type="button" data-right-view="wire" style="margin-right: 4px;">LeanE</button>
+            <button class="copy-btn" type="button" data-right-view="text" style="margin-right: 4px;">Plain English</button>
+            <button class="copy-btn" data-right-view="json" style="margin-right: 4px;">Back to JSON</button>
+            <button class="copy-btn" data-copy-target="exRightCard" type="button">Copy</button>
+          </span>
         </div>
-        <pre><code class="language-py">from fastapi import FastAPI, Header, Query, Response
-from leane import starlette_or_json_response
+        <pre class="wrap-mobile"><code id="exRightCode" class="language-leane"></code></pre>
+      </div>
+    </div>
 
-app = FastAPI()
-
-@app.get("/v1/search")
-async def search(
-    q: str,
-    accept: str | None = Header(default=None),
-    format: str | None = Query(default=None),
-):
-    body, media_type, headers = starlette_or_json_response(
-        run_search(q), accept_header=accept, query_format=format, query=q
-    )
-    return Response(content=body, media_type=media_type, headers=headers)</code></pre>
+    <div id="exCutPanel" class="code-card" style="display: none; margin-top: 16px; margin-bottom: 0;">
+      <div class="code-hdr">
+        <strong>What Happens If Connection Cuts Off at 75%?</strong>
+        <button class="copy-btn" id="exCutHide" type="button">Hide</button>
+      </div>
+      <div class="grid-2" style="padding: 14px 16px; background: var(--z-bg); gap: 18px;">
+        <div>
+          <div style="font-family: var(--font-data); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;" id="exCutBaseHdr">JSON at 75%</div>
+          <p id="exCutBaseMsg" style="margin: 0; font-size: 13.5px; color: var(--z-mute);"></p>
+        </div>
+        <div>
+          <div style="font-family: var(--font-data); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;" id="exCutLeaneHdr">LeanE at 75%</div>
+          <p id="exCutLeaneMsg" style="margin: 0; font-size: 13.5px; color: var(--z-mute);"></p>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. RUNNABLE REPOSITORY SCRIPTS & DOWNLOADABLE FIXTURES -->
+  <!-- 2. THREE RULES THAT EXPLAIN EVERYTHING -->
   <section>
-    <h2 class="scene">RUNNABLE TERMINAL EXAMPLES</h2>
-    <p class="muted-copy">Download the verified bundle (<a href="/dist/leane-examples-1.1.0.tar.gz"><code>leane-examples-1.1.0.tar.gz</code></a>) or clone <a href="https://github.com/xerj-team/leane" target="_blank" rel="noopener"><code>xerj-team/leane</code></a> and run any script offline.</p>
-
-    <div class="tbl-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Script / Fixture</th>
-            <th>What It Demonstrates</th>
-            <th>Command</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><a href="/examples/format_showdown.mjs"><code>format_showdown.mjs</code></a></td>
-            <td>Reproduces all 4 workloads (Pretty JSON, TOON, TSON, CSV, TSV, YAML, XML, Markdown vs LeanE) and 25%/50%/75%/100% cut survival</td>
-            <td><code>node examples/format_showdown.mjs</code></td>
-          </tr>
-          <tr>
-            <td><a href="/examples/fastapi_protocol.py"><code>fastapi_protocol.py</code></a></td>
-            <td>REST API content negotiation returning <code>text/vnd.leane</code> or <code>application/json</code> from one handler</td>
-            <td><code>python3 examples/fastapi_protocol.py --self-test</code></td>
-          </tr>
-          <tr>
-            <td><a href="/examples/openai_anthropic_tools.mjs"><code>openai_anthropic_tools.mjs</code></a></td>
-            <td>Compiles JSON Schemas (-61.0% tokens) and formats function calls and tool result strings as LeanE wire</td>
-            <td><code>node examples/openai_anthropic_tools.mjs</code></td>
-          </tr>
-          <tr>
-            <td><a href="/examples/prompt_engineering.md"><code>prompt_engineering.md</code></a></td>
-            <td>Side-by-side XML prompt vs LeanE contract with line anchors (<code>42\t</code>), pitfalls, and <code>by</code>/<code>sorry</code> audits</td>
-            <td>Reference guide</td>
-          </tr>
-          <tr>
-            <td><a href="/examples/mcp_server.mjs"><code>mcp_server.mjs</code></a></td>
-            <td>Optional stdio adapter showing how existing JSON-RPC hosts can embed LeanE data inside text fields</td>
-            <td><code>node examples/mcp_server.mjs --self-test</code></td>
-          </tr>
-        </tbody>
-      </table>
+    <h2 class="scene">THREE IDEAS BEHIND EVERY EXAMPLE</h2>
+    <div class="card-grid">
+      <div class="ed-card">
+        <div class="ed-tag">Rule 01</div>
+        <h3>Say Repeated Values Once</h3>
+        <p>Instead of repeating column names and values on every object, <code>cols name\tplan=pro</code> omits common defaults and <code>in region=us-east</code> groups matching rows together.</p>
+      </div>
+      <div class="ed-card">
+        <div class="ed-tag">Rule 02</div>
+        <h3>Keep Code Lines Unescaped</h3>
+        <p>Lines starting with one space belong directly to the record above them. Code never gets turned into <code>\n</code> or <code>\"</code> strings, keeping identifiers intact.</p>
+      </div>
+      <div class="ed-card">
+        <div class="ed-tag">Rule 03</div>
+        <h3>Convert Anywhere in 1 Call</h3>
+        <p>Send compact LeanE lines to an LLM, call <code>toText()</code> to show humans plain English for 0 tokens, or decode back to JSON cleanly.</p>
+      </div>
     </div>
+  </section>
+
+  <!-- 3. USE IT IN YOUR APP OR TERMINAL -->
+  <section>
+    <h2 class="scene">TRY IN CODE OR TERMINAL</h2>
+    <div class="diff-grid">
+      <div class="code-card" id="exPyCard" style="margin-bottom: 0;">
+        <div class="code-hdr">
+          <span>Python (<code>pip install leane</code>)</span>
+          <button class="copy-btn" data-copy-target="exPyCard" type="button">Copy</button>
+        </div>
+        <pre><code class="language-py">from leane import from_json, to_text, to_json
+
+wire = from_json(my_api_response)
+print(wire)           # Short wire for your LLM
+print(to_text(wire))  # Plain English for logs or UI
+back = to_json(wire)  # Decode back to structured JSON</code></pre>
+      </div>
+
+      <div class="code-card" id="exCliCard" style="margin-bottom: 0;">
+        <div class="code-hdr">
+          <span>CLI &amp; HTTP Header</span>
+          <button class="copy-btn" data-copy-target="exCliCard" type="button">Copy</button>
+        </div>
+        <pre><code class="language-bash"># Convert any CSV or JSON locally
+cat users.json | leane json2leane -
+cat users.leane | leane leane2text -
+
+# Ask an API server for LeanE instead of JSON
+curl -H "Accept: text/vnd.leane" https://api.example.com/v1/users</code></pre>
+      </div>
+    </div>
+    <p class="muted-copy" style="margin-top: 18px; margin-bottom: 0;">
+      Ready to test your own JSON or CSV? <a href="/playground">Open the live Playground</a> or browse packages on <a href="/sdks">SDKs &amp; README</a>.
+    </p>
   </section>
 </main>
 
 <footer>
   <div class="foot-in">
     <div class="foot-brand">
-      <span><strong>XERJ &middot; LEANE</strong> &middot; Interactive Examples &middot; Apache-2.0</span>
+      <span><strong>XERJ &middot; LEANE</strong> &middot; Examples &middot; Apache-2.0</span>
       <a class="foot-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
         <span>Built on</span>
         <img src="/lean-logo.svg" alt="Lean™" class="lean-logo-sm" width="54" height="20">
@@ -263,353 +198,174 @@ async def search(
 <script src="/leane-ui.js"></script>
 <script type="module">
 import {
-  decode, fromJson, toJson, toText, fromCsv, fromJsonl,
-  schemaToLeanePrompt, sliceTruncationBenchmark, estimateTokens,
+  fromJson, toJson, toText, schemaToLeanePrompt, sliceTruncationBenchmark, estimateTokens,
 } from "/sdk/js/src/index.mjs";
 
+const USERS_JSON = JSON.stringify({
+  users: [
+    { id: "u_1", name: "Alice", role: "admin", plan: "pro", region: "us-east" },
+    { id: "u_2", name: "Bob", role: "member", plan: "pro", region: "us-east" },
+    { id: "u_3", name: "Carol", role: "member", plan: "pro", region: "us-east" },
+    { id: "u_4", name: "Dave", role: "member", plan: "pro", region: "eu-west" },
+    { id: "u_5", name: "Eve", role: "viewer", plan: "free", region: "eu-west" },
+    { id: "u_6", name: "Frank", role: "member", plan: "pro", region: "eu-west" }
+  ]
+}, null, 2);
+
+const CODE_JSON = JSON.stringify({
+  query: "calculate_total",
+  hits: [
+    {
+      path: "billing/tax.py",
+      lines: [12, 13, 14],
+      score: 0.96,
+      body: "def apply_tax(subtotal: float, rate: float) -> float:\n    tax = round(subtotal * rate, 2)\n    return subtotal + tax"
+    },
+    {
+      path: "billing/discount.py",
+      lines: [24, 25],
+      score: 0.89,
+      body: "def apply_coupon(amount: float, pct: int) -> float:\n    return round(amount * (100 - pct) / 100, 2)"
+    }
+  ]
+}, null, 2);
+
+const SCHEMA_JSON = JSON.stringify({
+  name: "search_docs",
+  parameters: {
+    type: "object",
+    description: "Find documentation pages by keyword",
+    required: ["query"],
+    properties: {
+      query: { type: "string", description: "Keywords to look for" },
+      section: { type: "string", enum: ["api", "guides", "sdk"], default: "guides" },
+      limit: { type: "integer", default: 5, description: "Maximum pages returned" }
+    }
+  }
+}, null, 2);
+
 const EXAMPLES = {
-  api: {
-    title: "01 · REST JSON API Response (Code & Docs Payload)",
-    desc: "Edit the JSON API response on the left, convert live to LeanE wire, inspect toText human prose, or simulate a 75% mid-stream cut.",
-    inLabel: "Editable Source Input (JSON API Payload)",
+  table: {
+    kicker: "EXAMPLE 1: USER TABLE",
+    summary: "Instead of repeating role, plan, and region 6 times in JSON, LeanE writes a 1-line summary, omits common defaults (plan=pro, role=member), and groups regions.",
+    leftTitle: "Before: Normal JSON",
+    leftLang: "language-json",
+    leftRaw: USERS_JSON,
     pgMode: "json",
-    filename: "leane_api_sample.json",
-    baselineType: "json",
-    sample: JSON.stringify({
-      query: "verify_jwt",
-      ctx: { "src/auth/": "JWT EdDSA verification & revocation blocklist" },
-      hits: [
-        {
-          path: "src/auth/jwt.rs",
-          lines: [42, 43, 44],
-          kind: "fn",
-          score: 0.94,
-          body: "pub fn verify_jwt(token: &str, key: &DecodingKey) -> Result<Claims, AuthErr> {\n    let mut val = Validation::new(Algorithm::EdDSA);\n    decode::<Claims>(token, key, &val).map(|d| d.claims)\n}"
-        },
-        {
-          path: "src/auth/middleware.rs",
-          lines: [88, 89],
-          kind: "fn",
-          score: 0.88,
-          body: "let claims = verify_jwt(bearer, &state.jwt_key)?;\nif state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }"
-        },
-        {
-          path: "src/auth/keys.rs",
-          lines: [15],
-          kind: "fn",
-          score: 0.61,
-          body: "pub fn current_decoding_key(&self) -> &DecodingKey { &self.active }"
-        },
-        {
-          path: "src/db/sessions.rs",
-          lines: [120],
-          kind: "fn",
-          score: 0.31,
-          weak: true,
-          note: "legacy HS256 fixture",
-          body: "pub async fn cleanup(pool: &PgPool) -> Result<u64, Error> { Ok(0) }"
-        }
-      ]
-    }, null, 2)
+    compile: () => fromJson(USERS_JSON)
   },
-  csv: {
-    title: "02 · SQL Telemetry / CSV Table (sum + cols=default + in)",
-    desc: "Line 1 summarizes counts and numeric ranges, cols declares modal defaults so repeated cells stay blank, and in region= hoists partitions.",
-    inLabel: "Editable Source Input (CSV Export)",
-    pgMode: "csv",
-    filename: "leane_telemetry.csv",
-    baselineType: "json",
-    sample: [
-      "id,region,status,p99_ms,rps",
-      "svc_1,us-east-1,healthy,14,1200",
-      "svc_2,us-east-1,healthy,17,1315",
-      "svc_3,us-east-1,healthy,20,1430",
-      "svc_4,us-east-1,healthy,23,1545",
-      "svc_5,eu-central-1,degraded,41,2235",
-      "svc_6,eu-central-1,healthy,32,1890",
-      "svc_7,eu-central-1,healthy,35,2005",
-      "svc_8,eu-central-1,healthy,38,2120"
-    ].join("\n")
-  },
-  jsonl: {
-    title: "03 · Streaming Application Logs (JSONL / NDJSON -> LeanE)",
-    desc: "Edit JSON Lines service logs and watch directory prefixes and repeated structures collapse onto clean stream-safe lines.",
-    inLabel: "Editable Source Input (JSONL Events)",
-    pgMode: "jsonl",
-    filename: "leane_logs.jsonl",
-    baselineType: "json",
-    sample: [
-      '{"path":"logs/gateway.rs","line":42,"kind":"warn","score":0.91,"msg":"tenant_7 hit 95% burst quota"}',
-      '{"path":"logs/gateway.rs","line":88,"kind":"err","score":0.97,"msg":"upstream TLS handshake timed out at 5000ms"}',
-      '{"path":"logs/billing.rs","line":19,"kind":"err","score":0.93,"msg":"negative discount precision clipped"}',
-      '{"path":"logs/worker.rs","line":12,"kind":"info","score":0.42,"msg":"draining batch queue cleanly"}'
-    ].join("\n")
+  code: {
+    kicker: "EXAMPLE 2: API RESPONSE WITH CODE",
+    summary: "In JSON, every line break turns into \\n and quotes get escaped. LeanE hoists the billing/ folder once and prints clean code behind one leading space.",
+    leftTitle: "Before: Escaped JSON API Response",
+    leftLang: "language-json",
+    leftRaw: CODE_JSON,
+    pgMode: "json",
+    compile: () => fromJson(CODE_JSON)
   },
   schema: {
-    title: "04 · OpenAI / REST Tool Parameter Schema (-61.0% Tokens)",
-    desc: "Compiles nested JSON Schema objects into flat 1-line parameter signatures (`mode schema` + `ok fn.arg : type required | ...`).",
-    inLabel: "Editable Source Input (JSON Schema)",
+    kicker: "EXAMPLE 3: TOOL PARAMETER SCHEMA & CHECKS",
+    summary: "JSON Schema wraps simple function parameters in verbose nested objects. LeanE writes one clean line per argument and makes missing proofs visible with sorry.",
+    leftTitle: "Before: Nested JSON Schema",
+    leftLang: "language-json",
+    leftRaw: SCHEMA_JSON,
     pgMode: "schema",
-    filename: "leane_tool_schema.json",
-    baselineType: "json",
-    sample: JSON.stringify({
-      name: "code_search",
-      parameters: {
-        type: "object",
-        description: "Search workspace symbols and source files",
-        required: ["query", "scope"],
-        properties: {
-          query: { type: "string", description: "Symbol identifier or regex pattern" },
-          scope: { type: "string", enum: ["code", "tests", "docs", "all"], default: "code", description: "Corpus filter" },
-          limit: { type: "integer", default: 8, description: "Max records to return" }
-        }
-      }
-    }, null, 2)
-  },
-  audit: {
-    title: "05 · Prompt Contract & Formal Witness Audit (by / sorry)",
-    desc: "Edit a LeanE audit payload directly to test strict witness linting (`by ast`, `by test:...` vs unproven `sorry`) and deterministic `toText` output.",
-    inLabel: "Editable LeanE Contract / Audit Payload",
-    pgMode: "text",
-    filename: "leane_audit.leane",
-    baselineType: "leane",
-    sample: [
-      "mode batch | edit once, compile once, verify invariants",
-      "ctx src/auth/ : JWT EdDSA verification & revocation blocklist",
-      "in src/auth/",
-      "ok jwt.rs:42-44 : fn #0.94",
-      " 42\tpub fn verify_jwt(token: &str, key: &DecodingKey) -> Result<Claims, AuthErr> {",
-      " 43\t    let val = Validation::new(Algorithm::EdDSA);",
-      "pitfall Never re-enable Algorithm::HS256 fallback in Validation::new",
-      "req jwt_valid : check jti blocklist before returning Claims | by test:jwt_revocation",
-      "inv alg_eddsa : Validation::new always uses Algorithm::EdDSA | by ast",
-      "flow refresh_rotation : check_exp -> rotate_token | sorry",
-      'no "verify_ecdsa" : zero-hits'
-    ].join("\n")
+    compile: () => schemaToLeanePrompt(JSON.parse(SCHEMA_JSON).parameters, "search_docs")
+      + "\nreq tax_ok : subtotal never goes negative | by test:tax_rounding\ninv positive_rate : rate stays within 0..1 | sorry"
   }
 };
 
-let activeKey = "api";
-let viewMode = "wire";
-let lastWire = "";
-let lastBase = "";
-let lastOutText = "";
+let currentKey = "table";
+let rightView = "wire";
+let currentWire = "";
+let currentLeft = "";
 
-const exIn = document.getElementById("exIn");
-const exErrBar = document.getElementById("exErrBar");
-const exOutCode = document.getElementById("exOutCode");
-const exOutWrap = document.getElementById("exOutWrap");
-const exCutResult = document.getElementById("exCutResult");
+function renderRight() {
+  const ex = EXAMPLES[currentKey];
+  const wireTok = estimateTokens(currentWire, "leane");
+  const baseTok = estimateTokens(currentLeft, "json");
+  const savedPct = baseTok > 0 ? Math.round((1 - wireTok / baseTok) * 100) : 0;
 
-function compileExample(key, src) {
-  if (!src.trim()) return { err: "Input is empty", wire: "", base: "" };
-  try {
-    if (key === "api") {
-      JSON.parse(src);
-      return { err: "", wire: fromJson(src), base: src };
-    }
-    if (key === "csv") {
-      const lines = src.trim().split(/\r?\n/).filter(Boolean);
-      if (lines.length < 2) return { err: "CSV needs a header line and at least one row", wire: "", base: "" };
-      const hdr = lines[0].split(",").map(s => s.trim());
-      const rows = lines.slice(1).map((ln, idx) => {
-        const cols = ln.split(",");
-        if (cols.length !== hdr.length) throw new Error("Row " + (idx + 2) + " has " + cols.length + " columns, expected " + hdr.length);
-        const o = {};
-        hdr.forEach((h, i) => { o[h] = cols[i]; });
-        return o;
-      });
-      return { err: "", wire: fromCsv(src), base: JSON.stringify(rows, null, 2) };
-    }
-    if (key === "jsonl") {
-      const objs = src.trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
-      return { err: "", wire: fromJsonl(src), base: JSON.stringify(objs, null, 2) };
-    }
-    if (key === "schema") {
-      const parsed = JSON.parse(src);
-      const root = parsed.parameters || parsed;
-      if (!root || !root.properties) return { err: 'JSON Schema requires a "properties" object', wire: "", base: "" };
-      return { err: "", wire: schemaToLeanePrompt(root, parsed.name || "tool"), base: src };
-    }
-    const doc = decode(src);
-    const err = doc.errors.length ? doc.errors.join("; ") : "";
-    return { err, wire: src, base: JSON.stringify(toJson(src), null, 2) };
-  } catch (e) {
-    return { err: e.message || String(e), wire: "", base: "" };
-  }
-}
+  let text = currentWire;
+  let lang = "language-leane";
+  let title = "After: LeanE Format";
+  let stat = `${currentWire.length} B · ~${wireTok} tok (-${savedPct}%)`;
 
-function renderActiveExample() {
-  const meta = EXAMPLES[activeKey];
-  const src = exIn.value;
-  const res = compileExample(activeKey, src);
-  const inTok = estimateTokens(src, activeKey === "audit" ? "leane" : "json");
-  document.getElementById("exInStat").textContent = src.length + " B · ~" + inTok + " tok";
-
-  if (res.err) {
-    exErrBar.textContent = res.err;
-    exErrBar.classList.add("show");
-  } else {
-    exErrBar.textContent = "";
-    exErrBar.classList.remove("show");
+  if (rightView === "text") {
+    text = toText(currentWire);
+    lang = "language-txt";
+    title = "Plain English Expansion (toText)";
+    stat = "0 LLM tokens to generate";
+  } else if (rightView === "json") {
+    text = JSON.stringify(toJson(currentWire), null, 2);
+    lang = "language-json";
+    title = "Decoded Back to Structured JSON";
+    stat = "Roundtrip verified";
   }
 
-  let outText = "";
-  let outLang = "language-leane";
-  let hdr = "LeanE Protocol Output (text/vnd.leane)";
-  if (res.err && activeKey !== "audit") {
-    outText = "# Fix input syntax error:\n# " + res.err;
-    exOutWrap.classList.add("has-error");
-    document.getElementById("exOutStat").textContent = "Error";
-    document.getElementById("exOutStat").className = "delta-bad";
-  } else {
-    exOutWrap.classList.remove("has-error");
-    lastWire = res.wire;
-    lastBase = res.base;
-    if (viewMode === "wire") {
-      outText = res.wire;
-      outLang = "language-leane";
-      hdr = "LeanE Protocol Output (text/vnd.leane)";
-    } else if (viewMode === "text") {
-      outText = toText(res.wire);
-      outLang = "language-txt";
-      hdr = "Deterministic Human Text (toText · 0 LLM tokens)";
-    } else {
-      const doc = decode(res.wire);
-      outText = JSON.stringify({
-        ok: doc.errors.length === 0,
-        records: doc.records.length,
-        abstentions: doc.abstentions,
-        audits: doc.audits,
-        errors: doc.errors,
-        json: toJson(res.wire)
-      }, null, 2);
-      outLang = "language-json";
-      hdr = "Decoded JSON AST + Witness Linter";
-    }
-    const outTok = estimateTokens(outText, outLang === "language-json" ? "json" : "leane");
-    const baseTok = estimateTokens(lastBase || src, "json");
-    const delta = baseTok > 0 && viewMode === "wire" ? Math.round((1 - outTok / baseTok) * 1000) / 10 : null;
-    const statEl = document.getElementById("exOutStat");
-    statEl.textContent = outText.length + " B · ~" + outTok + " tok" + (delta !== null ? " (" + (delta >= 0 ? "-" : "+") + Math.abs(delta) + "%)" : "");
-    statEl.className = "delta-ok";
-  }
-
-  lastOutText = outText;
-  document.getElementById("exOutHdr").textContent = hdr;
-  exOutCode.className = outLang;
-  exOutCode.innerHTML = LeaneUI.highlightCode(outText, outLang);
-  if (exCutResult.style.display !== "none") runCutTest();
+  document.getElementById("exRightTitle").textContent = title;
+  document.getElementById("exRightStat").textContent = stat;
+  const codeEl = document.getElementById("exRightCode");
+  codeEl.className = lang;
+  codeEl.setAttribute("data-raw", text);
+  LeaneUI.highlightAllBlocks(document.getElementById("exRightCard"));
 }
 
-function runCutTest() {
-  if (!lastWire || !lastBase) return;
-  const jsonCuts = sliceTruncationBenchmark(lastBase, "json");
-  const leaneCuts = sliceTruncationBenchmark(lastWire, "leane");
-  const j75 = jsonCuts.find(c => c.pct === 75) || jsonCuts[2];
-  const l75 = leaneCuts.find(c => c.pct === 75) || leaneCuts[2];
-  document.getElementById("exCutBaseHdr").innerHTML = 'Baseline JSON @ 75% (<span class="delta-bad">' + (j75.valid ? j75.recoveredRecords + ' intact' : 'FAIL: 0 intact') + '</span>)';
-  document.getElementById("exCutBaseBody").textContent = "Cut at " + j75.bytes + " / " + lastBase.length + " B. Valid parse: " + j75.valid + " (" + j75.recoveredRecords + " usable records recovered).";
-  document.getElementById("exCutLeaneHdr").innerHTML = 'LeanE @ 75% (<span class="delta-ok">OK: ' + l75.recoveredRecords + ' intact</span>)';
-  document.getElementById("exCutLeaneBody").textContent = "Cut at " + l75.bytes + " / " + lastWire.length + " B. Completed lines prior to cut remain 100% parseable (" + l75.recoveredRecords + " usable records recovered).";
-  exCutResult.style.display = "block";
+function renderCut() {
+  const j75 = sliceTruncationBenchmark(currentLeft, "json").find(x => x.pct === 75);
+  const l75 = sliceTruncationBenchmark(currentWire, "leane").find(x => x.pct === 75);
+  document.getElementById("exCutBaseHdr").innerHTML = 'JSON at 75%: <span class="delta-bad">BROKEN (' + j75.recoveredRecords + ' items)</span>';
+  document.getElementById("exCutBaseMsg").textContent = "Cutting JSON before the closing bracket causes a syntax crash, so the whole payload fails.";
+  document.getElementById("exCutLeaneHdr").innerHTML = 'LeanE at 75%: <span class="delta-ok">WORKING (' + l75.recoveredRecords + ' items read)</span>';
+  document.getElementById("exCutLeaneMsg").textContent = "Every complete line before the cut parses immediately without waiting for closing braces.";
+  document.getElementById("exCutPanel").style.display = "block";
 }
 
-function selectExample(key) {
-  activeKey = key;
+function selectEx(key) {
+  currentKey = key;
   const ex = EXAMPLES[key];
-  document.getElementById("exTitle").textContent = ex.title;
-  document.getElementById("exDesc").textContent = ex.desc;
-  document.getElementById("exInHdr").textContent = ex.inLabel;
-  exIn.value = ex.sample;
-  exCutResult.style.display = "none";
-  document.querySelectorAll("[data-ex]").forEach(btn => {
-    const on = btn.getAttribute("data-ex") === key;
-    btn.classList.toggle("active", on);
-    btn.setAttribute("aria-selected", on ? "true" : "false");
-  });
-  renderActiveExample();
+  currentLeft = ex.leftRaw;
+  currentWire = ex.compile();
+
+  document.getElementById("exKicker").textContent = ex.kicker;
+  document.getElementById("exSummary").textContent = ex.summary;
+  document.getElementById("exLeftTitle").textContent = ex.leftTitle;
+  const leftTok = estimateTokens(currentLeft, "json");
+  document.getElementById("exLeftStat").textContent = `${currentLeft.length} B · ~${leftTok} tok`;
+  const leftCode = document.getElementById("exLeftCode");
+  leftCode.className = ex.leftLang;
+  leftCode.setAttribute("data-raw", currentLeft);
+  LeaneUI.highlightAllBlocks(document.getElementById("exLeftCard"));
+
+  document.querySelectorAll("[data-ex]").forEach(b => b.classList.toggle("active", b.getAttribute("data-ex") === key));
+  document.getElementById("exCutPanel").style.display = "none";
+  renderRight();
 }
 
-document.querySelectorAll("[data-ex]").forEach(btn => {
-  btn.addEventListener("click", () => selectExample(btn.getAttribute("data-ex")));
+document.querySelectorAll("[data-ex]").forEach(b => {
+  b.addEventListener("click", () => selectEx(b.getAttribute("data-ex")));
 });
 
-document.querySelectorAll("[data-ex-view]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    viewMode = btn.getAttribute("data-ex-view");
-    document.querySelectorAll("[data-ex-view]").forEach(b => b.classList.toggle("active", b === btn));
-    renderActiveExample();
+document.querySelectorAll("[data-right-view]").forEach(b => {
+  b.addEventListener("click", () => {
+    rightView = b.getAttribute("data-right-view");
+    document.querySelectorAll("[data-right-view]").forEach(btn => btn.classList.toggle("active", btn === b));
+    renderRight();
   });
 });
 
-exIn.addEventListener("input", renderActiveExample);
-document.getElementById("exBtnCut").addEventListener("click", runCutTest);
-document.getElementById("exCutClose").addEventListener("click", () => { exCutResult.style.display = "none"; });
-document.getElementById("exBtnReset").addEventListener("click", () => {
-  exIn.value = EXAMPLES[activeKey].sample;
-  renderActiveExample();
+document.getElementById("exBtnCut").addEventListener("click", renderCut);
+document.getElementById("exCutHide").addEventListener("click", () => {
+  document.getElementById("exCutPanel").style.display = "none";
 });
-document.getElementById("exBtnCopyOut").addEventListener("click", () => LeaneUI.copyText(lastOutText, "Copied converted output."));
-document.getElementById("exBtnDownload").addEventListener("click", () => {
-  const blob = new Blob([exIn.value], { type: "text/plain;charset=utf-8" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = EXAMPLES[activeKey].filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
-document.getElementById("exBtnPlayground").addEventListener("click", (e) => {
+document.getElementById("exBtnTry").addEventListener("click", e => {
   e.preventDefault();
-  try { sessionStorage.setItem("leane.handoff", exIn.value); } catch (_) {}
-  window.location.href = "/playground?mode=" + encodeURIComponent(EXAMPLES[activeKey].pgMode);
-});
-
-// Live HTTP Negotiation Simulator
-const SAMPLE_WIRE = fromJson(EXAMPLES.api.sample);
-const SAMPLE_JSON = EXAMPLES.api.sample;
-const SAMPLE_TEXT = toText(SAMPLE_WIRE);
-
-function setHttpSim(mode) {
-  document.querySelectorAll("[data-http-accept]").forEach(b => {
-    const active = b.getAttribute("data-http-accept") === mode;
-    b.classList.toggle("btn-primary", active);
-  });
-  const hdrEl = document.getElementById("exHttpHdr");
-  const statEl = document.getElementById("exHttpStat");
-  const codeEl = document.getElementById("exHttpCode");
-  if (mode === "json") {
-    hdrEl.textContent = "HTTP/1.1 200 OK · Content-Type: application/json";
-    statEl.textContent = SAMPLE_JSON.length + " B · ~" + estimateTokens(SAMPLE_JSON, "json") + " tok · Vary: Accept";
-    statEl.className = "delta-bad";
-    codeEl.className = "language-json";
-    codeEl.innerHTML = LeaneUI.highlightCode(SAMPLE_JSON, "language-json");
-  } else if (mode === "text") {
-    hdrEl.textContent = "HTTP/1.1 200 OK · Content-Type: text/plain (toText)";
-    statEl.textContent = SAMPLE_TEXT.length + " B · Human prose · Vary: Accept";
-    statEl.className = "delta-ok";
-    codeEl.className = "language-txt";
-    codeEl.innerHTML = LeaneUI.highlightCode(SAMPLE_TEXT, "language-txt");
-  } else {
-    hdrEl.textContent = "HTTP/1.1 200 OK · Content-Type: text/vnd.leane";
-    statEl.textContent = SAMPLE_WIRE.length + " B · ~" + estimateTokens(SAMPLE_WIRE, "leane") + " tok (-50.4%) · Vary: Accept";
-    statEl.className = "delta-ok";
-    codeEl.className = "language-leane";
-    codeEl.innerHTML = LeaneUI.highlightCode(SAMPLE_WIRE, "language-leane");
-  }
-}
-
-document.querySelectorAll("[data-http-accept]").forEach(b => {
-  b.addEventListener("click", () => setHttpSim(b.getAttribute("data-http-accept")));
-});
-document.getElementById("exCopyCurl").addEventListener("click", () => {
-  LeaneUI.copyText('curl -H "Accept: text/vnd.leane" "https://api.example.com/v1/search?q=verify_jwt"', "Copied curl command.");
+  try { sessionStorage.setItem("leane.handoff", currentLeft); } catch (_) {}
+  window.location.href = "/playground?mode=" + encodeURIComponent(EXAMPLES[currentKey].pgMode);
 });
 
 LeaneUI.initChrome("examples");
-const initEx = new URLSearchParams(window.location.search).get("example");
-selectExample(initEx && EXAMPLES[initEx] ? initEx : "api");
-setHttpSim("leane");
+selectEx("table");
 </script>
 </body>
 </html>

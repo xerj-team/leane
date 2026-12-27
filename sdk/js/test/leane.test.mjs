@@ -166,3 +166,27 @@ test("toText deterministically explains code, tables, schemas, tool calls, and a
   assert.match(schTxt, /Mode: Tool schema for code_search/);
   assert.match(schTxt, /Parameter "code_search\.query" \(string, required\): Search term/);
 });
+
+test("fromJson preserves arbitrary user objects and generic named arrays cleanly", () => {
+  const usersWire = fromJson(JSON.stringify({
+    users: [
+      { id: "u_1", name: "Alice", role: "admin", plan: "pro" },
+      { id: "u_2", name: "Bob", role: "member", plan: "pro" },
+      { id: "u_3", name: "Carol", role: "member", plan: "pro" },
+    ],
+  }));
+  assert.match(usersWire, /^sum 3 rows/m);
+  assert.match(usersWire, /^cols id\tname\trole=member/m);
+  assert.match(usersWire, /^in plan=pro/m);
+
+  const cfgWire = fromJson(JSON.stringify({
+    service: "billing",
+    limits: { rpm: 1200, burst: 50 },
+    tags: ["payments", "pci"],
+  }));
+  const decoded = decode(cfgWire);
+  assert.equal(decoded.errors.length, 0);
+  assert.ok(decoded.records.some(r => r.resolvedLoc === "service" && r.note === "billing"));
+  assert.ok(decoded.records.some(r => r.resolvedLoc === "limits" && r.attrs.rpm === "1200"));
+  assert.ok(decoded.records.some(r => r.resolvedLoc === "tags" && r.note === "payments, pci"));
+});

@@ -585,6 +585,11 @@ section:first-child { border-top: 0; padding-top: 0; }
   cursor: pointer; text-decoration: none;
 }
 .copy-btn:hover { border-color: var(--z-ink); }
+.copy-btn.active {
+  border-color: var(--z-brand-deep);
+  background: color-mix(in srgb, var(--z-highlight) 60%, transparent);
+  color: var(--z-accent);
+}
 
 .scroll-hint { display: none; }
 @media (max-width: 720px) {

@@ -208,7 +208,9 @@ export function encodeTable(rows, opts = {}) {
       }
     }
     const cells = activeCols.map(k => {
-      const v = r[k] === undefined || r[k] === null ? "" : stripCtrl(r[k]);
+      const raw = r[k];
+      if (raw === undefined || raw === null) return "";
+      const v = typeof raw === "object" ? stripCtrl(JSON.stringify(raw)) : stripCtrl(raw);
       return colDefaults.get(k) === v ? "" : v;
     });
     out.push(" " + cells.join("\t"));
@@ -443,12 +445,62 @@ function buildRecord(it, loc, lines) {
   };
 }
 
+function extractPrimaryArray(obj) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+  for (const key of ["hits", "results", "rows", "items", "events", "chunks", "failures", "records", "users", "orders", "products", "services", "data"]) {
+    if (Array.isArray(obj[key])) return obj[key];
+  }
+  const objArrays = Object.values(obj).filter(v => Array.isArray(v) && v.length && v.every(el => el && typeof el === "object"));
+  return objArrays.length === 1 ? objArrays[0] : null;
+}
+
+function encodeGeneralObject(obj, opts = {}) {
+  const recs = [];
+  function pushEntry(prefix, key, val) {
+    const loc = prefix ? `${prefix}${key}` : String(key);
+    if (val === null || val === undefined || typeof val === "string" || typeof val === "number" || typeof val === "boolean") {
+      const s = val === undefined ? "null" : String(val);
+      if (s.includes("\n")) recs.push({ loc, text: s });
+      else recs.push({ loc, note: s });
+      return;
+    }
+    if (Array.isArray(val)) {
+      if (val.every(v => v === null || typeof v !== "object")) {
+        recs.push({ loc, note: val.map(v => String(v)).join(", ") });
+      } else {
+        val.forEach((el, idx) => pushEntry(`${loc}/`, String(el?.id || el?.name || `item_${idx + 1}`), el));
+      }
+      return;
+    }
+    const entries = Object.entries(val);
+    const allFlatScalar = entries.length > 0 && entries.length <= 5 && entries.every(([, v]) => (
+      v === null || v === undefined || typeof v === "number" || typeof v === "boolean"
+      || (typeof v === "string" && !v.includes("\n") && !v.includes(" "))
+    ));
+    if (allFlatScalar) {
+      const meta = {};
+      for (const [k, v] of entries) if (v !== undefined) meta[k] = v === null ? "null" : v;
+      recs.push({ loc, meta });
+      return;
+    }
+    const nextPrefix = loc.endsWith("/") ? loc : `${loc}/`;
+    for (const [k, v] of entries) pushEntry(nextPrefix, k, v);
+  }
+  for (const [k, v] of Object.entries(obj)) {
+    if (k === "ctx" && opts.ctx) continue;
+    pushEntry("", k, v);
+  }
+  return encode(recs, opts);
+}
+
 export function fromJson(input, opts = {}) {
   const obj = typeof input === "string" ? JSON.parse(input) : input;
-  const items = Array.isArray(obj)
-    ? obj
-    : (obj?.hits || obj?.results || obj?.rows || obj?.items || obj?.events || obj?.chunks || obj?.failures || [obj]);
+  const extracted = extractPrimaryArray(obj);
+  const items = Array.isArray(obj) ? obj : extracted;
   const derivedOpts = { ...opts };
+  if (!derivedOpts.ctx && obj && typeof obj === "object" && !Array.isArray(obj) && obj.ctx && typeof obj.ctx === "object" && !Array.isArray(obj.ctx)) {
+    derivedOpts.ctx = obj.ctx;
+  }
   if (!derivedOpts.mode && typeof obj === "object" && obj && !Array.isArray(obj)) {
     if (obj.mode || obj.took_ms !== undefined) {
       derivedOpts.mode = [obj.mode || "api", obj.took_ms !== undefined ? `${obj.took_ms}ms` : ""].filter(Boolean).join(" | ");
@@ -458,14 +510,19 @@ export function fromJson(input, opts = {}) {
       derivedOpts.weakNote = obj.warnings.join("; ");
     }
   }
-  const records = (items || []).filter(Boolean).map(itemToRecord);
-  const canTable = !opts.forceOk && items.length >= 3 && items.every(it =>
+  if (!items && obj && typeof obj === "object" && !Array.isArray(obj)) {
+    const looksLikeSingleRecord = Boolean(obj.path || obj.file || obj.lines || obj.line || obj.body || obj.text || obj.snippet || obj.content);
+    if (!looksLikeSingleRecord) return encodeGeneralObject(obj, derivedOpts);
+  }
+  const list = (items || [obj]).filter(Boolean);
+  const records = list.map(itemToRecord);
+  const canTable = !opts.forceOk && list.length >= 3 && list.every(it =>
     it && typeof it === "object" && !Array.isArray(it)
     && typeof it.score !== "number"
-    && !it.text && !it.body && !it.snippet && !it.content
+    && !it.text && !it.body && !it.snippet && !it.content && !it.msg
     && !it.lines && !it.line && !it.path && !it.file
   );
-  if (canTable) return encodeTable(items, { omitMode: true, ...derivedOpts });
+  if (canTable) return encodeTable(list, { omitMode: true, ...derivedOpts });
   return encode(records, derivedOpts);
 }
 
