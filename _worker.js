@@ -1,49 +1,8 @@
-// Cloudflare Pages edge router:
-// - Redirects alias domains (lean-e.xerj.org, lean.xerj.org) -> https://leane.xerj.org (301)
-// - Preserves _headers security/CORS/MIME/Link metadata on static assets from env.ASSETS
-
+// Legacy LeanE domains (leane.xerj.org, lean.xerj.org, lean-e.xerj.org) -> canonical https://leant.org (301)
 export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.hostname === "lean-e.xerj.org" || url.hostname === "lean.xerj.org") {
-      url.hostname = "leane.xerj.org";
-      url.protocol = "https:";
-      url.port = "";
-      return Response.redirect(url.toString(), 301);
-    }
-
-    const p = url.pathname;
-    if (p === "/favicon.ico") {
-      return Response.redirect(new URL("/favicon.svg", url.origin).toString(), 302);
-    }
-    if (p === "/manifest.json") {
-      return Response.redirect(new URL("/manifest.webmanifest", url.origin).toString(), 301);
-    }
-
-    let res = await env.ASSETS.fetch(request);
-    const out = new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers });
-    out.headers.set("Access-Control-Allow-Origin", "*");
-    out.headers.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-    out.headers.set("X-Content-Type-Options", "nosniff");
-    out.headers.set("Vary", "Accept");
-
-    if (p === "/" || p === "/index.html") {
-      out.headers.set(
-        "Link",
-        '</llms.txt>; rel="alternate"; type="text/plain", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"'
-      );
-    } else if (p === "/index.md" || p.endsWith(".md")) {
-      out.headers.set("Content-Type", "text/markdown; charset=utf-8");
-    } else if (p === "/llms.txt" || p === "/dist/SHA256SUMS" || p.endsWith(".d.ts") || p.endsWith(".rs") || p.endsWith(".py") || p.endsWith(".go")) {
-      out.headers.set("Content-Type", "text/plain; charset=utf-8");
-    } else if (p === "/manifest.webmanifest") {
-      out.headers.set("Content-Type", "application/manifest+json; charset=utf-8");
-    } else if (p.endsWith(".mjs")) {
-      out.headers.set("Content-Type", "application/javascript; charset=utf-8");
-    } else if (p.startsWith("/dist/") && p.endsWith(".tar.gz")) {
-      out.headers.set("Content-Type", "application/gzip");
-      out.headers.set("Cache-Control", "public, max-age=86400");
-    }
-    return out;
+  async fetch(request) {
+    const src = new URL(request.url);
+    const dst = new URL(src.pathname + src.search, "https://leant.org");
+    return Response.redirect(dst.toString(), 301);
   },
 };
