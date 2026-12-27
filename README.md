@@ -1,21 +1,103 @@
-# LeanE: Extended Lean Data & Proof Protocol for AI
+<div align="center">
 
-[![Website](https://img.shields.io/badge/site-leane.xerj.org-386ee0?style=flat-square)](https://leane.xerj.org/)
-[![MIME](https://img.shields.io/badge/MIME-text%2Fvnd.leane-14532d?style=flat-square)](https://leane.xerj.org/spec)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](LICENSE)
+<h1>LeanE (Extended Lean)</h1>
 
-**LeanE** (*Extended Lean*) is a line-based text format for data that AI models read and write: API responses, MCP tool calls, SQL tables, and prompts. It keeps JSON structure with far fewer tokens by combining brace-free Lean 4 scoping (`ctx`, `in`), line-1 tabular summaries (`sum` + `cols=default`), unescaped lines behind one space, and explicit witness annotations (`req` / `inv` / `flow` + `by ast` / `by test:<name>` / `sorry`) across **AI API Protocols**, **MCP / Tool Calls**, and **Executable Prompts**.
+<p><strong>A line-oriented API, table, MCP, and proof wire protocol built from Lean 4 syntax so AI models read and write structured data with up to 14.8x fewer tokens and 0.0% BPE escape drift.</strong></p>
 
-- **Website & Interactive Playground:** [https://leane.xerj.org/](https://leane.xerj.org/)
-- **Benchmarks:** [https://leane.xerj.org/benchmarks](https://leane.xerj.org/benchmarks) (`14.8x` / `-93.3%` 10-query polyglot wire `o200k`, `0.0%` BPE escape drift vs `47.5%` on JSON `\n`, `2.6x` / `-61.0%` OpenAI tool schemas, `6.8x` / `-85.4%` SQL tables, `4.1x` / `-75.6%` end-to-end coding-agent tokens in `rflx v4.7.0`)
-- **Zero-Dependency SDKs:** `sdk/js` (`npm install https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz`, `@xerj/leane`), `sdk/py` (`pip install leane`), `sdk/rs` (`cargo add leane`), `sdk/go` (`go get github.com/xerj-team/leane/sdk/go@v1.1.0`)
-- **Spec, Converters & Human Explainer:** `ctx`, `in <dir/>`, `in <col>=<val>`, `sum`, `cols <c>[=default]`, `ok` + verbatim lines, `no`, `weak`, `mode`, `pitfall`, `req`/`inv`/`flow` (`by ...` / `sorry`), `#` comments; converters for JSON, JSONL, CSV, TSV, YAML, XML, OpenAI/MCP Schemas & Tool Calls, plus deterministic `toText` / `leane2text` human explanations.
-- **Download Bundles:** `dist/` (`*.tar.gz` + `SHA256SUMS`)
+<p>
+  <a href="https://leane.xerj.org/"><img src="https://img.shields.io/badge/Website-leane.xerj.org-386ee0?style=flat-square" alt="Website"></a>
+  <a href="https://leane.xerj.org/playground"><img src="https://img.shields.io/badge/Playground-Interactive_Live_Diff-1d4ed8?style=flat-square" alt="Interactive Playground"></a>
+  <a href="https://leane.xerj.org/benchmarks"><img src="https://img.shields.io/badge/Benchmarks-14.8x_Wire_%7C_6.8x_SQL-14532d?style=flat-square" alt="Benchmarks"></a>
+  <a href="https://pypi.org/project/leane/"><img src="https://img.shields.io/pypi/v/leane?style=flat-square&color=386ee0&label=PyPI" alt="PyPI leane"></a>
+  <a href="https://crates.io/crates/leane"><img src="https://img.shields.io/crates/v/leane?style=flat-square&color=14532d&label=crates.io" alt="crates.io leane"></a>
+  <a href="https://pkg.go.dev/github.com/xerj-team/leane/sdk/go"><img src="https://img.shields.io/badge/Go-v1.1.0-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go Module"></a>
+  <a href="https://leane.xerj.org/spec"><img src="https://img.shields.io/badge/MIME-text%2Fvnd.leane-0369a1?style=flat-square" alt="MIME type"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-475569?style=flat-square" alt="Apache 2.0 License"></a>
+</p>
 
-## Quick Example
+<p>
+  <a href="#why-leane">Why LeanE</a> &middot;
+  <a href="#5-core-use-cases">5 Use Cases</a> &middot;
+  <a href="#figures--benchmarks">Figures &amp; Benchmarks</a> &middot;
+  <a href="#what-leane-adds-on-top-of-lean-4">What LeanE Adds</a> &middot;
+  <a href="#zero-dependency-sdks--cli">SDKs &amp; CLI</a> &middot;
+  <a href="#runnable-examples--tests">Examples &amp; Tests</a> &middot;
+  <a href="https://leane.xerj.org/spec">Formal Spec</a>
+</p>
 
-Code search & formal contract:
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img alt="Meet LeanE: split comparison showing 395 JSON wire tokens vs 196 LeanE tokens, 0.0% BPE escape drift, and headline KPI metrics" src="assets/hero-light.svg" width="100%">
+</picture>
+
+</div>
+
+<br>
+
+**LeanE** (*Extended Lean*, `text/vnd.leane`) replaces verbose JSON braces, escaped `\n` strings, XML closing tags, and repeated flat table columns with line-scoped frames rooted in [Lean 4](https://lean-lang.org/). Every record stands independently on its own line, arbitrary mid-stream cuts preserve completed items cleanly, and built-in deterministic `toText` (`leane2text`) expands any LeanE payload into plain English for humans at zero LLM cost.
+
+<br>
+
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="25%">14.8x Wire Tokens (<code>o200k</code>)</th>
+      <th align="left" width="25%">6.8x SQL Telemetry Tables</th>
+      <th align="left" width="25%">0.0% BPE Escape Drift</th>
+      <th align="left" width="25%">4.1x Agent Tokens (<code>rflx</code>)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>13,350 &rarr; 901</strong> tokens on 10-query polyglot code search (<strong>-93.3%</strong>); locator wire hits <strong>293</strong> tokens (<strong>-97.8%</strong>).</td>
+      <td><strong>68</strong> tokens vs <strong>465</strong> Pretty JSON (<strong>-85.4%</strong>), <strong>134</strong> TOON (<strong>-49.3%</strong>), <strong>129</strong> CSV (<strong>-47.3%</strong>), and <strong>88</strong> TSV (<strong>-22.7%</strong>).</td>
+      <td><strong>0 / 61</strong> identifier BPE boundary splits across 4 tokenizers vs <strong>47.5%</strong> (<strong>29 / 61</strong>) corrupted by JSON <code>\n</code>.</td>
+      <td><strong>675.7k &rarr; 164.7k</strong> tokens (<strong>-75.6%</strong>) with <strong>8/8</strong> pass and <strong>+152.7%</strong> solves/min in <code>rflx v4.7.0</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## Why LeanE
+
+When JSON carries source code, SQL result sets, or agent tool schemas inside an LLM context window, three costs compound simultaneously:
+
+1. **Structural repetition:** Nested objects repeat path strings, column names, and schema wrappers on every single element (`"path"`, `"lines"`, `"status": "healthy"` repeated 12x).
+2. **Escape-sequence BPE corruption:** Escaping newlines as literal `\n` and quotes as `\"` forces subword tokenizers (`o200k`, `cl100k`, `Qwen2.5`) to split function names and code identifiers across unnatural token boundaries (`47.5%` split rate across 61 tested identifiers).
+3. **All-or-nothing fragility:** Cutting a JSON or XML payload mid-stream at `25%`, `50%`, or `75%` produces unclosed braces/tags (`0 / 4` valid records recovered). LeanE emits independent lines behind scope headers, recovering `1/4`, `2/4`, and `3/4` records automatically.
+
+---
+
+## 5 Core Use Cases
+
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="20%">01 &middot; Code &amp; RAG API</th>
+      <th align="left" width="20%">02 &middot; MCP &amp; Tool Calls</th>
+      <th align="left" width="20%">03 &middot; SQL &amp; CSV Feeds</th>
+      <th align="left" width="20%">04 &middot; Prompt Contracts</th>
+      <th align="left" width="20%">05 &middot; Witness Audits</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Hoists paths via <code>ctx</code> + <code>in dir/</code> and emits verbatim code behind one space.<br><br><strong>2.0x</strong> small / <strong>14.8x</strong> 10-query<br><code>0.0% BPE drift</code></td>
+      <td>Flattens nested JSON Schema trees onto 1 line per param plus explicit <code>no</code> abstentions.<br><br><strong>2.6x</strong> schema wire (<strong>-61.0%</strong>)<br><code>83 vs 213 tok</code></td>
+      <td>Line-1 <code>sum</code> bounds + modal <code>cols=default</code> + grouped <code>in col=val</code>.<br><br><strong>6.8x</strong> vs JSON (<strong>-85.4%</strong>)<br><code>-49.3% vs TOON</code></td>
+      <td>Column-1 <code>42\t</code> line anchors, <code>mode</code> directives, and <code>pitfall</code> guardrails.<br><br><strong>4.1x</strong> agent tok (<strong>-75.6%</strong>)<br><code>-28.6% vs XML</code></td>
+      <td>Lints <code>req</code>, <code>inv</code>, <code>flow</code> claims against <code>by test:...</code> / <code>by ast</code> or flags <code>sorry</code>.<br><br><strong>4/4</strong> catches vs <strong>0/4</strong><br><code>-21.6% wire tok</code></td>
+    </tr>
+  </tbody>
+</table>
+
+### Quick Side-by-Side Preview
+
 ```text
+# 1. Code search + verified audit contract (0 escapes, 196 estTok vs 395 JSON)
 ctx src/auth/ : JWT EdDSA verification & revocation blocklist
 in src/auth/
 ok jwt.rs:42,43,44 : fn #0.94
@@ -28,8 +110,8 @@ req task : Enforce jti blocklist check before returning Claims | by test:jwt_rev
 no "verify_ecdsa" : zero-hits
 ```
 
-Tabular / SQL / CSV wire (6.8x fewer tokens than Pretty JSON at `-85.4%`, `-49.3%` vs TOON, `-47.3%` vs CSV, `-22.7%` vs TSV):
 ```text
+# 2. Tabular SQL / CSV telemetry (68 estTok vs 465 JSON / 134 TOON / 88 TSV)
 sum 12 rows | status=healthy:11,degraded:1 | p99_ms=14..47 | rps=1200..2465
 cols id	status=healthy	p99_ms	rps
 in region=us-east-1
@@ -39,14 +121,360 @@ in region=eu-central-1
  svc_10	degraded	41	2235
 ```
 
-## Run Tests & Examples
+<details>
+<summary><strong>Click to inspect MCP tool schema (-61.0% tokens) &amp; deterministic <code>toText</code> human explainer (0 LLM cost)</strong></summary>
+
+#### MCP / OpenAI Tool Schema + Call Frame (`83` vs `213` JSON Schema tokens)
+
+```text
+mode schema | code_search
+ctx code_search/ : Search workspace symbols and source files
+ok code_search.query : string required | Symbol or regex
+ok code_search.scope : string required | enum=code|tests|docs|all default="code"
+ok code_search.limit : integer optional | default=8
+
+ok tool.code_search : call | call_id=call_9f2a query=verify_jwt scope=code
+mode mcp | 2 hits
+```
+
+#### Deterministic `toText` (`leane2text`) Output on Code + Contract Payload
+
+```text
+Context:
+  * src/auth/: JWT EdDSA verification & revocation blocklist
+
+Matches (1):
+  1. [fn, score 0.94] src/auth/jwt.rs (lines 42, 43, 44)
+     pub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims, AuthErr> {
+         let val = Validation::new(Algorithm::EdDSA);
+         decode::<Claims>(token, key, &val).map(|d| d.claims)
+     }
+
+Warnings:
+  * Pitfall: Never re-enable Algorithm::HS256 fallback in Validation::new
+
+Audit:
+  * [REQ] task: Enforce jti blocklist check before returning Claims [witness: by test:jwt_revocation]
+
+Abstentions:
+  * No results for "verify_ecdsa" (reason: zero-hits)
+```
+
+</details>
+
+---
+
+## Figures & Benchmarks
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bench-workloads-dark.svg">
+  <img alt="Format Showdown comparing LeanE v1.1 against JSON, XML, Markdown, TOON, CSV, and TSV across 4 workloads" src="assets/bench-workloads-light.svg" width="100%">
+</picture>
+</div>
+
+<br>
+
+### Format Showdown (`node examples/format_showdown.mjs`)
+
+| Workload | Format | Bytes | Est. Tokens | vs Baseline | `\n` Escapes | Stream Survival / Note |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| **Code Search API (4 hits)** | Pretty JSON | 1,376 B | 395 | baseline | 4 | `0 / 4` records at 75% cut |
+| Code Search API (4 hits) | Compact JSON | 1,034 B | 395 | 0.0% | 4 | `0 / 4` records at 75% cut |
+| Code Search API (4 hits) | JSONL | 844 B | 329 | -16.7% | 4 | Escaped strings |
+| Code Search API (4 hits) | XML | 947 B | 294 | -25.6% | 0 | Unclosed closing tags on cut |
+| Code Search API (4 hits) | Markdown | 782 B | 227 | -42.5% | 0 | Repeats directory prefixes |
+| Code Search API (4 hits) | YAML | 922 B | 211 | -46.6% | 0 | Indentation state sensitive |
+| **Code Search API (4 hits)** | **LeanE v1.1** | **817 B** | **196** | **-50.4%** | **0** | **`3 / 4` intact at 75% cut** |
+| **SQL Telemetry (12 rows)** | Pretty JSON | 1,392 B | 465 | baseline | 0 | `0 / 12` rows at 75% cut |
+| SQL Telemetry (12 rows) | TOON | 468 B | 134 | -71.2% | 0 | Repeats `region` and `status` 12x |
+| SQL Telemetry (12 rows) | TSON | 441 B | 130 | -72.0% | 0 | No summary or partition hoisting |
+| SQL Telemetry (12 rows) | CSV | 433 B | 129 | -72.3% | 0 | Comma escaping, no summary |
+| SQL Telemetry (12 rows) | TSV | 433 B | 88 | -81.1% | 0 | No top stats or modal defaults |
+| **SQL Telemetry (12 rows)** | **LeanE (`sum+cols+in`)** | **355 B** | **68** | **-85.4%** | **0** | **Summary + modal defaults + hoisted** |
+| **OpenAI Tool Schema** | Pretty JSON Schema | 949 B | 213 | baseline | 0 | Nested object & `properties` bloat |
+| **OpenAI Tool Schema** | **LeanE Schema Prompt** | **516 B** | **83** | **-61.0%** | **0** | **1 flat parameter line per field** |
+| **Prompt File Contract** | XML Prompt | 876 B | 213 | baseline | 0 | No line anchors or witnesses |
+| **Prompt File Contract** | **LeanE Contract** | **730 B** | **152** | **-28.6%** | **0** | **Line anchored (`42\t`) + witness** |
+
+<br>
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/bench-arena-dark.svg">
+  <img alt="XERJ rc107 real tokenizer and truncation resilience study alongside rflx v4.7.0 multi-harness coding agent arena benchmarks" src="assets/bench-arena-light.svg" width="100%">
+</picture>
+</div>
+
+<br>
+
+<details>
+<summary><strong>Click for full <code>XERJ rc107</code>, midstream truncation, and <code>rflx v4.7.0</code> arena tables</strong></summary>
+
+#### XERJ `rc107` Real Tokenizer & Resilience Study
+
+| Experiment | Baseline | LeanE v1.1 | Compression | Verified Outcome |
+| :--- | ---: | ---: | ---: | :--- |
+| 10-Query Polyglot Code Search (`o200k`) | 13,350 tok | **901 tok** | **14.8x (-93.3%)** | 97.8% locator savings at 293 tok |
+| 16x10 Multi-Language Release Gate | 5,785 tok | **686 tok** | **8.4x (-88.1%)** | 16 / 16 passing |
+| Escaped Newline Split (61 IDs, 4 tokenizers) | 47.5% (29/61) | **0.0% (0/61)** | **0 splits** | Zero BPE boundary corruption |
+| 6-Task Security Audit Head to Head | 1,214 wire / 8,162 out | **952 wire / 6,704 out** | **-21.6% wire / -17.9% out** | 4 vs 5 turns, **4/4 vs 0/4** `sorry` catches |
+
+#### Midstream Byte Truncation Survival (4-Hit Code Search Payload)
+
+| Byte Cut | Pretty JSON Valid | JSON Intact Records | LeanE Valid | LeanE Intact Records |
+| ---: | :--- | ---: | :--- | ---: |
+| 25% | `false` (`344 B`) | 0 / 4 | `true` (`204 B`) | **1 / 4** |
+| 50% | `false` (`688 B`) | 0 / 4 | `true` (`408 B`) | **2 / 4** |
+| 75% | `false` (`1,032 B`) | 0 / 4 | `true` (`612 B`) | **3 / 4** |
+| 100% | `true` (`1,376 B`) | 4 / 4 | `true` (`817 B`) | **4 / 4** |
+
+#### `rflx v4.7.0` Multi-Harness Live Coding Agent Arena
+
+| Harness & Suite | Baseline Tokens | LeanE + `rflx` Tokens | Delta | Pass Rate | Throughput / Notes |
+| :--- | ---: | ---: | ---: | :--- | :--- |
+| **RFLX Native: Starter 3** | 217,124 | **48,187** | **-77.8%** | 3/3 &rarr; 3/3 | +92.5% solves/min |
+| **RFLX Native: Multi-file Domains (8)** | 675,735 | **164,738** | **-75.6%** | 7/8 &rarr; **8/8** | **+152.7%** solves/min |
+| **RFLX Native: Final 4-Task Verify** | 342,953 | **81,186** | **-76.3%** | 4/4 &rarr; 4/4 | 96.1s &rarr; 38.2s (+151.6%/min) |
+| Antigravity: Starter 3 | 246,799 | **112,240** | **-54.5%** | 3/3 &rarr; 3/3 | Verified cross harness |
+| Antigravity: Final 4-Task Verify | 284,354 | **190,594** | **-33.0%** | 3/4 &rarr; 3/4 | Verified cross harness |
+| OpenCode: Final 4-Task Verify | 412,002 | **298,259** | **-27.6%** | 2/4 &rarr; **3/4** | `microblog` -82.9%, `log_policy` -25.9% |
+| Codex: Final 4-Task Verify | 185,805 | **149,902** | **-19.3%** | 2/4 &rarr; 2/4 | `scheduler` -37.4%, `log_policy` -24.6% |
+
+</details>
+
+### Reproduce Locally in 10 Seconds
+
+```bash
+git clone https://github.com/xerj-team/leane.git && cd leane
+node examples/format_showdown.mjs
+```
+
+---
+
+## What LeanE Adds on Top of Lean 4
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
+  <img alt="Four LeanE v1.1 syntax extensions built on Lean 4 plus the zero-dependency conversion pipeline and toText human explainer" src="assets/architecture-light.svg" width="100%">
+</picture>
+</div>
+
+<br>
+
+LeanE is a line-oriented transfer protocol, not a standalone programming language. It keeps Lean 4 scoping, typed signatures, and `by <witness>` / `sorry` proof annotations, while adding four payload framing extensions:
+
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="50%">01 &middot; <code>ctx</code>, <code>in dir/</code>, <code>ok</code>, <code>no</code>, <code>weak</code> (Code &amp; RAG)</th>
+      <th align="left" width="50%">02 &middot; <code>sum</code>, <code>cols=default</code>, <code>in col=val</code> (Tables)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>ctx dir/ : role</code> documents folder meaning once; <code>in dir/</code> hoists repeating paths; <code>ok file:lines : kind #score</code> keeps lines verbatim behind 1 space (0.0% BPE split); <code>no</code> makes zero hits explicit; <code>weak</code> flags tail noise (&lt;50% top score).</td>
+      <td><code>sum</code> anchors row counts, category frequencies, and numeric <code>min..max</code> bounds on line 1; <code>cols c1\tc2=default</code> drops modal values so matching cells remain blank; <code>in col=val</code> factors partition keys per group.</td>
+    </tr>
+  </tbody>
+  <thead>
+    <tr>
+      <th align="left" width="50%">03 &middot; <code>mode</code>, <code>ok tool.arg</code>, <code>ok tool : call</code> (MCP)</th>
+      <th align="left" width="50%">04 &middot; <code> 42\t</code>, <code>pitfall</code>, <code>req/inv/flow</code>, <code>#</code> (Audits)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>mode schema | mcp | tool_call</code> sets envelope framing; <code>ok tool.arg : type required | ...</code> flattens nested JSON Schema trees onto 1 line per parameter; <code>ok tool.fn : call</code> encodes invocations on a single line.</td>
+      <td><code> 42\tcode</code> anchors exact line numbers; <code>pitfall</code> pins guardrails in context; <code>req</code> / <code>inv</code> / <code>flow</code> cite <code>by ast</code>, <code>by schema</code>, <code>by test:&lt;name&gt;</code>, or explicit <code>sorry</code>; <code>#</code> at column 1 adds lint-ignored comments.</td>
+    </tr>
+  </tbody>
+</table>
+
+| When to Use LeanE | When to Keep JSON / Parquet / Protobuf |
+| :--- | :--- |
+| Payloads read or emitted by LLMs: code search APIs, MCP tools, OpenAI/Anthropic schemas, SQL/CSV summaries, system prompts, and agent audits requiring `toText` human inspection. | Machine-to-machine microservices with zero LLM consumer, static web asset bundles, columnar analytics files (Parquet), or binary RPC schemas (Protobuf). |
+
+---
+
+## Zero-Dependency SDKs & CLI
+
+Every SDK implements the identical `LeanE v1.1` wire grammar, streaming recovery parser, format converters, and deterministic `toText` explainer with zero third-party dependencies.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Language / Crate</th>
+      <th align="left">Install</th>
+      <th align="left">Runtimes &amp; Capabilities</th>
+      <th align="left">Source</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>JavaScript / TypeScript</strong><br><code>@xerj/leane</code></td>
+      <td><code>npm install https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz</code></td>
+      <td>Node &ge;18, Deno, Bun, browsers, Edge Workers; JSON/CSV/YAML/XML converters, MCP &amp; OpenAI/Anthropic adapters, CLI</td>
+      <td><a href="sdk/js/src/index.mjs">index.mjs</a> &middot; <a href="sdk/js/src/index.d.ts">index.d.ts</a></td>
+    </tr>
+    <tr>
+      <td><strong>Python (&ge;3.10)</strong><br><code>leane</code></td>
+      <td><code>pip install leane</code> (<a href="https://pypi.org/project/leane/">PyPI</a>)</td>
+      <td>Linux, macOS, Windows, FastAPI, Starlette, Flask; <code>iter_parse</code>, <code>to_text</code>, <code>starlette_or_json_response</code>, <code>leane</code> CLI</td>
+      <td><a href="sdk/py/leane/codec.py">codec.py</a> &middot; <a href="sdk/py/leane/cli.py">cli.py</a></td>
+    </tr>
+    <tr>
+      <td><strong>Rust</strong><br><code>leane</code></td>
+      <td><code>cargo add leane</code> (<a href="https://crates.io/crates/leane">crates.io</a>)</td>
+      <td>Pure Rust <code>std</code> &amp; <code>wasm32</code> (empty <code>[dependencies]</code>); <code>encode</code>, <code>decode</code>, <code>to_text</code>, <code>from_csv</code>, <code>prefers_leane</code></td>
+      <td><a href="sdk/rs/src/lib.rs">lib.rs</a> &middot; <a href="sdk/rs/Cargo.toml">Cargo.toml</a></td>
+    </tr>
+    <tr>
+      <td><strong>Go (1.21+)</strong><br><code>sdk/go</code></td>
+      <td><code>go get github.com/xerj-team/leane/sdk/go@v1.1.0</code></td>
+      <td>Pure Go stdlib; <code>Encode</code>, <code>DecodeReader</code>, <code>ToText</code>, <code>FromCSV</code>, <code>NegotiateHTTP</code></td>
+      <td><a href="sdk/go/leane.go">leane.go</a> &middot; <a href="sdk/go/go.mod">go.mod</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<details>
+<summary><strong>Click for copy-paste SDK snippets (JS/TS, Python, Rust, Go) &amp; unified converter matrix</strong></summary>
+
+#### JavaScript / TypeScript (`@xerj/leane`)
+
+```js
+import { fromJson, fromCsv, toText, mcpTextResult } from "@xerj/leane";
+
+const wire = fromJson(apiPayload);
+console.log(toText(wire)); // deterministic plain English (0 LLM cost)
+const sqlWire = fromCsv(csvString);
+const mcpReply = mcpTextResult([{ loc: "src/auth/jwt.rs", lines: [42], kind: "fn", score: 0.94, text: "pub fn verify_jwt() {}" }]);
+```
+
+#### Python / FastAPI (`leane`)
+
+```python
+from leane import LeaneRecord, encode, to_text, starlette_or_json_response
+
+records = [LeaneRecord(loc="src/auth/jwt.rs", lines=[42], kind="fn", score=0.94, text="pub fn verify_jwt() {}")]
+wire = encode(records, ctx={"src/auth/": "JWT EdDSA verification"})
+print(to_text(wire))
+
+body, media_type, headers = starlette_or_json_response(
+    records, accept_header=request.headers.get("accept")
+)
+```
+
+#### Rust (`leane`)
+
+```rust
+use leane::{Record, encode, decode, to_text};
+
+let recs = [Record {
+    loc: "src/auth/jwt.rs",
+    lines: &[42, 43],
+    kind: Some("fn"),
+    score: Some(0.94),
+    weak: false,
+    note: None,
+    text: "pub fn verify_jwt(tok: &str) -> Result<Claims, Err> { Ok(claims) }",
+    ..Record::new("")
+}];
+let wire = encode(&recs, "verify_jwt", "zero-hits", Some("api"));
+assert_eq!(decode(&wire).records[0].resolved_loc, "src/auth/jwt.rs");
+println!("{}", to_text(&wire));
+```
+
+#### Go (`github.com/xerj-team/leane/sdk/go@v1.1.0`)
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/xerj-team/leane/sdk/go"
+)
+
+func main() {
+	sc := 0.94
+	wire := leane.Encode([]leane.Record{{
+		Loc: "src/auth/jwt.go", Lines: []int{42}, Kind: "fn", Score: &sc,
+		Text: "func VerifyJWT() bool { return true }",
+	}}, "verify_jwt", "zero-hits", "api")
+	fmt.Println(leane.ToText(wire))
+}
+```
+
+#### Unified Converter & CLI Matrix
+
+| Operation | JS (`@xerj/leane`) | Python (`leane`) | CLI (`leane` / `leane.mjs`) |
+| :--- | :--- | :--- | :--- |
+| JSON API &harr; LeanE | `fromJson` / `toJson` | `from_json` / `to_json` | `json2leane` / `leane2json` |
+| LeanE &rarr; Human Text | `toText` | `to_text` | `leane2text` |
+| JSONL &rarr; LeanE | `fromJsonl` | `from_jsonl` | `jsonl2leane` |
+| CSV / TSV &rarr; LeanE | `fromCsv` / `fromTsv` | `from_csv` / `from_tsv` | `csv2leane` / `tsv2leane` |
+| YAML / XML &rarr; LeanE | `fromYamlSimple` / `fromXmlSimple` | `from_yaml_simple` / `from_xml_simple` | `yaml2leane` / `xml2leane` |
+| Tool Schema &rarr; Prompt | `schemaToLeanePrompt` | `schema_to_prompt` | `schema2prompt` |
+| HTTP Negotiation | `httpNegotiate` | `http_negotiate`, `starlette_or_json_response` | n/a |
+| Validator &amp; Stream Slicer | `decode`, `sliceTruncationBenchmark` | `decode`, `slice_truncation_benchmark` | `lint`, `bench` |
+
+</details>
+
+---
+
+## HTTP Negotiation (`Accept: text/vnd.leane`)
+
+Serve humans/legacy callers JSON and AI agents LeanE from one endpoint:
+
+```http
+GET /v1/search?q=verify_jwt HTTP/1.1
+Accept: text/vnd.leane, application/json;q=0.5
+
+HTTP/1.1 200 OK
+Content-Type: text/vnd.leane; charset=utf-8
+Vary: Accept
+```
+
+---
+
+## Runnable Examples & Tests
+
+| Artifact | Purpose | Run Command |
+| :--- | :--- | :--- |
+| [format_showdown.mjs](examples/format_showdown.mjs) | Full 4-workload comparison + 25% to 100% truncation checks | `node examples/format_showdown.mjs` |
+| [mcp_server.mjs](examples/mcp_server.mjs) | Zero-dependency MCP stdio server (`tools/list`, `tools/call`) | `node examples/mcp_server.mjs --self-test` |
+| [mcp_client_config.json](examples/mcp_client_config.json) | Drop-in config for Cursor, Claude Desktop, and `.mcp.json` | Config template |
+| [openai_anthropic_tools.mjs](examples/openai_anthropic_tools.mjs) | Tool schema compression and OpenAI/Anthropic result adapters | `node examples/openai_anthropic_tools.mjs` |
+| [fastapi_protocol.py](examples/fastapi_protocol.py) | FastAPI/Starlette `Accept: text/vnd.leane` route + self-test | `python3 examples/fastapi_protocol.py --self-test` |
+| [prompt_engineering.md](examples/prompt_engineering.md) | File-grounded prompt contracts and `by` / `sorry` audits | Reference guide |
+| [dist/SHA256SUMS](dist/SHA256SUMS) | SHA-256 verified release archives (`1.1.0`) | `(cd dist && sha256sum -c SHA256SUMS)` |
+
+### Run All SDK Test Suites
 
 ```bash
 node --test sdk/js/test/leane.test.mjs
 python3 -m unittest discover -s sdk/py/tests -v
 cargo test --manifest-path sdk/rs/Cargo.toml --offline
-node examples/format_showdown.mjs
-node examples/mcp_server.mjs --self-test
-node examples/openai_anthropic_tools.mjs
-python3 examples/fastapi_protocol.py --self-test
+(cd sdk/go && go test -v ./...)
 ```
+
+---
+
+## Repository Layout
+
+| Directory / File | Contents |
+| :--- | :--- |
+| [`assets/`](assets/) | Light and dark SVG banners, benchmark charts, and architecture diagrams |
+| [`sdk/js/`](sdk/js/) | Zero-dependency JavaScript / TypeScript SDK and Node CLI (`@xerj/leane`) |
+| [`sdk/py/`](sdk/py/) | Zero-dependency Python 3.10+ SDK, FastAPI/Starlette helpers, and CLI (`leane`) |
+| [`sdk/rs/`](sdk/rs/) | Pure Rust `std` crate and `wasm32`-compatible encoder/decoder/explainer (`leane`) |
+| [`sdk/go/`](sdk/go/) | Go stdlib package (`github.com/xerj-team/leane/sdk/go@v1.1.0`) |
+| [`examples/`](examples/) | MCP server/client, OpenAI/Anthropic tool adapters, FastAPI negotiation, and format showdown |
+| [`dist/`](dist/) | Signed tarballs (`leane-{js,py,rs,go,examples}-1.1.0.tar.gz`) and `SHA256SUMS` |
+| [`spec.html`](spec.html) | Web specification published at [https://leane.xerj.org/spec](https://leane.xerj.org/spec) |
+
+<br>
+
+Built by **XERJ** on syntax concepts from [Lean 4](https://lean-lang.org/) &middot; Licensed under [Apache-2.0](LICENSE) &middot; Live Site &amp; Playground at **[https://leane.xerj.org/](https://leane.xerj.org/)**
