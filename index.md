@@ -7,14 +7,14 @@ updated: 2026-12-26
 
 # Meet LeanE (`text/vnd.leane`): Extended Lean as API & Data Protocol for AI
 
-**LeanE** (**Extended Lean**) is a line-based text format for data that AI models read and write: API responses, MCP tool calls, SQL tables, and prompts. It keeps JSON structure with far fewer tokens using Lean 4 scoping (`ctx`, `in`), dataset summaries (`sum`, `cols`), unescaped payloads behind one space, and explicit `by` / `sorry` witness annotations, cutting 10-query polyglot search wires **14.8x** (`13,350 -> 901`), SQL tables **6.8x** (`68 vs 465`), tool schemas **2.6x** (`83 vs 213`), and coding agent tokens **4.1x** (`+152.7%` solves/min) at **0.0%** BPE escape drift.
+**LeanE** (**Extended Lean**) is a JSON-like line-based text protocol for data that AI models read and write: API responses, SQL tables, streaming logs, tool schemas, and prompts. It keeps JSON structure with far fewer tokens using Lean 4 scoping (`ctx`, `in`), dataset summaries (`sum`, `cols`), unescaped payloads behind one space, and explicit `by` / `sorry` witness annotations, cutting 10-query polyglot search wires **14.8x** (`13,350 -> 901`), SQL tables **6.8x** (`68 vs 465`), tool schemas **2.6x** (`83 vs 213`), and coding agent tokens **4.1x** (`+152.7%` solves/min) at **0.0%** BPE escape drift.
 
 ## Dedicated Pages
 - Overview & 5 Interactive Use Cases: `https://leane.xerj.org/`
 - Benchmarks (Showdown, XERJ rc107, rflx v4.7.0 Arena): `https://leane.xerj.org/benchmarks`
 - Live Converter & 15%-100% Stream Slicer: `https://leane.xerj.org/playground`
-- Cross-Platform SDKs (JS, Python, Rust, Go, CLI): `https://leane.xerj.org/sdks`
-- Runnable MCP, Tool Calls & HTTP Examples: `https://leane.xerj.org/examples`
+- Cross-Platform SDKs (PyPI, crates.io, Go, JS/TS, CLI) & README: `https://leane.xerj.org/sdks`
+- Interactive Data Protocol Examples: `https://leane.xerj.org/examples`
 - Formal Line Grammar & Witness Spec: `https://leane.xerj.org/spec`
 
 ## What LeanE Adds on Top of Lean 4

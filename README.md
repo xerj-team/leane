@@ -2,7 +2,7 @@
 
 <h1>LeanE (Extended Lean)</h1>
 
-<p><strong>A line-oriented API, table, MCP, and proof wire protocol built from Lean 4 syntax so AI models read and write structured data with up to 14.8x fewer tokens and 0.0% BPE escape drift.</strong></p>
+<p><strong>A JSON-like API, table, schema, and proof wire protocol built from Lean 4 syntax so AI models read and write structured data with up to 14.8x fewer tokens and 0.0% BPE escape drift.</strong></p>
 
 <p>
   <a href="https://leane.xerj.org/"><img src="https://img.shields.io/badge/Website-leane.xerj.org-386ee0?style=flat-square" alt="Website"></a>
@@ -77,7 +77,7 @@ When JSON carries source code, SQL result sets, or agent tool schemas inside an 
   <thead>
     <tr>
       <th align="left" width="20%">01 &middot; Code &amp; RAG API</th>
-      <th align="left" width="20%">02 &middot; MCP &amp; Tool Calls</th>
+      <th align="left" width="20%">02 &middot; API &amp; Tool Schemas</th>
       <th align="left" width="20%">03 &middot; SQL &amp; CSV Feeds</th>
       <th align="left" width="20%">04 &middot; Prompt Contracts</th>
       <th align="left" width="20%">05 &middot; Witness Audits</th>
@@ -122,9 +122,9 @@ in region=eu-central-1
 ```
 
 <details>
-<summary><strong>Click to inspect MCP tool schema (-61.0% tokens) &amp; deterministic <code>toText</code> human explainer (0 LLM cost)</strong></summary>
+<summary><strong>Click to inspect Tool Schema wire (-61.0% tokens) &amp; deterministic <code>toText</code> human explainer (0 LLM cost)</strong></summary>
 
-#### MCP / OpenAI Tool Schema + Call Frame (`83` vs `213` JSON Schema tokens)
+#### Tool Schema + Function Call Payload (`83` vs `213` JSON Schema tokens)
 
 ```text
 mode schema | code_search
@@ -134,7 +134,7 @@ ok code_search.scope : string required | enum=code|tests|docs|all default="code"
 ok code_search.limit : integer optional | default=8
 
 ok tool.code_search : call | call_id=call_9f2a query=verify_jwt scope=code
-mode mcp | 2 hits
+mode tool_call | code_search
 ```
 
 #### Deterministic `toText` (`leane2text`) Output on Code + Contract Payload
@@ -280,13 +280,13 @@ LeanE is a line-oriented transfer protocol, not a standalone programming languag
   </tbody>
   <thead>
     <tr>
-      <th align="left" width="50%">03 &middot; <code>mode</code>, <code>ok tool.arg</code>, <code>ok tool : call</code> (MCP)</th>
+      <th align="left" width="50%">03 &middot; <code>mode</code>, <code>ok tool.arg</code>, <code>ok tool : call</code> (Schemas)</th>
       <th align="left" width="50%">04 &middot; <code> 42\t</code>, <code>pitfall</code>, <code>req/inv/flow</code>, <code>#</code> (Audits)</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td><code>mode schema | mcp | tool_call</code> sets envelope framing; <code>ok tool.arg : type required | ...</code> flattens nested JSON Schema trees onto 1 line per parameter; <code>ok tool.fn : call</code> encodes invocations on a single line.</td>
+      <td><code>mode schema | tool_call | api</code> sets envelope framing; <code>ok tool.arg : type required | ...</code> flattens nested JSON Schema trees onto 1 line per parameter; <code>ok tool.fn : call</code> encodes invocations on a single line.</td>
       <td><code> 42\tcode</code> anchors exact line numbers; <code>pitfall</code> pins guardrails in context; <code>req</code> / <code>inv</code> / <code>flow</code> cite <code>by ast</code>, <code>by schema</code>, <code>by test:&lt;name&gt;</code>, or explicit <code>sorry</code>; <code>#</code> at column 1 adds lint-ignored comments.</td>
     </tr>
   </tbody>
@@ -313,12 +313,6 @@ Every SDK implements the identical `LeanE v1.1` wire grammar, streaming recovery
   </thead>
   <tbody>
     <tr>
-      <td><strong>JavaScript / TypeScript</strong><br><code>@xerj/leane</code></td>
-      <td><code>npm install https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz</code></td>
-      <td>Node &ge;18, Deno, Bun, browsers, Edge Workers; JSON/CSV/YAML/XML converters, MCP &amp; OpenAI/Anthropic adapters, CLI</td>
-      <td><a href="sdk/js/src/index.mjs">index.mjs</a> &middot; <a href="sdk/js/src/index.d.ts">index.d.ts</a></td>
-    </tr>
-    <tr>
       <td><strong>Python (&ge;3.10)</strong><br><code>leane</code></td>
       <td><code>pip install leane</code> (<a href="https://pypi.org/project/leane/">PyPI</a>)</td>
       <td>Linux, macOS, Windows, FastAPI, Starlette, Flask; <code>iter_parse</code>, <code>to_text</code>, <code>starlette_or_json_response</code>, <code>leane</code> CLI</td>
@@ -332,9 +326,15 @@ Every SDK implements the identical `LeanE v1.1` wire grammar, streaming recovery
     </tr>
     <tr>
       <td><strong>Go (1.21+)</strong><br><code>sdk/go</code></td>
-      <td><code>go get github.com/xerj-team/leane/sdk/go@v1.1.0</code></td>
+      <td><code>go get github.com/xerj-team/leane/sdk/go@v1.1.0</code> (<a href="https://pkg.go.dev/github.com/xerj-team/leane/sdk/go@v1.1.0">pkg.go.dev</a>)</td>
       <td>Pure Go stdlib; <code>Encode</code>, <code>DecodeReader</code>, <code>ToText</code>, <code>FromCSV</code>, <code>NegotiateHTTP</code></td>
       <td><a href="sdk/go/leane.go">leane.go</a> &middot; <a href="sdk/go/go.mod">go.mod</a></td>
+    </tr>
+    <tr>
+      <td><strong>JavaScript / TypeScript</strong><br><code>@xerj/leane</code></td>
+      <td><code>npm install https://leane.xerj.org/dist/leane-js-1.1.0.tar.gz</code> (npm registry publish pending 2FA)</td>
+      <td>Node &ge;18, Deno, Bun, browsers, Edge Workers; JSON/CSV/YAML/XML converters, schema/call adapters, CLI</td>
+      <td><a href="sdk/js/src/index.mjs">index.mjs</a> &middot; <a href="sdk/js/src/index.d.ts">index.d.ts</a></td>
     </tr>
   </tbody>
 </table>
@@ -345,12 +345,12 @@ Every SDK implements the identical `LeanE v1.1` wire grammar, streaming recovery
 #### JavaScript / TypeScript (`@xerj/leane`)
 
 ```js
-import { fromJson, fromCsv, toText, mcpTextResult } from "@xerj/leane";
+import { fromJson, fromCsv, toText, schemaToLeanePrompt } from "@xerj/leane";
 
 const wire = fromJson(apiPayload);
 console.log(toText(wire)); // deterministic plain English (0 LLM cost)
 const sqlWire = fromCsv(csvString);
-const mcpReply = mcpTextResult([{ loc: "src/auth/jwt.rs", lines: [42], kind: "fn", score: 0.94, text: "pub fn verify_jwt() {}" }]);
+const schemaWire = schemaToLeanePrompt(toolSchema, "code_search");
 ```
 
 #### Python / FastAPI (`leane`)
@@ -444,8 +444,8 @@ Vary: Accept
 | Artifact | Purpose | Run Command |
 | :--- | :--- | :--- |
 | [format_showdown.mjs](examples/format_showdown.mjs) | Full 4-workload comparison + 25% to 100% truncation checks | `node examples/format_showdown.mjs` |
-| [mcp_server.mjs](examples/mcp_server.mjs) | Zero-dependency MCP stdio server (`tools/list`, `tools/call`) | `node examples/mcp_server.mjs --self-test` |
-| [mcp_client_config.json](examples/mcp_client_config.json) | Drop-in config for Cursor, Claude Desktop, and `.mcp.json` | Config template |
+| [mcp_server.mjs](examples/mcp_server.mjs) | Optional stdio wrapper returning LeanE data inside text fields | `node examples/mcp_server.mjs --self-test` |
+| [mcp_client_config.json](examples/mcp_client_config.json) | Sample client configuration for wrapping stdio tools | Config template |
 | [openai_anthropic_tools.mjs](examples/openai_anthropic_tools.mjs) | Tool schema compression and OpenAI/Anthropic result adapters | `node examples/openai_anthropic_tools.mjs` |
 | [fastapi_protocol.py](examples/fastapi_protocol.py) | FastAPI/Starlette `Accept: text/vnd.leane` route + self-test | `python3 examples/fastapi_protocol.py --self-test` |
 | [prompt_engineering.md](examples/prompt_engineering.md) | File-grounded prompt contracts and `by` / `sorry` audits | Reference guide |
@@ -471,7 +471,7 @@ cargo test --manifest-path sdk/rs/Cargo.toml --offline
 | [`sdk/py/`](sdk/py/) | Zero-dependency Python 3.10+ SDK, FastAPI/Starlette helpers, and CLI (`leane`) |
 | [`sdk/rs/`](sdk/rs/) | Pure Rust `std` crate and `wasm32`-compatible encoder/decoder/explainer (`leane`) |
 | [`sdk/go/`](sdk/go/) | Go stdlib package (`github.com/xerj-team/leane/sdk/go@v1.1.0`) |
-| [`examples/`](examples/) | MCP server/client, OpenAI/Anthropic tool adapters, FastAPI negotiation, and format showdown |
+| [`examples/`](examples/) | Interactive &amp; CLI examples (Format Showdown, FastAPI negotiation, OpenAI/Anthropic tools) |
 | [`dist/`](dist/) | Signed tarballs (`leane-{js,py,rs,go,examples}-1.1.0.tar.gz`) and `SHA256SUMS` |
 | [`spec.html`](spec.html) | Web specification published at [https://leane.xerj.org/spec](https://leane.xerj.org/spec) |
 

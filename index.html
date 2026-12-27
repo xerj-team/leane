@@ -44,7 +44,7 @@
     <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
     <a href="/playground" data-nav="playground">Playground</a>
     <a href="/sdks" data-nav="sdks">SDKs</a>
-    <a href="/examples" data-nav="examples">MCP &amp; Tools</a>
+    <a href="/examples" data-nav="examples">Examples</a>
     <a href="/spec" data-nav="spec">Spec</a>
   </span>
   <span class="spacer"></span>
@@ -62,7 +62,7 @@
   <section>
     <h1 class="hero"><span class="accent">MEET LEANE.</span> EXTENDED LEAN AS API/DATA PROTOCOL<br>TO SAVE UP TO <span class="accent">14.8<span class="unit-x">x</span></span> TOKENS FOR AI.</h1>
     <p class="lead">
-      <strong>LeanE</strong> is a line-based text format for data that AI models read and write: API responses, MCP tool calls, SQL tables, and prompts. It keeps JSON structure with far fewer tokens using Lean 4 scoping (<code>ctx</code>, <code>in</code>), dataset summaries (<code>sum</code>, <code>cols</code>), unescaped payloads, and explicit <code>by</code> / <code>sorry</code> witness annotations, cutting 10-query polyglot search wires <strong>14.8x</strong> (13,350 to 901 tokens), SQL tables <strong>6.8x</strong> (68 vs 465), tool schemas <strong>2.6x</strong> (83 vs 213), and multi-file agent runs <strong>4.1x</strong> at <strong>0.0%</strong> BPE escape drift.
+      <strong>LeanE</strong> is a JSON-like line protocol for data that AI models read and write: REST API responses, SQL/CSV tables, streaming logs, tool schemas, and prompt contracts. It keeps JSON structure with far fewer tokens using Lean 4 scoping (<code>ctx</code>, <code>in</code>), dataset summaries (<code>sum</code>, <code>cols</code>), unescaped payloads, and explicit <code>by</code> / <code>sorry</code> witness annotations, cutting 10-query polyglot search wires <strong>14.8x</strong> (13,350 to 901 tokens), SQL tables <strong>6.8x</strong> (68 vs 465), tool schemas <strong>2.6x</strong> (83 vs 213), and multi-file agent runs <strong>4.1x</strong> at <strong>0.0%</strong> BPE escape drift.
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="/playground">Try the playground</a>
@@ -86,7 +86,7 @@
           <span class="uc-tag">schemas &amp; calls</span>
         </div>
         <div class="uc-card-val">2.6<span class="unit-x">x</span></div>
-        <div class="uc-card-title">MCP &amp; AI Tool Calls</div>
+        <div class="uc-card-title">API &amp; Tool Schemas</div>
         <div class="uc-card-sub">83 vs 213 tok (-61.0%) &middot; explicit &ldquo;no results&rdquo;</div>
       </button>
       <button class="uc-card" type="button" role="tab" aria-selected="false" aria-controls="ucStage" data-uc="tables">
@@ -204,10 +204,10 @@ in region=eu-central-1
       <div class="code-card" id="addTools">
         <div class="code-hdr-stack">
           <div class="code-hdr-main">03 &middot; mode, ok tool.arg, ok tool : call</div>
-          <div class="code-hdr-sub">MCP Schemas &amp; Tool Calls</div>
+          <div class="code-hdr-sub">Function Schemas &amp; Tool Calls</div>
         </div>
         <div class="code-note">
-          <strong><code>mode schema | mcp | tool_call</code></strong> declares envelope framing; <strong><code>ok tool.arg : type required | ...</code></strong> flattens nested JSON Schema trees onto 1 line per argument (2.6x fewer tokens); <strong><code>ok tool.fn : call</code></strong> emits flat 1 line invocations.
+          <strong><code>mode schema | tool_call | api</code></strong> declares envelope framing; <strong><code>ok tool.arg : type required | ...</code></strong> flattens nested JSON Schema trees onto 1 line per argument (2.6x fewer tokens); <strong><code>ok tool.fn : call</code></strong> emits flat 1 line invocations.
         </div>
         <pre class="wrap-mobile"><code class="language-leane"># flat tool schema (1 parameter per line, zero JSON boilerplate)
 mode schema | code_search
@@ -218,7 +218,7 @@ ok code_search.limit : integer optional | default=8
 
 # single line tool call frame + machine readable mode tag
 ok tool.code_search : call | call_id=call_9f2a query=verify_jwt scope=code
-mode mcp | 2 hits</code></pre>
+mode tool_call | code_search</code></pre>
       </div>
 
       <div class="code-card" id="addPrompts">
@@ -264,8 +264,8 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
         <span class="row-go">/sdks &rarr;</span>
       </a>
       <a class="row-item" href="/examples">
-        <span class="row-k">MCP &amp; Tool Calls</span>
-        <p class="row-v">MCP stdio server &amp; Cursor/Claude config, OpenAI/Anthropic adapters, FastAPI negotiation, and witness prompts.</p>
+        <span class="row-k">Interactive Examples</span>
+        <p class="row-v">Runnable, editable LeanE data protocol examples for REST JSON APIs, SQL/CSV tables, JSONL event logs, schemas, and witness contracts.</p>
         <span class="row-go">/examples &rarr;</span>
       </a>
       <a class="row-item" href="/spec">
@@ -316,7 +316,7 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
       goodCode: 'ctx src/auth/ : JWT EdDSA verification & revocation blocklist\nin src/auth/\nok jwt.rs:42,43,44 : fn #0.94\n pub fn verify_jwt(tok: &str, key: &DecodingKey) -> Result<Claims> {\n     let val = Validation::new(Algorithm::EdDSA);\n     decode::<Claims>(tok, key, &val).map(|d| d.claims)\n }\nok middleware.rs:88,89 : fn #0.88\n let claims = verify_jwt(bearer, &state.jwt_key)?;\n if state.blocklist.contains(&claims.jti).await? { return Err(AuthErr::Revoked); }'
     },
     mcp: {
-      detailTitle: "02 · MCP & AI Tool Calls",
+      detailTitle: "02 · Tool Schemas & Call Payloads",
       detailHtml: "Single-line parameter schemas and flat <code>tool</code> call envelopes cut schema tokens 2.6x (-61.0%), with explicit <code>no \"q\" : zero-hits</code> abstentions.",
       badTitle: "OpenAI / MCP Schema (949 B / 213 estTok)",
       badMetric: "Nested JSON boilerplate",

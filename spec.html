@@ -31,7 +31,7 @@
     <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
     <a href="/playground" data-nav="playground">Playground</a>
     <a href="/sdks" data-nav="sdks">SDKs</a>
-    <a href="/examples" data-nav="examples">MCP &amp; Tools</a>
+    <a href="/examples" data-nav="examples">Examples</a>
     <a href="/spec" data-nav="spec">Spec</a>
   </span>
   <span class="spacer"></span>
@@ -96,7 +96,7 @@ flow refresh_rotation : check_exp -&gt; rotate_token | sorry</code></pre>
       </div>
       <div class="spec-col">
         <h3>When to Use LeanE vs Keep JSON / Binary</h3>
-        <p>LeanE is a text format for data that goes into an LLM&rsquo;s context: API responses, search hits, MCP tool calls, SQL/CSV tables, schemas, or prompt contracts, with deterministic <code>toText</code> (<code>leane2text</code> CLI) human expansion at zero LLM cost. For binary storage, analytics files, or RPC between services where no model reads the payload, Parquet or Protobuf remain a good fit.</p>
+        <p>LeanE is a JSON-like text protocol for data that goes into an LLM&rsquo;s context: REST API responses, search hits, SQL/CSV tables, event logs, tool schemas, or prompt contracts, with deterministic <code>toText</code> (<code>leane2text</code> CLI) human expansion at zero LLM cost. For binary storage, analytics files, or RPC between services where no model reads the payload, Parquet or Protobuf remain a good fit.</p>
       </div>
     </div>
   </section>

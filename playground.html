@@ -31,7 +31,7 @@
     <a href="/benchmarks" data-nav="benchmarks">Benchmarks</a>
     <a href="/playground" data-nav="playground">Playground</a>
     <a href="/sdks" data-nav="sdks">SDKs</a>
-    <a href="/examples" data-nav="examples">MCP &amp; Tools</a>
+    <a href="/examples" data-nav="examples">Examples</a>
     <a href="/spec" data-nav="spec">Spec</a>
   </span>
   <span class="spacer"></span>
@@ -686,8 +686,23 @@ pgIn.addEventListener("input", renderPlayground);
 slider.addEventListener("input", () => renderTruncation(lastBaseWire, lastBaseLang, lastValidLeane));
 
 LeaneUI.initChrome("playground");
-pgIn.value = PRESETS.json;
-renderPlayground();
+(function initFromQuery() {
+  var params = new URLSearchParams(window.location.search);
+  var reqMode = params.get("mode");
+  if (reqMode && PRESETS[reqMode]) {
+    pgMode = reqMode;
+    document.querySelectorAll("[data-pg-mode]").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-pg-mode") === pgMode);
+    });
+  }
+  var custom = null;
+  try {
+    custom = sessionStorage.getItem("leane.handoff");
+    if (custom) sessionStorage.removeItem("leane.handoff");
+  } catch (_) {}
+  pgIn.value = custom || PRESETS[pgMode];
+  renderPlayground();
+})();
 </script>
 </body>
 </html>
