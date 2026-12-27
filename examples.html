@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simple Examples | LeanE</title>
-<meta name="description" content="Three simple before-and-after examples showing how LeanE replaces repetitive JSON and CSV with short, readable, stream-safe lines for AI.">
+<title>Cookbook Examples | LeanE</title>
+<meta name="description" content="Four concrete before-and-after recipes showing where LeanE replaces JSON in real apps: database tables, code snippets, verification checklists, and HTTP APIs.">
 <link rel="canonical" href="https://leane.xerj.org/examples">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="XERJ · LEANE">
-<meta property="og:title" content="Simple Examples | LeanE">
-<meta property="og:description" content="Three clear before-and-after examples of LeanE vs JSON: user tables, API code snippets, and schema checklists with live conversions.">
+<meta property="og:title" content="Cookbook Examples | LeanE">
+<meta property="og:description" content="Four before-and-after recipes for LeanE: e-commerce orders, unescaped code snippets, audit contracts, and HTTP Accept headers.">
 <meta property="og:url" content="https://leane.xerj.org/examples">
 <meta property="og:image" content="https://leane.xerj.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Simple Examples | LeanE">
-<meta name="twitter:description" content="Before and after examples showing how LeanE cuts tokens without losing readability or safety.">
+<meta name="twitter:title" content="Cookbook Examples | LeanE">
+<meta name="twitter:description" content="Concrete before-and-after recipes for database rows, code retrieval, verification gates, and REST APIs.">
 <meta name="twitter:image" content="https://leane.xerj.org/og-twitter.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,139 +45,197 @@
 </nav>
 
 <main>
-  <!-- 1. SIMPLE 3-EXAMPLE SHOWCASE -->
   <section>
-    <h1 class="page-title">SIMPLE <span class="accent">EXAMPLES</span></h1>
+    <h1 class="page-title">COOKBOOK <span class="accent">EXAMPLES</span></h1>
     <p class="muted-copy">
-      LeanE works like JSON without repeated keys, quotes, or escaped newlines. Pick any everyday payload below to compare <strong>Before (JSON)</strong> vs <strong>After (LeanE)</strong>, check plain English output, and test what happens if a stream stops early.
+      Four real-world recipes showing how LeanE replaces noisy JSON in everyday software. Want to convert or edit your own payload? <a href="/playground">Use the live Playground</a>.
+    </p>
+  </section>
+
+  <!-- RECIPE 1: E-COMMERCE DATABASE ROWS -->
+  <section id="recipe-orders">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px;">
+      <h2 class="scene" style="margin: 0;">01. DATABASE LISTS &amp; TABLES (<span class="accent">65% SMALLER</span>)</h2>
+      <div style="display: flex; gap: 8px;">
+        <button class="copy-btn" type="button" data-explain="orders">Show Plain English (toText)</button>
+        <a class="copy-btn" href="/playground" data-handoff="orders">Try in Playground &rarr;</a>
+      </div>
+    </div>
+    <p class="muted-copy" style="margin-bottom: 16px;">
+      When sending SQL rows or order lists to an AI assistant, JSON repeats every column name and common value on every item. LeanE writes defaults once (<code>status=shipped currency=USD</code>) and groups matching warehouses under <code>in warehouse=...</code>.
     </p>
 
-    <div class="tab-bar" role="tablist" aria-label="Simple LeanE Examples">
-      <button class="tab-btn active" type="button" data-ex="table">1. User List (Save ~75%)</button>
-      <button class="tab-btn" type="button" data-ex="code">2. Code / Docs API (Zero Escapes)</button>
-      <button class="tab-btn" type="button" data-ex="schema">3. AI Function Schema &amp; Rules</button>
-    </div>
-
-    <div class="ed-card" style="margin-bottom: 18px; border: 1px solid var(--z-line); background: var(--z-bg);">
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px;">
-        <div>
-          <div class="ed-tag" id="exKicker">WHY THIS MATTERS</div>
-          <p id="exSummary" style="margin: 0; font-size: 14.5px; color: var(--z-ink);"></p>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button class="btn btn-primary" id="exBtnCut" type="button" style="padding: 7px 12px; font-size: 11px;">Simulate 75% Cutoff</button>
-          <a class="btn" id="exBtnTry" href="/playground" style="padding: 7px 12px; font-size: 11px;">Edit in Playground &rarr;</a>
-        </div>
-      </div>
-    </div>
-
     <div class="diff-grid">
-      <div class="code-card" id="exLeftCard" style="margin-bottom: 0;">
+      <div class="code-card" id="ex1JsonCard" style="margin-bottom: 0;">
         <div class="code-hdr">
-          <strong class="bad-lbl" id="exLeftTitle">Before: Normal JSON</strong>
-          <span>
-            <span id="exLeftStat" style="margin-right: 10px;">0 B</span>
-            <button class="copy-btn" data-copy-target="exLeftCard" type="button">Copy</button>
-          </span>
+          <strong class="bad-lbl">Regular JSON (492 B)</strong>
+          <button class="copy-btn" data-copy-target="ex1JsonCard" type="button">Copy</button>
         </div>
-        <pre class="wrap-mobile"><code id="exLeftCode" class="language-json"></code></pre>
+        <pre><code id="ex1Json" class="language-json">{
+  "orders": [
+    { "id": "ord_101", "warehouse": "nyc", "status": "shipped", "currency": "USD", "total": 84.00 },
+    { "id": "ord_102", "warehouse": "nyc", "status": "shipped", "currency": "USD", "total": 129.50 },
+    { "id": "ord_103", "warehouse": "ber", "status": "pending", "currency": "USD", "total": 42.00 },
+    { "id": "ord_104", "warehouse": "ber", "status": "shipped", "currency": "USD", "total": 310.00 }
+  ]
+}</code></pre>
       </div>
 
-      <div class="code-card" id="exRightCard" style="margin-bottom: 0;">
+      <div class="code-card" id="ex1LeaneCard" style="margin-bottom: 0;">
         <div class="code-hdr">
-          <strong class="ok-lbl" id="exRightTitle">After: LeanE Wire</strong>
-          <span>
-            <span id="exRightStat" class="delta-ok" style="margin-right: 8px;">0 B</span>
-            <button class="copy-btn active" type="button" data-right-view="wire" style="margin-right: 4px;">LeanE</button>
-            <button class="copy-btn" type="button" data-right-view="text" style="margin-right: 4px;">Plain English</button>
-            <button class="copy-btn" data-right-view="json" style="margin-right: 4px;">Back to JSON</button>
-            <button class="copy-btn" data-copy-target="exRightCard" type="button">Copy</button>
-          </span>
+          <strong class="ok-lbl">LeanE Table (169 B)</strong>
+          <button class="copy-btn" data-copy-target="ex1LeaneCard" type="button">Copy</button>
         </div>
-        <pre class="wrap-mobile"><code id="exRightCode" class="language-leane"></code></pre>
+        <pre><code id="ex1Leane" class="language-leane">sum 4 rows | status=shipped:3,pending:1 | currency=USD:4 | total=42..310
+cols id	status=shipped	currency=USD	total
+in warehouse=nyc
+ ord_101			84
+ ord_102			129.5
+in warehouse=ber
+ ord_103	pending		42
+ ord_104			310</code></pre>
       </div>
     </div>
-
-    <div id="exCutPanel" class="code-card" style="display: none; margin-top: 16px; margin-bottom: 0;">
-      <div class="code-hdr">
-        <strong>What Happens If Connection Cuts Off at 75%?</strong>
-        <button class="copy-btn" id="exCutHide" type="button">Hide</button>
-      </div>
-      <div class="grid-2" style="padding: 14px 16px; background: var(--z-bg); gap: 18px;">
-        <div>
-          <div style="font-family: var(--font-data); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;" id="exCutBaseHdr">JSON at 75%</div>
-          <p id="exCutBaseMsg" style="margin: 0; font-size: 13.5px; color: var(--z-mute);"></p>
-        </div>
-        <div>
-          <div style="font-family: var(--font-data); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;" id="exCutLeaneHdr">LeanE at 75%</div>
-          <p id="exCutLeaneMsg" style="margin: 0; font-size: 13.5px; color: var(--z-mute);"></p>
-        </div>
-      </div>
+    <div id="explain-orders" class="code-card" style="display: none; margin-top: 12px; margin-bottom: 0;">
+      <div class="code-hdr"><strong>Deterministic Plain English (<code>toText</code>)</strong><span class="delta-ok">0 LLM tokens</span></div>
+      <pre><code id="explain-orders-code" class="language-txt"></code></pre>
     </div>
   </section>
 
-  <!-- 2. THREE RULES THAT EXPLAIN EVERYTHING -->
-  <section>
-    <h2 class="scene">THREE IDEAS BEHIND EVERY EXAMPLE</h2>
-    <div class="card-grid">
-      <div class="ed-card">
-        <div class="ed-tag">Rule 01</div>
-        <h3>Say Repeated Values Once</h3>
-        <p>Instead of repeating column names and values on every object, <code>cols name\tplan=pro</code> omits common defaults and <code>in region=us-east</code> groups matching rows together.</p>
+  <!-- RECIPE 2: CODE RETRIEVAL WITHOUT ESCAPING -->
+  <section id="recipe-code">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px;">
+      <h2 class="scene" style="margin: 0;">02. CODE &amp; DOC SNIPPETS (<span class="accent">ZERO \n ESCAPING</span>)</h2>
+      <div style="display: flex; gap: 8px;">
+        <button class="copy-btn" type="button" data-explain="code">Show Plain English (toText)</button>
+        <a class="copy-btn" href="/playground" data-handoff="code">Try in Playground &rarr;</a>
       </div>
-      <div class="ed-card">
-        <div class="ed-tag">Rule 02</div>
-        <h3>Keep Code Lines Unescaped</h3>
-        <p>Lines starting with one space belong directly to the record above them. Code never gets turned into <code>\n</code> or <code>\"</code> strings, keeping identifiers intact.</p>
+    </div>
+    <p class="muted-copy" style="margin-bottom: 16px;">
+      Putting code inside JSON turns every line break into <code>\n</code> and escapes quotes as <code>\"</code>, which breaks code tokenizers. LeanE puts one leading space before raw lines so code stays untouched and easy to read.
+    </p>
+
+    <div class="diff-grid">
+      <div class="code-card" id="ex2JsonCard" style="margin-bottom: 0;">
+        <div class="code-hdr">
+          <strong class="bad-lbl">Escaped JSON API Payload</strong>
+          <button class="copy-btn" data-copy-target="ex2JsonCard" type="button">Copy</button>
+        </div>
+        <pre><code id="ex2Json" class="language-json">{
+  "hits": [
+    {
+      "path": "auth/session.py",
+      "lines": [18, 19, 20],
+      "body": "def require_admin(user):\n    if user.role != \"admin\":\n        raise PermissionError(\"denied\")"
+    }
+  ]
+}</code></pre>
       </div>
-      <div class="ed-card">
-        <div class="ed-tag">Rule 03</div>
-        <h3>Convert Anywhere in 1 Call</h3>
-        <p>Send compact LeanE lines to an LLM, call <code>toText()</code> to show humans plain English for 0 tokens, or decode back to JSON cleanly.</p>
+
+      <div class="code-card" id="ex2LeaneCard" style="margin-bottom: 0;">
+        <div class="code-hdr">
+          <strong class="ok-lbl">LeanE Unescaped Code Wire</strong>
+          <button class="copy-btn" data-copy-target="ex2LeaneCard" type="button">Copy</button>
+        </div>
+        <pre><code id="ex2Leane" class="language-leane">in auth/
+ok session.py:18,19,20
+ def require_admin(user):
+     if user.role != "admin":
+         raise PermissionError("denied")</code></pre>
       </div>
+    </div>
+    <div id="explain-code" class="code-card" style="display: none; margin-top: 12px; margin-bottom: 0;">
+      <div class="code-hdr"><strong>Deterministic Plain English (<code>toText</code>)</strong><span class="delta-ok">0 LLM tokens</span></div>
+      <pre><code id="explain-code-code" class="language-txt"></code></pre>
     </div>
   </section>
 
-  <!-- 3. USE IT IN YOUR APP OR TERMINAL -->
-  <section>
-    <h2 class="scene">TRY IN CODE OR TERMINAL</h2>
-    <div class="diff-grid">
-      <div class="code-card" id="exPyCard" style="margin-bottom: 0;">
-        <div class="code-hdr">
-          <span>Python (<code>pip install leane</code>)</span>
-          <button class="copy-btn" data-copy-target="exPyCard" type="button">Copy</button>
-        </div>
-        <pre><code class="language-py">from leane import from_json, to_text, to_json
-
-wire = from_json(my_api_response)
-print(wire)           # Short wire for your LLM
-print(to_text(wire))  # Plain English for logs or UI
-back = to_json(wire)  # Decode back to structured JSON</code></pre>
-      </div>
-
-      <div class="code-card" id="exCliCard" style="margin-bottom: 0;">
-        <div class="code-hdr">
-          <span>CLI &amp; HTTP Header</span>
-          <button class="copy-btn" data-copy-target="exCliCard" type="button">Copy</button>
-        </div>
-        <pre><code class="language-bash"># Convert any CSV or JSON locally
-cat users.json | leane json2leane -
-cat users.leane | leane leane2text -
-
-# Ask an API server for LeanE instead of JSON
-curl -H "Accept: text/vnd.leane" https://api.example.com/v1/users</code></pre>
+  <!-- RECIPE 3: AGENT AUDIT CONTRACTS & SORRY GATES -->
+  <section id="recipe-audit">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px;">
+      <h2 class="scene" style="margin: 0;">03. VERIFIED CHECKLISTS &amp; <span class="accent">SORRY GATES</span></h2>
+      <div style="display: flex; gap: 8px;">
+        <button class="copy-btn" type="button" data-explain="audit">Show Plain English (toText)</button>
+        <a class="copy-btn" href="/playground?mode=leane" data-handoff="audit">Try in Playground &rarr;</a>
       </div>
     </div>
-    <p class="muted-copy" style="margin-top: 18px; margin-bottom: 0;">
-      Ready to test your own JSON or CSV? <a href="/playground">Open the live Playground</a> or browse packages on <a href="/sdks">SDKs &amp; README</a>.
+    <p class="muted-copy" style="margin-bottom: 16px;">
+      Free-text AI summaries make it easy to claim something works without checking. LeanE lets you require a proof label on every requirement (<code>by test:...</code> or <code>by ast</code>), while unverified steps must explicitly state <code>sorry</code>.
     </p>
+
+    <div class="diff-grid">
+      <div class="code-card" id="ex3JsonCard" style="margin-bottom: 0;">
+        <div class="code-hdr">
+          <strong class="bad-lbl">Unchecked Prose Report</strong>
+          <button class="copy-btn" data-copy-target="ex3JsonCard" type="button">Copy</button>
+        </div>
+        <pre><code class="language-txt">Review Notes:
+* Refund totals are rounded cleanly to cents.
+* Rate limits work on the checkout endpoint.
+* Admin role check uses strict comparison.</code></pre>
+      </div>
+
+      <div class="code-card" id="ex3LeaneCard" style="margin-bottom: 0;">
+        <div class="code-hdr">
+          <strong class="ok-lbl">Machine-Linted LeanE Contract</strong>
+          <button class="copy-btn" data-copy-target="ex3LeaneCard" type="button">Copy</button>
+        </div>
+        <pre><code id="ex3Leane" class="language-leane">pitfall Never round currency with float division
+inv admin_exact : strict equality used in require_admin | by ast
+req refund_cents : refund never exceeds payment total | by test:refund_math
+flow checkout_rate_limit : redis_counter -> HTTP 429 | sorry</code></pre>
+      </div>
+    </div>
+    <div id="explain-audit" class="code-card" style="display: none; margin-top: 12px; margin-bottom: 0;">
+      <div class="code-hdr"><strong>Deterministic Plain English (<code>toText</code>)</strong><span class="delta-ok">0 LLM tokens</span></div>
+      <pre><code id="explain-audit-code" class="language-txt"></code></pre>
+    </div>
+  </section>
+
+  <!-- RECIPE 4: HTTP NEGOTIATION -->
+  <section id="recipe-http">
+    <h2 class="scene">04. SERVE BOTH JSON &amp; LEANE FROM ONE ENDPOINT</h2>
+    <p class="muted-copy" style="margin-bottom: 16px;">
+      Browsers and existing integrations keep getting normal JSON. When an AI agent sends <code>Accept: text/vnd.leane</code>, the same route responds in LeanE.
+    </p>
+    <div class="diff-grid">
+      <div class="code-card" id="ex4Py" style="margin-bottom: 0;">
+        <div class="code-hdr">
+          <span>FastAPI Route (<a href="/examples/fastapi_protocol.py">fastapi_protocol.py</a>)</span>
+          <button class="copy-btn" data-copy-target="ex4Py" type="button">Copy</button>
+        </div>
+        <pre><code class="language-py">from fastapi import FastAPI, Header, Response
+from leane import starlette_or_json_response
+
+app = FastAPI()
+
+@app.get("/v1/orders")
+async def list_orders(accept: str | None = Header(default=None)):
+    body, media_type, headers = starlette_or_json_response(
+        get_orders(), accept_header=accept
+    )
+    return Response(content=body, media_type=media_type, headers=headers)</code></pre>
+      </div>
+
+      <div class="code-card" id="ex4Curl" style="margin-bottom: 0;">
+        <div class="code-hdr">
+          <span>Client Requests (Same URL, Different Header)</span>
+          <button class="copy-btn" data-copy-target="ex4Curl" type="button">Copy</button>
+        </div>
+        <pre><code class="language-bash"># Standard client receives application/json
+curl https://api.example.com/v1/orders
+
+# AI agent receives smaller text/vnd.leane
+curl -H "Accept: text/vnd.leane" https://api.example.com/v1/orders</code></pre>
+      </div>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="foot-in">
     <div class="foot-brand">
-      <span><strong>XERJ &middot; LEANE</strong> &middot; Examples &middot; Apache-2.0</span>
+      <span><strong>XERJ &middot; LEANE</strong> &middot; Cookbook Examples &middot; Apache-2.0</span>
       <a class="foot-lean" href="https://lean-lang.org/" target="_blank" rel="noopener" title="Official Lean website (lean-lang.org)">
         <span>Built on</span>
         <img src="/lean-logo.svg" alt="Lean™" class="lean-logo-sm" width="54" height="20">
@@ -197,175 +255,56 @@ curl -H "Accept: text/vnd.leane" https://api.example.com/v1/users</code></pre>
 
 <script src="/leane-ui.js"></script>
 <script type="module">
-import {
-  fromJson, toJson, toText, schemaToLeanePrompt, sliceTruncationBenchmark, estimateTokens,
-} from "/sdk/js/src/index.mjs";
+import { toText } from "/sdk/js/src/index.mjs";
 
-const USERS_JSON = JSON.stringify({
-  users: [
-    { id: "u_1", name: "Alice", role: "admin", plan: "pro", region: "us-east" },
-    { id: "u_2", name: "Bob", role: "member", plan: "pro", region: "us-east" },
-    { id: "u_3", name: "Carol", role: "member", plan: "pro", region: "us-east" },
-    { id: "u_4", name: "Dave", role: "member", plan: "pro", region: "eu-west" },
-    { id: "u_5", name: "Eve", role: "viewer", plan: "free", region: "eu-west" },
-    { id: "u_6", name: "Frank", role: "member", plan: "pro", region: "eu-west" }
-  ]
-}, null, 2);
-
-const CODE_JSON = JSON.stringify({
-  query: "calculate_total",
-  hits: [
-    {
-      path: "billing/tax.py",
-      lines: [12, 13, 14],
-      score: 0.96,
-      body: "def apply_tax(subtotal: float, rate: float) -> float:\n    tax = round(subtotal * rate, 2)\n    return subtotal + tax"
-    },
-    {
-      path: "billing/discount.py",
-      lines: [24, 25],
-      score: 0.89,
-      body: "def apply_coupon(amount: float, pct: int) -> float:\n    return round(amount * (100 - pct) / 100, 2)"
-    }
-  ]
-}, null, 2);
-
-const SCHEMA_JSON = JSON.stringify({
-  name: "search_docs",
-  parameters: {
-    type: "object",
-    description: "Find documentation pages by keyword",
-    required: ["query"],
-    properties: {
-      query: { type: "string", description: "Keywords to look for" },
-      section: { type: "string", enum: ["api", "guides", "sdk"], default: "guides" },
-      limit: { type: "integer", default: 5, description: "Maximum pages returned" }
-    }
-  }
-}, null, 2);
-
-const EXAMPLES = {
-  table: {
-    kicker: "EXAMPLE 1: USER TABLE",
-    summary: "Instead of repeating role, plan, and region 6 times in JSON, LeanE writes a 1-line summary, omits common defaults (plan=pro, role=member), and groups regions.",
-    leftTitle: "Before: Normal JSON",
-    leftLang: "language-json",
-    leftRaw: USERS_JSON,
-    pgMode: "json",
-    compile: () => fromJson(USERS_JSON)
+const HANDOFF = {
+  orders: {
+    mode: "json",
+    payload: document.getElementById("ex1Json").textContent,
+    wire: document.getElementById("ex1Leane").textContent
   },
   code: {
-    kicker: "EXAMPLE 2: API RESPONSE WITH CODE",
-    summary: "In JSON, every line break turns into \\n and quotes get escaped. LeanE hoists the billing/ folder once and prints clean code behind one leading space.",
-    leftTitle: "Before: Escaped JSON API Response",
-    leftLang: "language-json",
-    leftRaw: CODE_JSON,
-    pgMode: "json",
-    compile: () => fromJson(CODE_JSON)
+    mode: "json",
+    payload: document.getElementById("ex2Json").textContent,
+    wire: document.getElementById("ex2Leane").textContent
   },
-  schema: {
-    kicker: "EXAMPLE 3: TOOL PARAMETER SCHEMA & CHECKS",
-    summary: "JSON Schema wraps simple function parameters in verbose nested objects. LeanE writes one clean line per argument and makes missing proofs visible with sorry.",
-    leftTitle: "Before: Nested JSON Schema",
-    leftLang: "language-json",
-    leftRaw: SCHEMA_JSON,
-    pgMode: "schema",
-    compile: () => schemaToLeanePrompt(JSON.parse(SCHEMA_JSON).parameters, "search_docs")
-      + "\nreq tax_ok : subtotal never goes negative | by test:tax_rounding\ninv positive_rate : rate stays within 0..1 | sorry"
+  audit: {
+    mode: "leane",
+    payload: document.getElementById("ex3Leane").textContent,
+    wire: document.getElementById("ex3Leane").textContent
   }
 };
 
-let currentKey = "table";
-let rightView = "wire";
-let currentWire = "";
-let currentLeft = "";
-
-function renderRight() {
-  const ex = EXAMPLES[currentKey];
-  const wireTok = estimateTokens(currentWire, "leane");
-  const baseTok = estimateTokens(currentLeft, "json");
-  const savedPct = baseTok > 0 ? Math.round((1 - wireTok / baseTok) * 100) : 0;
-
-  let text = currentWire;
-  let lang = "language-leane";
-  let title = "After: LeanE Format";
-  let stat = `${currentWire.length} B · ~${wireTok} tok (-${savedPct}%)`;
-
-  if (rightView === "text") {
-    text = toText(currentWire);
-    lang = "language-txt";
-    title = "Plain English Expansion (toText)";
-    stat = "0 LLM tokens to generate";
-  } else if (rightView === "json") {
-    text = JSON.stringify(toJson(currentWire), null, 2);
-    lang = "language-json";
-    title = "Decoded Back to Structured JSON";
-    stat = "Roundtrip verified";
-  }
-
-  document.getElementById("exRightTitle").textContent = title;
-  document.getElementById("exRightStat").textContent = stat;
-  const codeEl = document.getElementById("exRightCode");
-  codeEl.className = lang;
-  codeEl.setAttribute("data-raw", text);
-  LeaneUI.highlightAllBlocks(document.getElementById("exRightCard"));
-}
-
-function renderCut() {
-  const j75 = sliceTruncationBenchmark(currentLeft, "json").find(x => x.pct === 75);
-  const l75 = sliceTruncationBenchmark(currentWire, "leane").find(x => x.pct === 75);
-  document.getElementById("exCutBaseHdr").innerHTML = 'JSON at 75%: <span class="delta-bad">BROKEN (' + j75.recoveredRecords + ' items)</span>';
-  document.getElementById("exCutBaseMsg").textContent = "Cutting JSON before the closing bracket causes a syntax crash, so the whole payload fails.";
-  document.getElementById("exCutLeaneHdr").innerHTML = 'LeanE at 75%: <span class="delta-ok">WORKING (' + l75.recoveredRecords + ' items read)</span>';
-  document.getElementById("exCutLeaneMsg").textContent = "Every complete line before the cut parses immediately without waiting for closing braces.";
-  document.getElementById("exCutPanel").style.display = "block";
-}
-
-function selectEx(key) {
-  currentKey = key;
-  const ex = EXAMPLES[key];
-  currentLeft = ex.leftRaw;
-  currentWire = ex.compile();
-
-  document.getElementById("exKicker").textContent = ex.kicker;
-  document.getElementById("exSummary").textContent = ex.summary;
-  document.getElementById("exLeftTitle").textContent = ex.leftTitle;
-  const leftTok = estimateTokens(currentLeft, "json");
-  document.getElementById("exLeftStat").textContent = `${currentLeft.length} B · ~${leftTok} tok`;
-  const leftCode = document.getElementById("exLeftCode");
-  leftCode.className = ex.leftLang;
-  leftCode.setAttribute("data-raw", currentLeft);
-  LeaneUI.highlightAllBlocks(document.getElementById("exLeftCard"));
-
-  document.querySelectorAll("[data-ex]").forEach(b => b.classList.toggle("active", b.getAttribute("data-ex") === key));
-  document.getElementById("exCutPanel").style.display = "none";
-  renderRight();
-}
-
-document.querySelectorAll("[data-ex]").forEach(b => {
-  b.addEventListener("click", () => selectEx(b.getAttribute("data-ex")));
-});
-
-document.querySelectorAll("[data-right-view]").forEach(b => {
-  b.addEventListener("click", () => {
-    rightView = b.getAttribute("data-right-view");
-    document.querySelectorAll("[data-right-view]").forEach(btn => btn.classList.toggle("active", btn === b));
-    renderRight();
+document.querySelectorAll("[data-explain]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const key = btn.getAttribute("data-explain");
+    const box = document.getElementById("explain-" + key);
+    const code = document.getElementById("explain-" + key + "-code");
+    const open = box.style.display !== "none";
+    if (open) {
+      box.style.display = "none";
+      btn.classList.remove("active");
+      btn.textContent = "Show Plain English (toText)";
+      return;
+    }
+    code.setAttribute("data-raw", toText(HANDOFF[key].wire));
+    LeaneUI.highlightAllBlocks(box);
+    box.style.display = "block";
+    btn.classList.add("active");
+    btn.textContent = "Hide Plain English";
   });
 });
 
-document.getElementById("exBtnCut").addEventListener("click", renderCut);
-document.getElementById("exCutHide").addEventListener("click", () => {
-  document.getElementById("exCutPanel").style.display = "none";
-});
-document.getElementById("exBtnTry").addEventListener("click", e => {
-  e.preventDefault();
-  try { sessionStorage.setItem("leane.handoff", currentLeft); } catch (_) {}
-  window.location.href = "/playground?mode=" + encodeURIComponent(EXAMPLES[currentKey].pgMode);
+document.querySelectorAll("[data-handoff]").forEach(link => {
+  link.addEventListener("click", e => {
+    e.preventDefault();
+    const key = link.getAttribute("data-handoff");
+    try { sessionStorage.setItem("leane.handoff", HANDOFF[key].payload); } catch (_) {}
+    window.location.href = "/playground?mode=" + encodeURIComponent(HANDOFF[key].mode);
+  });
 });
 
 LeaneUI.initChrome("examples");
-selectEx("table");
 </script>
 </body>
 </html>

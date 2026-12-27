@@ -48,8 +48,31 @@
   <section>
     <h1 class="page-title">LIVE <span class="accent">PLAYGROUND</span></h1>
     <p class="muted-copy">
-      Paste any JSON or CSV on the left (or pick a starter sample) to see the shorter LeanE output, how many tokens you save, and the plain English summary right away. Everything runs directly in your browser.
+      Paste your own data on the left to measure token savings in real time, convert to plain English, or test stream cutoffs. Need inspiration first? <a href="/examples">Browse the Cookbook Examples</a>.
     </p>
+
+    <div class="stat-band" style="margin: 18px 0 24px;">
+      <div class="stat-cell">
+        <div class="stat-v" id="pgMetricIn">0</div>
+        <div class="stat-k">Input Tokens</div>
+        <div class="stat-s" id="pgMetricInBytes">0 bytes</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-v pos" id="pgMetricOut">0</div>
+        <div class="stat-k">LeanE Tokens</div>
+        <div class="stat-s" id="pgMetricOutBytes">0 bytes</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-v pos" id="pgMetricSave">0%</div>
+        <div class="stat-k">Saved</div>
+        <div class="stat-s" id="pgMetricFactor">1.0x smaller</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-v" id="pgMetricEsc">0</div>
+        <div class="stat-k">Escaped \n Removed</div>
+        <div class="stat-s">0 escapes in LeanE output</div>
+      </div>
+    </div>
 
     <div class="pg-toolbar">
       <div class="tab-bar" role="tablist" aria-label="Input Type">
@@ -70,9 +93,9 @@
         </label>
       </div>
       <div class="pg-actions">
-        <button class="copy-btn" id="btnSampleUsers" type="button">Try: Users JSON</button>
-        <button class="copy-btn" id="btnSampleConfig" type="button">Try: App Config</button>
-        <button class="copy-btn" id="btnSampleSearch" type="button">Try: Code API</button>
+        <button class="copy-btn" id="btnSampleConfig" type="button">Sample: App Config</button>
+        <button class="copy-btn" id="btnSampleCsv" type="button">Sample: Server CSV</button>
+        <button class="copy-btn" id="btnSampleSearch" type="button">Sample: Code API</button>
         <button class="copy-btn" id="btnReset" type="button">Reset</button>
       </div>
     </div>
@@ -193,7 +216,7 @@ const SAMPLES = {
 };
 
 const PRESETS = {
-  json: SAMPLES.users,
+  json: SAMPLES.config,
   csv: "id,region,status,p99_ms,rps\nsvc_1,us-east-1,healthy,14,1200\nsvc_2,us-east-1,healthy,17,1315\nsvc_3,us-east-1,healthy,20,1430\nsvc_4,eu-central-1,degraded,42,980\nsvc_5,eu-central-1,healthy,19,1410\nsvc_6,eu-central-1,healthy,21,1520",
   tsv: "id\tregion\tstatus\tp99_ms\trps\nsvc_1\tus-east-1\thealthy\t14\t1200\nsvc_2\tus-east-1\thealthy\t17\t1315\nsvc_3\tus-east-1\thealthy\t20\t1430\nsvc_4\teu-central-1\tdegraded\t42\t980\nsvc_5\teu-central-1\thealthy\t19\t1410\nsvc_6\teu-central-1\thealthy\t21\t1520",
   jsonl: '{"path":"logs/api.rs","line":18,"kind":"warn","msg":"rate limit 95% for tenant_7"}\n{"path":"logs/api.rs","line":44,"kind":"err","msg":"upstream timeout 5000ms"}\n{"path":"logs/worker.rs","line":12,"kind":"info","msg":"queue flushed ok"}',
@@ -377,7 +400,7 @@ function countBaselineItems(text, lang) {
       return { ok: true, count: nodes.length || 1 };
     }
     const obj = JSON.parse(text);
-    const arr = Array.isArray(obj) ? obj : (obj.users || obj.hits || obj.rows || obj.items || [obj]);
+    const arr = Array.isArray(obj) ? obj : (obj.orders || obj.users || obj.hits || obj.rows || obj.items || [obj]);
     return { ok: true, count: arr.length };
   } catch (e) {
     return { ok: false, count: 0, error: e.message };
@@ -484,16 +507,37 @@ function renderPlayground() {
   if (hasErr) {
     statEl.textContent = "Check input";
     statEl.className = "delta-bad";
+    document.getElementById("pgMetricIn").textContent = String(inTok);
+    document.getElementById("pgMetricInBytes").textContent = src.length + " bytes";
+    document.getElementById("pgMetricOut").textContent = "0";
+    document.getElementById("pgMetricOutBytes").textContent = "Fix input error";
+    document.getElementById("pgMetricSave").textContent = "n/a";
+    document.getElementById("pgMetricFactor").textContent = "Waiting on valid input";
+    document.getElementById("pgMetricEsc").textContent = "0";
     return;
   }
-  const baseTok = estimateTokens(res.baseWire || src, "json");
+  const baseWireStr = res.baseWire || src;
+  const baseTok = estimateTokens(baseWireStr, "json");
   const wireTok = estimateTokens(res.wire, "leane");
-  const savePct = baseTok > 0 && outView === "wire" ? Math.round((1 - wireTok / baseTok) * 100) : null;
-  statEl.textContent = `${lastOut.length} B · ~${outTok} tok` + (savePct !== null ? ` (${savePct >= 0 ? "-" : "+"}${Math.abs(savePct)}%)` : "");
+  const savePct = baseTok > 0 ? Math.round((1 - wireTok / baseTok) * 100) : 0;
+  const factor = wireTok > 0 ? (baseTok / wireTok).toFixed(1) : "1.0";
+  const escCount = (src.match(/\\n|\\"|\\t/g) || []).length;
+
+  document.getElementById("pgMetricIn").textContent = String(baseTok);
+  document.getElementById("pgMetricInBytes").textContent = baseWireStr.length + " bytes";
+  document.getElementById("pgMetricOut").textContent = String(wireTok);
+  document.getElementById("pgMetricOutBytes").textContent = res.wire.length + " bytes";
+  document.getElementById("pgMetricSave").textContent = (savePct >= 0 ? "-" : "+") + Math.abs(savePct) + "%";
+  document.getElementById("pgMetricFactor").textContent = factor + "x smaller";
+  document.getElementById("pgMetricEsc").textContent = String(escCount);
+
+  const viewTok = estimateTokens(lastOut, effectiveLang === "language-json" ? "json" : "leane");
+  const viewSavePct = baseTok > 0 && outView === "wire" ? savePct : null;
+  statEl.textContent = `${lastOut.length} B · ~${viewTok} tok` + (viewSavePct !== null ? ` (${viewSavePct >= 0 ? "-" : "+"}${Math.abs(viewSavePct)}%)` : "");
   statEl.className = "delta-ok";
 
   lastValidLeane = res.wire;
-  lastBaseWire = res.baseWire || src;
+  lastBaseWire = baseWireStr;
   lastBaseLang = res.baseLang || "json";
   renderCutoff(lastBaseWire, lastBaseLang, lastValidLeane);
 }
@@ -544,8 +588,8 @@ document.querySelectorAll("[data-out-view]").forEach(btn => {
   });
 });
 
-document.getElementById("btnSampleUsers").addEventListener("click", () => { setMode("json"); pgIn.value = SAMPLES.users; renderPlayground(); });
 document.getElementById("btnSampleConfig").addEventListener("click", () => { setMode("json"); pgIn.value = SAMPLES.config; renderPlayground(); });
+document.getElementById("btnSampleCsv").addEventListener("click", () => { setMode("csv"); pgIn.value = PRESETS.csv; renderPlayground(); });
 document.getElementById("btnSampleSearch").addEventListener("click", () => { setMode("json"); pgIn.value = SAMPLES.search; renderPlayground(); });
 document.getElementById("btnReset").addEventListener("click", () => { pgIn.value = PRESETS[pgMode]; renderPlayground(); });
 document.getElementById("btnCopyOut").addEventListener("click", () => LeaneUI.copyText(lastOut, "Copied output."));

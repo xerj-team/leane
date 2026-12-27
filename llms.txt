@@ -4,9 +4,9 @@
 ## Pages
 - [Overview & 5 Interactive Use Cases](https://leane.xerj.org/): Extended Lean data format overview, 5 clickable use-case cards (`2.0x` 4-hit search, `2.6x` tool schemas, `6.8x` SQL tables, `4.1x` prompts/agents, `4/4` audit catches), and Lean 4 additions
 - [Benchmarks & Token Studies](https://leane.xerj.org/benchmarks): Format Showdown (JSON, TOON, TSON, CSV, TSV, YAML, XML, Markdown vs LeanE v1.1), XERJ rc107 (`-93.3%`), rflx v4.7.0 Arena (`-75.6%`)
-- [Interactive Converter & Slicer](https://leane.xerj.org/playground): JSON, CSV, TSV, JSONL, YAML, XML, OpenAI Schema, Tool Calls, Deterministic Human Text (`toText`), Decode + 15%-100% truncation simulator
+- [Live Playground & Token Calculator](https://leane.xerj.org/playground): Interactive browser converter and token savings calculator for JSON, CSV, TSV, JSONL, YAML, XML, Schema, Tool Calls, `toText`, and cutoff testing
 - [Cross-Platform SDKs & Converters](https://leane.xerj.org/sdks): Zero-dep `leane` packages for PyPI (`leane`), crates.io (`leane`), Go (`sdk/go@v1.1.0`), JS/TS (`@xerj/leane`), and CLI, mirroring GitHub README
-- [Interactive Data Protocol Examples](https://leane.xerj.org/examples): Live, editable examples for REST JSON APIs, SQL/CSV tables, JSONL logs, schemas, witness audits, and HTTP `Accept: text/vnd.leane` negotiation
+- [Cookbook Examples](https://leane.xerj.org/examples): Four real-world before-and-after recipes for database tables, unescaped code snippets, `by`/`sorry` checklists, and single-route HTTP negotiation
 - [Formal Spec & Witness Grammar](https://leane.xerj.org/spec): All frame types (`ctx`, `in`, `ok`, `sum`, `cols`, `no`, `weak`, `mode`, `pitfall`, `req`/`inv`/`flow`, `#` comments)
 - [Repository README](https://leane.xerj.org/README.md): GitHub landing page mirror with SVG figures and benchmarks
 - [Markdown Spec Mirror](https://leane.xerj.org/index.md): Single-file spec & numbers
